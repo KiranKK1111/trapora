@@ -1,0 +1,137 @@
+# Tests every proposed change. Every change that reaches main is also published as a new version.
+# How versions are chosen, and how to set up signing: docs/RELEASE_GUIDE.md
+name: Android
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Releases of main wait for each other, so that every one gets its own version.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && github.ref || 'release' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GODOT_VERSION: 4.8-stable
+
+jobs:
+  android:
+    name: Test, build and publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # Tags and messages decide the version.
+
+      - name: Restore Godot
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-1
+
+      - name: Download Godot
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          release="https://github.com/godotengine/godot/releases/download/$GODOT_VERSION"
+          editor="Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          templates="Godot_v${GODOT_VERSION}_export_templates.tpz"
+          mkdir -p ~/godot ~/.local/share/godot/export_templates/${GODOT_VERSION/-/.} "$RUNNER_TEMP/download"
+          cd "$RUNNER_TEMP/download"
+          curl -fsSL --retry 3 --remote-name-all "$release/SHA512-SUMS.txt" "$release/$editor" "$release/$templates"
+          grep -E " \*?($editor|$templates)$" SHA512-SUMS.txt | sha512sum --check --strict
+          unzip -q "$editor" && mv "Godot_v${GODOT_VERSION}_linux.x86_64" ~/godot/godot && chmod +x ~/godot/godot
+          unzip -qj "$templates" templates/android_debug.apk templates/android_release.apk templates/version.txt \
+            -d ~/.local/share/godot/export_templates/${GODOT_VERSION/-/.}
+          rm -r "$RUNNER_TEMP/download"
+
+      - name: Set up Godot
+        run: |
+          echo "GODOT=$HOME/godot/godot" >> "$GITHUB_ENV"
+          mkdir -p ~/.config/godot
+          cat > ~/.config/godot/editor_settings-4.8.tres <<END
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME_17_X64"
+          END
+
+      - name: Test
+        shell: pwsh
+        run: ./tools/run_tests.ps1
+
+      - name: Keep test logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-logs
+          path: build/test-logs
+
+      - name: Choose the version
+        run: |
+          version=$(tools/version.sh next)
+          tools/version.sh apply "$version"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Prepare signing
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          file="$RUNNER_TEMP/release.keystore"
+          if [ -n "$KEYSTORE" ] && [ -n "$PASSWORD" ]; then
+            base64 --decode <<< "$KEYSTORE" > "$file"
+            echo "SIGNED=true" >> "$GITHUB_ENV"
+          else
+            # Good enough to prove that the app builds. It is never published.
+            PASSWORD=throwaway
+            keytool -genkeypair -keystore "$file" -storetype PKCS12 -storepass "$PASSWORD" -alias trapora \
+              -keyalg RSA -validity 1 -dname CN=throwaway
+            echo "SIGNED=false" >> "$GITHUB_ENV"
+          fi
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$file" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=trapora" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+
+      - name: Build
+        run: |
+          "$GODOT" --headless --path . --export-release "Android Release" build/trapora.apk
+          tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          "$tools/apksigner" verify build/trapora.apk
+          "$tools/aapt2" dump badging build/trapora.apk | head -n 1 | tee /dev/stderr | grep -q "versionName='$VERSION'"
+          ls -lh build/trapora.apk
+
+      - name: Publish
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$SIGNED" != true ]; then
+            echo "::error title=Not published::The signing secrets are missing. Add ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD (docs/RELEASE_GUIDE.md), then run this again."
+            exit 1
+          fi
+          if [ -n "$(git tag --points-at HEAD --list 'v*')" ]; then
+            echo "This commit is already published."
+            exit 0
+          fi
+          last=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n 1)
+          {
+            echo "Download \`trapora.apk\` below on an Android phone (Android 7 or newer) and open it."
+            echo
+            echo "## Changes"
+            if [ -n "$last" ]; then git log --no-merges --format='- %s' "$last..HEAD"; else echo "- First published version"; fi
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "v$VERSION" build/trapora.apk --target "$GITHUB_SHA" --title "TRAPORA $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md"

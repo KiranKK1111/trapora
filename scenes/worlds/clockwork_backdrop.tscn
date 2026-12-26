@@ -1,0 +1,163 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/sky.gdshader" id="sky_shader"]
+[ext_resource type="Shader" path="res://shaders/mist.gdshader" id="mist_shader"]
+[ext_resource type="Texture2D" path="res://resources/effects/soft_dot.tres" id="dot"]
+[ext_resource type="Texture2D" path="res://resources/worlds/mist_noise.tres" id="noise"]
+[ext_resource type="Script" path="res://scripts/world/clockwork_layer.gd" id="clockwork"]
+
+[sub_resource type="ShaderMaterial" id="sky"]
+shader = ExtResource("sky_shader")
+shader_parameter/top_color = Color(0.09, 0.13, 0.24, 1.0)
+shader_parameter/middle_color = Color(0.42, 0.34, 0.4, 1.0)
+shader_parameter/horizon_color = Color(0.98, 0.7, 0.38, 1.0)
+shader_parameter/moon_color = Color(1, 0.86, 0.6, 1.0)
+shader_parameter/moon_position = Vector2(1240, 330)
+shader_parameter/moon_radius = 104.0
+shader_parameter/crater_depth = 0.0
+shader_parameter/star_light = 0.35
+shader_parameter/halo = 0.5
+
+[sub_resource type="ShaderMaterial" id="MistFar"]
+shader = ExtResource("mist_shader")
+shader_parameter/mist_color = Color(1, 0.78, 0.5, 1.0)
+shader_parameter/noise = ExtResource("noise")
+shader_parameter/speed = 0.007
+shader_parameter/density = 0.6
+
+[sub_resource type="ShaderMaterial" id="MistNear"]
+shader = ExtResource("mist_shader")
+shader_parameter/mist_color = Color(0.62, 0.5, 0.5, 1.0)
+shader_parameter/noise = ExtResource("noise")
+shader_parameter/speed = 0.012
+shader_parameter/density = 0.5
+
+[sub_resource type="Curve" id="blink"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(0.45, 0.25), 0.0, 0.0, 0, 0, Vector2(0.7, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 5
+
+[sub_resource type="CurveTexture" id="blink_texture"]
+curve = SubResource("blink")
+
+[sub_resource type="ParticleProcessMaterial" id="flight"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(1300, 300, 1)
+direction = Vector3(1, -0.2, 0)
+spread = 180.0
+initial_velocity_min = 8.0
+initial_velocity_max = 26.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.08
+scale_max = 0.2
+scale_curve = SubResource("blink_texture")
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+turbulence_noise_scale = 3.0
+turbulence_influence_min = 0.03
+turbulence_influence_max = 0.08
+
+[sub_resource type="CanvasItemMaterial" id="light"]
+blend_mode = 1
+light_mode = 1
+
+[node name="ClockworkBackdrop" type="Node2D"]
+
+[node name="SkyFrame" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0, 1)
+
+[node name="Sky" type="Polygon2D" parent="SkyFrame"]
+light_mask = 0
+material = SubResource("sky")
+polygon = PackedVector2Array(-600, -900, 4400, -900, 4400, 1980, -600, 1980)
+
+[node name="FarCityFrame" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.1, 1)
+repeat_size = Vector2(3840, 0)
+repeat_times = 3
+
+[node name="FarCity" type="Node2D" parent="FarCityFrame"]
+light_mask = 0
+script = ExtResource("clockwork")
+kind = 0
+color = Color(0.5, 0.36, 0.38, 1.0)
+haze = Color(0.86, 0.58, 0.4, 1.0)
+window = Color(1, 0.88, 0.55, 1.0)
+tallest = 520.0
+layer_seed = 3
+
+[node name="MistFarFrame" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0, 1)
+
+[node name="MistFar" type="ColorRect" parent="MistFarFrame"]
+light_mask = 0
+material = SubResource("MistFar")
+offset_left = -600.0
+offset_top = 520.0
+offset_right = 4400.0
+offset_bottom = 900.0
+mouse_filter = 2
+
+[node name="CityFrame" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.24, 1)
+repeat_size = Vector2(3840, 0)
+repeat_times = 3
+
+[node name="City" type="Node2D" parent="CityFrame"]
+light_mask = 0
+script = ExtResource("clockwork")
+kind = 0
+color = Color(0.25, 0.21, 0.31, 1.0)
+haze = Color(0.52, 0.36, 0.36, 1.0)
+window = Color(1, 0.8, 0.42, 1.0)
+tallest = 430.0
+layer_seed = 14
+
+[node name="MistNearFrame" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0, 1)
+
+[node name="MistNear" type="ColorRect" parent="MistNearFrame"]
+light_mask = 0
+material = SubResource("MistNear")
+offset_left = -600.0
+offset_top = 600.0
+offset_right = 4400.0
+offset_bottom = 960.0
+mouse_filter = 2
+
+[node name="MachineFrame" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.48, 1)
+repeat_size = Vector2(3840, 0)
+repeat_times = 3
+
+[node name="Machine" type="Node2D" parent="MachineFrame"]
+light_mask = 0
+script = ExtResource("clockwork")
+kind = 1
+color = Color(0.13, 0.12, 0.2, 1.0)
+haze = Color(0.24, 0.19, 0.27, 1.0)
+window = Color(1, 0.72, 0.36, 1.0)
+layer_seed = 8
+
+[node name="DepthsFrame" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0, 1)
+
+[node name="Depths" type="Polygon2D" parent="DepthsFrame"]
+light_mask = 0
+polygon = PackedVector2Array(-600, 815, 4400, 815, 4400, 1010, 4400, 1980, -600, 1980, -600, 1010)
+polygons = [PackedInt32Array(0, 1, 2, 5), PackedInt32Array(5, 2, 3, 4)]
+vertex_colors = PackedColorArray(0.07, 0.06, 0.12, 0, 0.07, 0.06, 0.12, 0, 0.07, 0.06, 0.12, 1, 0.07, 0.06, 0.12, 1, 0.07, 0.06, 0.12, 1, 0.07, 0.06, 0.12, 1)
+
+[node name="SparksFrame" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0, 1)
+
+[node name="Sparks" type="GPUParticles2D" parent="SparksFrame"]
+modulate = Color(1, 0.75, 0.4, 1.0)
+material = SubResource("light")
+position = Vector2(960, 520)
+amount = 30
+texture = ExtResource("dot")
+lifetime = 9.0
+preprocess = 9.0
+visibility_rect = Rect2(-1700, -900, 3600, 1800)
+process_material = SubResource("flight")

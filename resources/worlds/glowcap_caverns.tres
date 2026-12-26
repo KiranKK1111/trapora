@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WorldTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/world_theme.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/worlds/cavern_backdrop.tscn" id="2"]
+[ext_resource type="Resource" path="res://resources/music/cavern.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"glowcap_caverns"
+title = "Glowcap Caverns"
+backdrop = ExtResource("2")
+music = ExtResource("3")
+decor = 3
+accent = Color(0.45, 0.95, 0.92, 1)
+light = Color(0.45, 0.9, 1, 0.45)
+body_top = Color(0.184, 0.173, 0.4, 1.0)
+body_bottom = Color(0.063, 0.059, 0.173, 1.0)
+stone = Color(0.302, 0.294, 0.569, 1.0)
+cover = Color(0.11, 0.498, 0.549, 1.0)
+cover_highlight = Color(0.388, 0.941, 0.824, 1.0)
+roots = Color(0.149, 0.141, 0.322, 1.0)
+thorn_base = Color(0.353, 0.059, 0.227, 1.0)
+thorn_tip = Color(1.0, 0.29, 0.447, 1.0)
+mushroom = Color(0.71, 0.42, 1.0, 1.0)
+door_frame = Color(0.141, 0.114, 0.302, 1.0)
+door_frame_edge = Color(0.427, 0.384, 0.722, 1.0)
+door_core = Color(1.0, 0.969, 0.839, 1.0)
+door_rim = Color(1.0, 0.757, 0.302, 1.0)

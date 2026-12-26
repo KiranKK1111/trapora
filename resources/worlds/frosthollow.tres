@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WorldTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/world_theme.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/worlds/frost_backdrop.tscn" id="2"]
+[ext_resource type="Resource" path="res://resources/music/frost.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"frosthollow"
+title = "Frosthollow"
+backdrop = ExtResource("2")
+music = ExtResource("3")
+decor = 1
+accent = Color(0.5, 0.86, 1, 1)
+light = Color(0.7, 0.95, 1, 0.5)
+body_top = Color(0.239, 0.384, 0.533, 1.0)
+body_bottom = Color(0.078, 0.165, 0.271, 1.0)
+stone = Color(0.416, 0.576, 0.71, 1.0)
+cover = Color(0.663, 0.827, 0.91, 1.0)
+cover_highlight = Color(1.0, 1.0, 1.0, 1.0)
+roots = Color(0.169, 0.29, 0.408, 1.0)
+thorn_base = Color(0.353, 0.071, 0.251, 1.0)
+thorn_tip = Color(1.0, 0.302, 0.525, 1.0)
+mushroom = Color(1.0, 0.498, 0.69, 1.0)
+door_frame = Color(0.169, 0.227, 0.337, 1.0)
+door_frame_edge = Color(0.525, 0.706, 0.812, 1.0)
+door_core = Color(1.0, 0.984, 0.878, 1.0)
+door_rim = Color(1.0, 0.784, 0.38, 1.0)

@@ -1,0 +1,50 @@
+class_name EffectPlayer
+extends Node2D
+## Plays [EffectDefinition] bursts. Emitters are created on first use and then reused.
+
+const COPIES: int = 3
+const REACH := Rect2(-400.0, -400.0, 800.0, 800.0)
+const DOT: Texture2D = preload("res://resources/effects/soft_dot.tres")
+
+var _emitters: Dictionary[EffectDefinition, Array] = {}
+var _next: Dictionary[EffectDefinition, int] = {}
+
+
+## Creates the emitters ahead of time, so the first use causes no delay.
+func prepare(effect: EffectDefinition) -> void:
+	if _emitters.has(effect):
+		return
+	var copies: Array[GPUParticles2D] = []
+	for index: int in COPIES:
+		var emitter: GPUParticles2D = _create_emitter(effect)
+		add_child(emitter)
+		copies.append(emitter)
+	_emitters[effect] = copies
+	_next[effect] = 0
+
+
+func play(effect: EffectDefinition, at: Vector2) -> void:
+	prepare(effect)
+	var emitter: GPUParticles2D = _emitters[effect][_next[effect]]
+	_next[effect] = (_next[effect] + 1) % COPIES
+	emitter.position = at
+	emitter.reset_physics_interpolation()
+	emitter.restart()
+
+
+func _create_emitter(effect: EffectDefinition) -> GPUParticles2D:
+	var emitter := GPUParticles2D.new()
+	emitter.emitting = false
+	emitter.one_shot = true
+	emitter.explosiveness = 0.95
+	emitter.amount = effect.amount
+	emitter.lifetime = effect.lifetime
+	emitter.process_material = effect.motion
+	emitter.texture = DOT
+	emitter.modulate = effect.color
+	emitter.visibility_rect = REACH
+	if effect.glowing:
+		var additive := CanvasItemMaterial.new()
+		additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		emitter.material = additive
+	return emitter

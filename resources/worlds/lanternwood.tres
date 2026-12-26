@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WorldTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/world_theme.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/worlds/forest_backdrop.tscn" id="2"]
+[ext_resource type="Resource" path="res://resources/music/forest.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"lanternwood"
+title = "Lanternwood"
+backdrop = ExtResource("2")
+music = ExtResource("3")
+decor = 0
+accent = Color(1, 0.72, 0.36, 1)
+light = Color(1, 0.8, 0.6, 0.55)
+body_top = Color(0.17, 0.16, 0.29, 1)
+body_bottom = Color(0.07, 0.075, 0.16, 1)
+stone = Color(0.29, 0.28, 0.44, 1)
+cover = Color(0.1, 0.4, 0.4, 1)
+cover_highlight = Color(0.36, 0.8, 0.6, 1)
+roots = Color(0.14, 0.13, 0.24, 1)
+thorn_base = Color(0.3, 0.05, 0.2, 1)
+thorn_tip = Color(1, 0.3, 0.46, 1)
+mushroom = Color(0.93, 0.42, 0.36, 1)
+door_frame = Color(0.22, 0.14, 0.2, 1)
+door_frame_edge = Color(0.62, 0.38, 0.27, 1)
+door_core = Color(1, 0.97, 0.82, 1)
+door_rim = Color(1, 0.7, 0.28, 1)

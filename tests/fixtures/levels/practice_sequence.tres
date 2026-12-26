@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LevelSequence" format=3]
+
+[ext_resource type="Script" path="res://tests/support/level_sequence.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://tests/fixtures/levels/practice_01.tres" id="level_1"]
+[ext_resource type="Resource" path="res://tests/fixtures/levels/practice_02.tres" id="level_2"]
+[ext_resource type="Resource" path="res://tests/fixtures/levels/practice_03.tres" id="level_3"]
+
+[resource]
+script = ExtResource("1")
+levels = Array[ExtResource("2")]([ExtResource("level_1"), ExtResource("level_2"), ExtResource("level_3")])

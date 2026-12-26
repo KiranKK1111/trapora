@@ -1,0 +1,9 @@
+/.godot/
+/.toolchain/
+/build/
+/android/
+*.keystore
+*.jks
+export_credentials.cfg
+.vscode/
+/signing/

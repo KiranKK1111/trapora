@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/level/platform_spec.gd" id="2"]
+
+[sub_resource type="Resource" id="ground"]
+script = ExtResource("2")
+id = &"ground"
+cells = Rect2i(0, 14, 32, 4)
+
+[sub_resource type="Resource" id="step"]
+script = ExtResource("2")
+id = &"step"
+cells = Rect2i(14, 13, 4, 1)
+
+[resource]
+script = ExtResource("1")
+id = &"practice_01"
+title = "First Steps"
+spawn = Vector2i(3, 13)
+exit = Vector2i(28, 13)
+platforms = Array[ExtResource("2")]([SubResource("ground"), SubResource("step")])
+spikes = Array[Rect2i]([])

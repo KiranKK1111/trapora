@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/bootstrap/main.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/gameplay/gameplay.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3"]
+[ext_resource type="Script" path="res://scripts/android/lifecycle_monitor.gd" id="4"]
+[ext_resource type="Resource" path="res://resources/input/default_controls.tres" id="6"]
+[ext_resource type="Script" path="res://scripts/audio/sound_system.gd" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/ui/title_screen.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/ui/screen_transition.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_screen.tscn" id="settings"]
+[ext_resource type="Script" path="res://scripts/world/world_theme.gd" id="world"]
+[ext_resource type="Resource" path="res://resources/worlds/lanternwood.tres" id="w0"]
+[ext_resource type="Resource" path="res://resources/worlds/frosthollow.tres" id="w1"]
+[ext_resource type="Resource" path="res://resources/worlds/cloudreach.tres" id="w2"]
+[ext_resource type="Resource" path="res://resources/worlds/glowcap_caverns.tres" id="w3"]
+[ext_resource type="Resource" path="res://resources/worlds/emberdeep.tres" id="w4"]
+[ext_resource type="Resource" path="res://resources/worlds/sugarmelt.tres" id="w5"]
+[ext_resource type="Resource" path="res://resources/worlds/gearhaven.tres" id="w6"]
+[ext_resource type="Resource" path="res://resources/worlds/starfall.tres" id="w7"]
+[ext_resource type="Resource" path="res://resources/music/title.tres" id="title_music"]
+[ext_resource type="Resource" path="res://resources/audio/click.tres" id="12"]
+[ext_resource type="Resource" path="res://resources/audio/trick.tres" id="13"]
+
+[node name="Main" type="Node"]
+script = ExtResource("1")
+worlds = Array[ExtResource("world")]([ExtResource("w0"), ExtResource("w5"), ExtResource("w1"), ExtResource("w2"), ExtResource("w3"), ExtResource("w6"), ExtResource("w4"), ExtResource("w7")])
+title_music = ExtResource("title_music")
+controls = ExtResource("6")
+click_sound = ExtResource("12")
+trick_sound = ExtResource("13")
+
+[node name="LifecycleMonitor" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("4")
+
+[node name="SoundSystem" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("7")
+
+[node name="Gameplay" parent="." instance=ExtResource("2")]
+unique_name_in_owner = true
+
+[node name="Hud" parent="." instance=ExtResource("3")]
+unique_name_in_owner = true
+visible = false
+
+[node name="TitleScreen" parent="." instance=ExtResource("8")]
+unique_name_in_owner = true
+
+[node name="SettingsScreen" parent="." instance=ExtResource("settings")]
+unique_name_in_owner = true
+
+[node name="ScreenTransition" parent="." instance=ExtResource("9")]
+unique_name_in_owner = true

@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/gameplay_session.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/gameplay/playfield_camera.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/gameplay/player.tscn" id="3"]
+[ext_resource type="Script" path="res://scripts/world/world_stage.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/effects/effect_player.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/gameplay/gameplay_feedback.gd" id="6"]
+[ext_resource type="Resource" path="res://resources/audio/jump.tres" id="s_jump"]
+[ext_resource type="Resource" path="res://resources/audio/land.tres" id="s_land"]
+[ext_resource type="Resource" path="res://resources/audio/step.tres" id="s_step"]
+[ext_resource type="Resource" path="res://resources/audio/death.tres" id="s_death"]
+[ext_resource type="Resource" path="res://resources/audio/respawn.tres" id="s_respawn"]
+[ext_resource type="Resource" path="res://resources/audio/victory.tres" id="s_victory"]
+[ext_resource type="Resource" path="res://resources/audio/collect.tres" id="s_collect"]
+[ext_resource type="Resource" path="res://resources/audio/lantern.tres" id="s_lantern"]
+[ext_resource type="Resource" path="res://resources/audio/bounce.tres" id="s_bounce"]
+[ext_resource type="Resource" path="res://resources/audio/stomp.tres" id="s_stomp"]
+[ext_resource type="Resource" path="res://resources/audio/crumble.tres" id="s_crumble"]
+[ext_resource type="Resource" path="res://resources/audio/stir.tres" id="s_stir"]
+[ext_resource type="Resource" path="res://resources/audio/ambush.tres" id="s_ambush"]
+[ext_resource type="Resource" path="res://resources/audio/burst.tres" id="s_burst"]
+[ext_resource type="Resource" path="res://resources/effects/collect_spark.tres" id="e_collect"]
+[ext_resource type="Resource" path="res://resources/effects/lantern_burst.tres" id="e_lantern"]
+[ext_resource type="Resource" path="res://resources/effects/stomp_puff.tres" id="e_puff"]
+[ext_resource type="Resource" path="res://resources/effects/dust_puff.tres" id="e_dust"]
+[ext_resource type="Script" path="res://scripts/audio/sound_cue.gd" id="cue"]
+[ext_resource type="Script" path="res://scripts/effects/effect_definition.gd" id="effect"]
+[ext_resource type="Resource" path="res://resources/effects/jump_dust.tres" id="e_jump"]
+[ext_resource type="Resource" path="res://resources/effects/land_dust.tres" id="e_land"]
+[ext_resource type="Resource" path="res://resources/effects/death_burst.tres" id="e_death"]
+[ext_resource type="Resource" path="res://resources/effects/death_leaves.tres" id="e_leaves"]
+[ext_resource type="Resource" path="res://resources/effects/respawn_glow.tres" id="e_respawn"]
+[ext_resource type="Resource" path="res://resources/effects/victory_burst.tres" id="e_victory"]
+[ext_resource type="Resource" path="res://resources/audio/eat.tres" id="s_eat"]
+[ext_resource type="Resource" path="res://resources/audio/gift.tres" id="s_gift"]
+[ext_resource type="Resource" path="res://resources/audio/reveal.tres" id="s_reveal"]
+[ext_resource type="Resource" path="res://resources/audio/spring.tres" id="s_spring"]
+[ext_resource type="Resource" path="res://resources/audio/shift.tres" id="s_shift"]
+[ext_resource type="Resource" path="res://resources/audio/rustle.tres" id="s_rustle"]
+[ext_resource type="Resource" path="res://resources/audio/slam.tres" id="s_slam"]
+[ext_resource type="Resource" path="res://resources/audio/spit.tres" id="s_spit"]
+[ext_resource type="Resource" path="res://resources/audio/tease.tres" id="s_tease"]
+[ext_resource type="Resource" path="res://resources/audio/vanish.tres" id="s_vanish"]
+[ext_resource type="Resource" path="res://resources/audio/run_away.tres" id="s_run_away"]
+[ext_resource type="Resource" path="res://resources/audio/shield.tres" id="s_shield"]
+[ext_resource type="Script" path="res://scripts/gameplay/music_director.gd" id="director"]
+[ext_resource type="Script" path="res://scripts/effects/point_popups.gd" id="popups"]
+[ext_resource type="FontFile" path="res://assets/fonts/Fredoka.ttf" id="font"]
+
+[sub_resource type="FontVariation" id="bold"]
+base_font = ExtResource("font")
+variation_opentype = { 2003265652: 650 }
+
+[node name="Gameplay" type="Node2D"]
+process_mode = 1
+script = ExtResource("1")
+
+[node name="PlayfieldCamera" type="Camera2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2")
+
+[node name="WorldStage" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("4")
+
+[node name="LevelHost" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="Player" parent="." instance=ExtResource("3")]
+unique_name_in_owner = true
+
+[node name="EffectPlayer" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("5")
+
+[node name="PointPopups" type="Node2D" parent="."]
+unique_name_in_owner = true
+z_index = 5
+script = ExtResource("popups")
+font = SubResource("bold")
+
+[node name="Feedback" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("6")
+jump_sound = ExtResource("s_jump")
+land_sound = ExtResource("s_land")
+step_sound = ExtResource("s_step")
+death_sound = ExtResource("s_death")
+respawn_sound = ExtResource("s_respawn")
+victory_sound = ExtResource("s_victory")
+collect_sound = ExtResource("s_collect")
+lantern_sound = ExtResource("s_lantern")
+piece_sounds = Dictionary[StringName, ExtResource("cue")]({&"bounce": ExtResource("s_bounce"), &"stomp": ExtResource("s_stomp"), &"crumble": ExtResource("s_crumble"), &"stir": ExtResource("s_stir"), &"ambush": ExtResource("s_ambush"), &"burst": ExtResource("s_burst"), &"eat": ExtResource("s_eat"), &"gift": ExtResource("s_gift"), &"reveal": ExtResource("s_reveal"), &"spring": ExtResource("s_spring"), &"shift": ExtResource("s_shift"), &"rustle": ExtResource("s_rustle"), &"slam": ExtResource("s_slam"), &"spit": ExtResource("s_spit"), &"tease": ExtResource("s_tease"), &"vanish": ExtResource("s_vanish"), &"run_away": ExtResource("s_run_away")})
+shield_sound = ExtResource("s_shield")
+jump_effect = ExtResource("e_jump")
+land_effect = ExtResource("e_land")
+death_effects = Array[ExtResource("effect")]([ExtResource("e_death"), ExtResource("e_leaves")])
+respawn_effect = ExtResource("e_respawn")
+victory_effect = ExtResource("e_victory")
+collect_effect = ExtResource("e_collect")
+lantern_effect = ExtResource("e_lantern")
+piece_effects = Dictionary[StringName, ExtResource("effect")]({&"stomp": ExtResource("e_puff"), &"burst": ExtResource("e_puff"), &"crumble": ExtResource("e_dust"), &"ambush": ExtResource("e_dust"), &"bounce": ExtResource("e_dust"), &"spring": ExtResource("e_dust"), &"shift": ExtResource("e_dust"), &"slam": ExtResource("e_dust"), &"eat": ExtResource("e_collect"), &"gift": ExtResource("e_lantern"), &"reveal": ExtResource("e_puff"), &"vanish": ExtResource("e_lantern")})
+
+[node name="MusicDirector" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("director")

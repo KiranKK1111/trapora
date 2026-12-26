@@ -1,0 +1,289 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="2"]
+[ext_resource type="Theme" path="res://resources/ui/trapora_theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause.svg" id="pause"]
+[ext_resource type="Texture2D" path="res://assets/ui/play.svg" id="play"]
+[ext_resource type="Texture2D" path="res://assets/ui/next.svg" id="next"]
+[ext_resource type="Texture2D" path="res://assets/ui/replay.svg" id="replay"]
+[ext_resource type="Texture2D" path="res://assets/ui/home.svg" id="home"]
+[ext_resource type="Texture2D" path="res://assets/ui/ghost.svg" id="ghost"]
+[ext_resource type="Texture2D" path="res://assets/ui/clock.svg" id="clock"]
+[ext_resource type="Texture2D" path="res://assets/ui/glimmer.svg" id="glimmer"]
+[ext_resource type="Script" path="res://scripts/ui/lap_bar.gd" id="lap_bar"]
+[ext_resource type="Script" path="res://scripts/ui/star_row.gd" id="stars"]
+[ext_resource type="Texture2D" path="res://assets/ui/settings.svg" id="settings"]
+
+[node name="Hud" type="CanvasLayer"]
+process_mode = 3
+script = ExtResource("1")
+
+[node name="TouchControls" type="Control" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2")
+
+[node name="TopBar" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 10
+anchor_right = 1.0
+mouse_filter = 2
+theme = ExtResource("theme")
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 32
+
+[node name="Row" type="HBoxContainer" parent="TopBar"]
+custom_minimum_size = Vector2(0, 96)
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="LevelLabel" type="Label" parent="TopBar/Row"]
+unique_name_in_owner = true
+theme_override_colors/font_outline_color = Color(0.09, 0.08, 0.2, 0.7)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 44
+
+[node name="LapBar" type="Control" parent="TopBar/Row"]
+unique_name_in_owner = true
+mouse_filter = 2
+script = ExtResource("lap_bar")
+
+[node name="LevelTitle" type="Label" parent="TopBar/Row"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.8, 0.45, 1)
+theme_override_colors/font_outline_color = Color(0.09, 0.08, 0.2, 0.7)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 44
+
+[node name="ScoreLabel" type="Label" parent="TopBar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 0)
+theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0.09, 0.08, 0.2, 0.7)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 2
+
+[node name="Gap" type="Control" parent="TopBar/Row"]
+custom_minimum_size = Vector2(22, 0)
+mouse_filter = 2
+
+[node name="Glimmer" type="TextureRect" parent="TopBar/Row"]
+custom_minimum_size = Vector2(44, 44)
+mouse_filter = 2
+texture = ExtResource("glimmer")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GlimmerLabel" type="Label" parent="TopBar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 0)
+theme_override_colors/font_outline_color = Color(0.09, 0.08, 0.2, 0.7)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 44
+
+[node name="Ghost" type="TextureRect" parent="TopBar/Row"]
+custom_minimum_size = Vector2(44, 44)
+mouse_filter = 2
+texture = ExtResource("ghost")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DeathsLabel" type="Label" parent="TopBar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 0)
+theme_override_colors/font_outline_color = Color(0.09, 0.08, 0.2, 0.7)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 44
+
+[node name="PauseButton" type="Button" parent="TopBar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 96)
+focus_mode = 0
+theme_type_variation = &"RoundButton"
+icon = ExtResource("pause")
+icon_alignment = 1
+
+[node name="Banner" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 215.0
+mouse_filter = 2
+theme = ExtResource("theme")
+theme_override_constants/separation = -6
+
+[node name="WorldName" type="Label" parent="Banner"]
+unique_name_in_owner = true
+theme_type_variation = &"Heading"
+theme_override_colors/font_outline_color = Color(0.09, 0.08, 0.2, 0.75)
+theme_override_constants/outline_size = 22
+theme_override_font_sizes/font_size = 128
+horizontal_alignment = 1
+
+[node name="BannerLine" type="Label" parent="Banner"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0.09, 0.08, 0.2, 0.75)
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 52
+horizontal_alignment = 1
+
+[node name="ErrorLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 300.0
+theme = ExtResource("theme")
+horizontal_alignment = 1
+
+[node name="ResultCard" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -400.0
+offset_top = 70.0
+offset_right = 400.0
+theme = ExtResource("theme")
+
+[node name="Column" type="VBoxContainer" parent="ResultCard"]
+theme_override_constants/separation = 26
+
+[node name="Heading" type="Label" parent="ResultCard/Column"]
+theme_type_variation = &"Heading"
+text = "Level complete"
+horizontal_alignment = 1
+
+[node name="Stars" type="Control" parent="ResultCard/Column"]
+unique_name_in_owner = true
+script = ExtResource("stars")
+
+[node name="ResultScore" type="Label" parent="ResultCard/Column"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
+theme_override_font_sizes/font_size = 84
+horizontal_alignment = 1
+
+[node name="Facts" type="HBoxContainer" parent="ResultCard/Column"]
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Clock" type="TextureRect" parent="ResultCard/Column/Facts"]
+custom_minimum_size = Vector2(44, 44)
+mouse_filter = 2
+texture = ExtResource("clock")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ResultTime" type="Label" parent="ResultCard/Column/Facts"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 46
+
+[node name="Gap" type="Control" parent="ResultCard/Column/Facts"]
+custom_minimum_size = Vector2(40, 0)
+
+[node name="Glimmer" type="TextureRect" parent="ResultCard/Column/Facts"]
+custom_minimum_size = Vector2(44, 44)
+mouse_filter = 2
+texture = ExtResource("glimmer")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ResultGlimmers" type="Label" parent="ResultCard/Column/Facts"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 46
+
+[node name="SecondGap" type="Control" parent="ResultCard/Column/Facts"]
+custom_minimum_size = Vector2(40, 0)
+
+[node name="Ghost" type="TextureRect" parent="ResultCard/Column/Facts"]
+custom_minimum_size = Vector2(44, 44)
+mouse_filter = 2
+texture = ExtResource("ghost")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ResultDeaths" type="Label" parent="ResultCard/Column/Facts"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 46
+
+[node name="Buttons" type="HBoxContainer" parent="ResultCard/Column"]
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="ReplayButton" type="Button" parent="ResultCard/Column/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(112, 112)
+focus_mode = 0
+theme_type_variation = &"RoundButton"
+icon = ExtResource("replay")
+icon_alignment = 1
+
+[node name="NextButton" type="Button" parent="ResultCard/Column/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 112)
+focus_mode = 0
+theme_type_variation = &"PrimaryButton"
+text = "Next"
+icon = ExtResource("next")
+
+[node name="PauseOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("theme")
+color = Color(0.05, 0.04, 0.13, 0.72)
+
+[node name="Center" type="CenterContainer" parent="PauseOverlay"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Buttons" type="VBoxContainer" parent="PauseOverlay/Center"]
+theme_override_constants/separation = 26
+
+[node name="Title" type="Label" parent="PauseOverlay/Center/Buttons"]
+theme_type_variation = &"Heading"
+text = "Paused"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="PauseOverlay/Center/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 124)
+focus_mode = 0
+theme_type_variation = &"PrimaryButton"
+text = "Resume"
+icon = ExtResource("play")
+
+[node name="RestartButton" type="Button" parent="PauseOverlay/Center/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 108)
+focus_mode = 0
+text = "Restart level"
+icon = ExtResource("replay")
+
+[node name="SettingsButton" type="Button" parent="PauseOverlay/Center/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 108)
+focus_mode = 0
+text = "Settings"
+icon = ExtResource("settings")
+
+[node name="MenuButton" type="Button" parent="PauseOverlay/Center/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 108)
+focus_mode = 0
+text = "Main menu"
+icon = ExtResource("home")

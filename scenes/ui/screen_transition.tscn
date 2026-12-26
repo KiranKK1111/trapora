@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/screen_transition.gd" id="1"]
+[ext_resource type="Shader" path="res://shaders/iris.gdshader" id="2"]
+[ext_resource type="Theme" path="res://resources/ui/trapora_theme.tres" id="theme"]
+
+[sub_resource type="ShaderMaterial" id="iris"]
+shader = ExtResource("2")
+shader_parameter/cover_color = Color(0.06, 0.055, 0.14, 1)
+
+[node name="ScreenTransition" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1")
+
+[node name="Cover" type="ColorRect" parent="."]
+unique_name_in_owner = true
+mouse_filter = 2
+material = SubResource("iris")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Message" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("theme")
+text = "Growing a new level..."
+horizontal_alignment = 1
+vertical_alignment = 1

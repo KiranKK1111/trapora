@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/level/platform_spec.gd" id="2"]
+
+[sub_resource type="Resource" id="ground"]
+script = ExtResource("2")
+id = &"ground"
+cells = Rect2i(0, 14, 32, 4)
+
+[sub_resource type="Resource" id="stair_1"]
+script = ExtResource("2")
+id = &"stair_1"
+cells = Rect2i(6, 12, 4, 1)
+
+[sub_resource type="Resource" id="stair_2"]
+script = ExtResource("2")
+id = &"stair_2"
+cells = Rect2i(12, 10, 4, 1)
+
+[sub_resource type="Resource" id="stair_3"]
+script = ExtResource("2")
+id = &"stair_3"
+cells = Rect2i(18, 8, 4, 1)
+
+[sub_resource type="Resource" id="landing"]
+script = ExtResource("2")
+id = &"landing"
+cells = Rect2i(24, 8, 6, 1)
+
+[resource]
+script = ExtResource("1")
+id = &"practice_03"
+title = "Going Up"
+spawn = Vector2i(2, 13)
+exit = Vector2i(28, 7)
+platforms = Array[ExtResource("2")]([SubResource("ground"), SubResource("stair_1"), SubResource("stair_2"), SubResource("stair_3"), SubResource("landing")])
+spikes = Array[Rect2i]([Rect2i(11, 13, 21, 1)])

@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://resources/effects/soft_dot.tres" id="1"]
+
+[sub_resource type="Curve" id="size"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="size_texture"]
+curve = SubResource("size")
+
+[sub_resource type="ParticleProcessMaterial" id="motion"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(26, 30, 1)
+direction = Vector3(0, -1, 0)
+spread = 25.0
+initial_velocity_min = 12.0
+initial_velocity_max = 34.0
+gravity = Vector3(0, -8, 0)
+scale_min = 0.05
+scale_max = 0.12
+scale_curve = SubResource("size_texture")
+
+[sub_resource type="CanvasItemMaterial" id="additive"]
+blend_mode = 1
+light_mode = 1
+
+[node name="Motes" type="GPUParticles2D"]
+modulate = Color(1, 0.86, 0.5, 1)
+material = SubResource("additive")
+position = Vector2(0, -40)
+amount = 14
+texture = ExtResource("1")
+lifetime = 2.2
+preprocess = 2.0
+visibility_rect = Rect2(-100, -160, 200, 220)
+process_material = SubResource("motion")

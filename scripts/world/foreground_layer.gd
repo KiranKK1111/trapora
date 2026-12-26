@@ -1,0 +1,64 @@
+class_name ForegroundLayer
+extends SceneryLayer
+## Dark shapes close to the viewer, along the upper edge of the screen. They frame the picture and move faster than the
+## level, which gives it depth. They stay above everything the player has to see.
+
+var theme: WorldTheme
+
+
+func _init(p_theme: WorldTheme, variation: int) -> void:
+	theme = p_theme
+	layer_seed = 77 + variation
+	color = (theme.cover.darkened(0.62) if theme.decor == DecorPainter.Kind.MEADOW else theme.body_bottom.darkened(0.25))
+	color.a = 0.93
+
+
+func _draw_scenery() -> void:
+	var x: float = 0.0
+	while x < WIDTH:
+		match theme.decor:
+			DecorPainter.Kind.FOREST, DecorPainter.Kind.MEADOW, DecorPainter.Kind.COSMIC:
+				_draw_leaves(x)
+			DecorPainter.Kind.CANDY:
+				_draw_drips(x)
+			DecorPainter.Kind.CLOCKWORK:
+				_draw_gears(x)
+			_:
+				_draw_spikes(x)
+		x += _rng.randf_range(380.0, 900.0)
+
+
+func _draw_leaves(x: float) -> void:
+	var root := Vector2(x, -60.0)
+	for index: int in 9:
+		var angle: float = lerpf(0.12, PI - 0.12, index / 8.0) + _rng.randf_range(-0.12, 0.12)
+		var length: float = _rng.randf_range(95.0, 165.0)
+		var center: Vector2 = root + Vector2.from_angle(angle) * length * 0.62
+		_batch.add(OrganicShape.ellipse(center, Vector2(length * 0.5, length * 0.17), angle, 18), color)
+	for index: int in 2:
+		var at := Vector2(x + _rng.randf_range(-90.0, 90.0), -40.0)
+		var long: float = _rng.randf_range(80.0, 150.0)
+		_batch.add_line(at, at + Vector2(0.0, long), color, 4.0)
+		for leaf: int in 4:
+			var side: float = 1.0 if leaf % 2 == 0 else -1.0
+			_batch.add(OrganicShape.ellipse(at + Vector2(side * 9.0, long * (0.4 + leaf * 0.2)), Vector2(11.0, 5.0), side * 0.5, 10), color)
+
+
+func _draw_drips(x: float) -> void:
+	var outline := PackedVector2Array([Vector2(x - 190.0, -80.0), Vector2(x + 190.0, -80.0)])
+	for step: int in 25:
+		var share: float = step / 24.0
+		var edge: float = sin(share * PI)
+		outline.append(Vector2(x + 190.0 - 380.0 * share, -78.0 + edge * (76.0 + 40.0 * sin(share * 20.0 + x))))
+	_draw_flat(outline, color)
+
+
+func _draw_gears(x: float) -> void:
+	DecorPainter.add_gear(_batch, Vector2(x, -36.0), _rng.randf_range(70.0, 112.0), 11, _rng.randf(), color, color.lightened(0.08))
+
+
+func _draw_spikes(x: float) -> void:
+	for index: int in 5:
+		var foot := Vector2(x + (index - 2) * 46.0, -40.0)
+		var length: float = _rng.randf_range(60.0, 135.0) * (1.0 - absf(index - 2.0) * 0.2)
+		_batch.add(PackedVector2Array([foot + Vector2(-26.0, 0.0), foot + Vector2(26.0, 0.0), foot + Vector2(3.0, length), foot + Vector2(-3.0, length)]), color)
