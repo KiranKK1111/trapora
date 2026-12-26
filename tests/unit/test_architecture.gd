@@ -13,14 +13,15 @@ const ALLOWED: Dictionary[String, Array] = {
 	"persistence": ["core"],
 	"level": ["core"],
 	"pieces": ["core", "level"],
-	"player": ["core", "input", "world"],
+	"heroes": ["core", "world"],
+	"player": ["core", "input", "world", "heroes"],
 	"simulation": ["core", "input", "level", "pieces", "player"],
 	"validation": ["core", "input", "level", "pieces", "player", "simulation"],
 	"procedural": ["core", "level", "pieces", "player", "validation"],
 	"stage": ["core", "level", "pieces", "world"],
-	"ui": ["core", "input", "android", "world"],
+	"ui": ["core", "input", "android", "world", "heroes"],
 	"gameplay": ["core", "input", "android", "level", "pieces", "player", "simulation", "stage", "world", "audio", "effects"],
-	"bootstrap": ["core", "input", "android", "level", "player", "procedural", "persistence", "world", "audio", "effects", "ui", "gameplay"],
+	"bootstrap": ["core", "input", "android", "level", "player", "procedural", "persistence", "world", "heroes", "audio", "effects", "ui", "gameplay"],
 }
 
 var _module_of_class: Dictionary[String, String] = {}

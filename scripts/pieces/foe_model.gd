@@ -25,6 +25,11 @@ func is_deadly_to(player: Rect2) -> bool:
 	return rect.grow_individual(-HIT_INSET.x, -HIT_INSET.y, -HIT_INSET.x, 0.0).intersects(player)
 
 
+## Whether sparks and thunder can hit it. Something in disguise is left alone, or it would be given away.
+func is_target() -> bool:
+	return not is_squashed
+
+
 func defeat() -> bool:
 	if not is_squashed:
 		is_squashed = true

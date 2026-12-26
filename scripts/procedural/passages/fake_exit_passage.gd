@@ -14,5 +14,5 @@ func build(to: LapBuilder, random: SeededRandom, difficulty: int) -> void:
 	to.ground(3)
 	if random.chance(40 + difficulty / 2):
 		# The door was only the first half of the joke.
-		to.trick_ground(2, Vector2i(0, 12), PieceTrigger.NEAR, 20)
+		to.twisted_ground(2, Vector2i(0, 12), PieceTrigger.NEAR, 20, PieceTrigger.NEVER, 0)
 	to.ground(3)

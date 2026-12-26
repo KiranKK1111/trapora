@@ -8,19 +8,12 @@ extends SceneryLayer
 @export var spacing: float = 520.0
 
 
-func _draw_scenery() -> void:
+func _place_pictures() -> void:
+	var batch: SpriteBatch = _add_pictures(&"clouds", {&"wood": color, &"leaf": color, &"accent": color, &"shade": Color(haze.darkened(0.12), 0.9), &"light": 0.98}, 5000.0)
+	batch.material.set(&"shader_parameter/haze_to", 6000.0)
 	var x: float = 0.0
 	while x < WIDTH - spacing * 0.4:
-		_draw_cloud(Vector2(x, _rng.randf_range(highest, lowest)), size * _rng.randf_range(0.55, 1.1))
+		var tall: float = size * _rng.randf_range(1.0, 2.1)
+		var at := Vector2(x, _rng.randf_range(highest, lowest) + tall * 0.5)
+		batch.add(_rng.randi_range(0, 2), at, tall, _flip(), 0.0, 1.0, 0.0, color.a)
 		x += spacing * _rng.randf_range(0.6, 1.4)
-
-
-func _draw_cloud(center: Vector2, radius: float) -> void:
-	var puffs: int = _rng.randi_range(4, 6)
-	var shapes: Array[PackedVector2Array] = []
-	for index: int in puffs:
-		var along: float = index - (puffs - 1) * 0.5
-		var bulk: float = radius * (1.0 - 0.13 * along * along) * _rng.randf_range(0.6, 0.8)
-		shapes.append(OrganicShape.ellipse(center + Vector2(along * radius * 0.62, -bulk * 0.4), Vector2(bulk, bulk * 0.8), 0.0, 32))
-	for shape: PackedVector2Array in shapes:
-		_batch.add_shape(shape, OrganicShape.vertical_gradient(shape, color, haze, center.y - radius * 0.8, center.y + radius * 0.4))

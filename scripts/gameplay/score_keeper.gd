@@ -4,6 +4,8 @@ extends RefCounted
 
 const GLIMMER: int = 10
 const LAP: int = 200
+## For coming back from another world.
+const ESCAPE: int = 1000
 const LEVEL: int = 1000
 const NO_DEATHS: int = 1000
 const ALL_GLIMMERS: int = 500
@@ -11,7 +13,7 @@ const KILL: int = 100
 ## The prize for a kill stops doubling here.
 const MAX_COMBO: int = 6
 const FINDS: Dictionary[StringName, int] = {
-	&"fruit": 50, &"berry": 50, &"dandelion": 50, &"star": 100, &"glimmers": 100, &"surprise": 30,
+	&"fruit": 50, &"berry": 50, &"cupcake": 50, &"honey": 50, &"star": 100, &"glimmers": 100, &"surprise": 30, &"bounty": 500, &"big_bounty": 1500, &"pearl": 150,
 }
 ## Share of glimmers in percent for the second star, and deaths allowed for the third.
 const STAR_GLIMMERS: int = 70
@@ -37,7 +39,7 @@ func rate(index: int, piece: PieceModel) -> int:
 	if piece.event == &"stomp":
 		combo = mini(combo + 1, MAX_COMBO)
 		points = KILL << (combo - 1)
-	elif piece.event == &"eat" or piece.event == &"gift" or piece.event == &"reveal":
+	elif piece.event == &"eat" or piece.event == &"gift" or piece.event == &"reveal" or piece.event == &"bounty" or piece.event == &"bounty_small":
 		points = FINDS.get(piece.reward, 0)
 	if points > 0:
 		_paid[index] = true

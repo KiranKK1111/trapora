@@ -9,6 +9,8 @@ var lap := LevelDefinition.new()
 var column: int = 0
 ## Row of the ground surface.
 var row: int = Playfield.FLOOR_ROW
+## Pieces added from now on belong to this round.
+var round: PieceSpec.Round = PieceSpec.Round.ALWAYS
 
 var _wished_glimmers: Array[Vector2i] = []
 
@@ -33,6 +35,31 @@ func climb(rows: int) -> int:
 	return before - row
 
 
+## Continues the ground at a certain row, higher than [method climb] allows.
+func rise_to(new_row: int) -> void:
+	row = new_row
+
+
+## Ground that moves whoever stands on it, see [BeltModel]. The pace is in steps of 10 pixels per second.
+func belt(width: int, direction: int, pace: int, variant: StringName = &"") -> void:
+	block(Rect2i(column, row + 1, width, Playfield.ROWS - row - 1))
+	belt_only(width, direction, pace, variant)
+
+
+## Another belt in the same place, for the other round.
+func belt_only(width: int, direction: int, pace: int, variant: StringName = &"") -> void:
+	piece(PieceTypes.BELT, Rect2i(column, row, width, 1), Vector2i(direction, 0), pace, 0, variant)
+	column += width
+
+
+## Ground that is too high to jump on. The way goes on at the old height.
+func wall(width: int, height: int) -> void:
+	var before: int = row
+	rise_to(row - height)
+	ground(width)
+	rise_to(before)
+
+
 func block(cells: Rect2i) -> void:
 	var platform := PlatformSpec.new()
 	platform.id = StringName("block_%d" % lap.platforms.size())
@@ -51,13 +78,34 @@ func thorns(at_column: int, width: int) -> void:
 
 func piece(type: StringName, cells: Rect2i, travel: Vector2i = Vector2i.ZERO, period: int = 0, phase: int = 0,
 		variant: StringName = &"", reach: int = 0) -> void:
-	lap.pieces.append(PieceSpec.create(type, cells, travel, period, phase, variant, reach))
+	var spec: PieceSpec = PieceSpec.create(type, cells, travel, period, phase, variant, reach)
+	spec.round = round
+	lap.pieces.append(spec)
 
 
 ## Ground that looks solid but moves by [param travel] cells when [param trigger] happens. Moves the cursor on.
 func trick_ground(width: int, travel: Vector2i, trigger: StringName, reach: int = 0) -> void:
 	piece(PieceTypes.SHIFTER, Rect2i(column, row, width, Playfield.ROWS - row), travel, 0, 0, trigger, reach)
 	column += width
+
+
+## Trick ground that does something else once the player has died in this lap.
+func twisted_ground(width: int, travel: Vector2i, first: StringName, first_reach: int, again: StringName, again_reach: int,
+		other_travel: Vector2i = travel) -> void:
+	round = PieceSpec.Round.FIRST
+	trick_ground(width, travel, first, first_reach)
+	column -= width
+	round = PieceSpec.Round.AGAIN
+	trick_ground(width, other_travel, again, again_reach)
+	round = PieceSpec.Round.ALWAYS
+
+
+## A signpost. The text changes once the player has died in this lap.
+func sign_twice(at_column: int, first: StringName, again: StringName) -> void:
+	for turn: PieceSpec.Round in [PieceSpec.Round.FIRST, PieceSpec.Round.AGAIN]:
+		round = turn
+		piece(PieceTypes.SIGN, Rect2i(at_column, row - 2, 2, 2), Vector2i.ZERO, 0, 0, first if turn == PieceSpec.Round.FIRST else again)
+	round = PieceSpec.Round.ALWAYS
 
 
 func glimmer(at_column: int, at_row: int) -> void:

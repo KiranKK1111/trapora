@@ -1,5 +1,55 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Tricks that never stop coming: a level starts with 14 kinds, and every five levels bring more, 210 by level 100. Known tricks grow up and
+  behave differently, and pairs of tricks work together. The game remembers what was played and lets it rest.
+- Twenty-four new written tricks, among them conveyor belts, a shadow that repeats every step, balloons, birthday cakes with a fuse, falling pianos,
+  statues that see what moves, doors that lead somewhere else, and bridges nobody can see.
+- One trick for each of the thirty worlds that is found nowhere else.
+- Special missions at every fifth level: in the dark, one long chase, above a rising fire, on shaking ground, with a shadow at the heels, or full of creatures.
+- Four rulers who take turns behind the exit of every twenty-fifth level: the Midnight Owl, Old Clank, the Grand Grump and the Trickster.
+- Worlds that change when the player comes back after level 30: night with shy ghosts, or a storm with lightning.
+- Rewards that stay for good: four secret heroes (missions 25, 75, 100 and 150), a sixth power, Phoenix (mission 50), and treasure afterwards.
+- Twenty heroes to choose from, with detailed faces, hair and clothes, and walking, running, jumping, falling and cheering that follow the real movement.
+- Five powers that food builds up: Brave Heart, Fire Sparks, Sky Wings, Thunder Landing and Golden Legend.
+- A star in every level: 12 seconds of fast running over pits and through everything.
+- Twenty-two more worlds, thirty in all, each with its own scenery and song.
+- Eleven new kinds of level section, among them chasing boulders, dizzy mist, moody wind, vanishing landings and false lanterns.
+- Ten more kinds of level section made to be funny: doors with boxing gloves, a creature that sneezes the player across a pit, banana
+  peels, ground that is a sleeping giant, a small cloud with a bad temper, signs that lie, and a victory that is none.
+- The game itself plays jokes: the picture turns upside down, the light goes out, the score falls off, the hero shrinks or grows.
+- Creatures and tricks make remarks, and heroes tumble through the air when something kicks them.
+- Real water. Heroes swim, dive, walk on the bottom and leap out onto the shore. Coral Court, Saltwind Bay and Rainbow Falls are seas,
+  and thirteen more worlds have lakes.
+- Life in the water: corals, clownfish and sharks in the sea, weeds, trout, perch and pikes in lakes, and everywhere puffer fish, eels, jellyfish, giant clams with pearls, currents and swarms of small fish.
+- Trees that fall, as a bridge or on the hero, and heavy logs that swing from vines.
+- Six other worlds that can suddenly swallow the hero, each with a danger of its own and its own music: a hungry monster, a sea of
+  fire, a giant wheel, a king who has to be beaten, a forest of walking trees, and a deep sea with a hunter in it.
+- Wheels that grow while they chase the hero, springs that throw far, high or back, a magician who swaps places, and an alarm clock that
+  sends the hero back one lap.
+- Hidden treasures in every level. Some have legs.
+- Many tricks have a second version for players who already know the first. Eight different endings take turns.
+
+### Changed
+- Trees, plants, mushrooms, corals, fish, stones, clouds, mountains and the ground look natural now: they are modelled in 3D and lit.
+  Water has waves, light and depth.
+- Coral Court is a tropical lagoon instead of a drawn sea floor. Vinewild is full of trees.
+- The ground can open from the first mission on, and twice in each later one.
+- A shield and a second jump no longer come from single foods. They are steps of power now. The dandelion is gone.
+- All music is newly arranged and recorded with the sounds of real instruments. The app is larger because of it.
+- There is nothing to choose after a level: the next one starts by itself. A touch makes it start sooner.
+- Levels are called missions, they get difficult sooner, and every new try is counted. The number of tries is unlimited.
+- The view is closer to the hero and rises with high climbs.
+- Levels are different from those of 0.1.0. A saved level starts at its beginning; level number, points and stars stay.
+- Smoother play: the ground is painted ahead bit by bit, only two worlds stay in memory, levels are created several times
+  faster, and saving at a lap no longer stops the picture.
+
+### Fixed
+- The hero stopped once in the first minutes, although the button was still held.
+- A long section could push the food or the treasure out of a lap.
+
 ## 0.1.0 (2026-12-26)
 
 ### Added

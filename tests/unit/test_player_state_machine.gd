@@ -36,3 +36,10 @@ func test_death_lasts_until_reset() -> void:
 	assert_eq(_state_after(Vector2(400, 0), true), PlayerStateMachine.State.DEAD)
 	_states.reset()
 	assert_eq(_states.state, PlayerStateMachine.State.IDLE)
+
+
+func test_in_water_everything_is_swimming_except_standing_and_walking_on_the_ground() -> void:
+	_states.update(Vector2(100.0, -200.0), false, WALK_SPEED, DELTA, true)
+	assert_eq(_states.state, PlayerStateMachine.State.SWIM)
+	_states.update(Vector2(100.0, 0.0), true, WALK_SPEED, DELTA, true)
+	assert_ne(_states.state, PlayerStateMachine.State.SWIM)

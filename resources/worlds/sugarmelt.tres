@@ -11,6 +11,7 @@ title = "Sugarmelt"
 backdrop = ExtResource("2")
 music = ExtResource("3")
 decor = 5
+frame = 2
 accent = Color(0.98, 0.36, 0.6, 1.0)
 light = Color(1, 0.92, 0.9, 0.45)
 body_top = Color(0.66, 0.36, 0.4, 1.0)

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HeroDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/heroes/hero_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"marina"
+title = "Marina"
+skin = Color(1.0, 0.8627, 0.7765, 1)
+hair = 8
+hair_color = Color(0.1843, 0.7216, 0.7059, 1)
+eyes = Color(0.1843, 0.5608, 0.8784, 1)
+has_lashes = true
+hat = 15
+hat_color = Color(1.0, 0.851, 0.5412, 1)
+ears = 0
+tail = 0
+outfit = 1
+top = Color(0.3098, 0.6392, 0.9098, 1)
+bottom = Color(0.749, 0.9176, 0.9608, 1)
+shoes = Color(1.0, 0.6157, 0.7059, 1)
+trim = Color(0.851, 1.0, 0.9647, 1)
+cloth = 2
+cloth_color = Color(0.5608, 0.8902, 0.9176, 1)

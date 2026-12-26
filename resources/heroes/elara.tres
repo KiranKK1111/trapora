@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HeroDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/heroes/hero_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"elara"
+title = "Elara"
+skin = Color(0.9647, 0.8863, 0.7843, 1)
+hair = 5
+hair_color = Color(0.498, 0.8627, 0.6039, 1)
+eyes = Color(0.1843, 0.6471, 0.4157, 1)
+has_lashes = true
+hat = 8
+hat_color = Color(1, 0.6196, 0.7843, 1)
+ears = 5
+tail = 0
+outfit = 1
+top = Color(0.7176, 0.9412, 0.6588, 1)
+bottom = Color(0.3529, 0.6039, 0.4157, 1)
+shoes = Color(0.3098, 0.5412, 0.3608, 1)
+trim = Color(1, 0.8941, 0.5412, 1)
+cloth = 3
+cloth_color = Color(0.6235, 0.902, 1, 1)

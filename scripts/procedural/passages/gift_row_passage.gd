@@ -9,7 +9,7 @@ func _init() -> void:
 
 func build(to: LapBuilder, random: SeededRandom, difficulty: int) -> void:
 	to.ground(2)
-	var good: Array[StringName] = [&"glimmers", &"glimmers", &"berry", &"dandelion", &"star", &"fruit"]
+	var good: Array[StringName] = [&"glimmers", &"glimmers", &"berry", &"cupcake", &"honey", &"fruit"]
 	for index: int in random.between(2, 3):
 		var content: StringName = GiftModel.THORNS if random.chance(15 + difficulty / 4) else good[random.between(0, good.size() - 1)]
 		to.piece(PieceTypes.GIFT, Rect2i(to.column, to.row - 4, 1, 1), Vector2i.ZERO, 0, 0, content)

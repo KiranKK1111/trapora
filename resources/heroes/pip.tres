@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HeroDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/heroes/hero_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"pip"
+title = "Pip"
+skin = Color(1, 0.8627, 0.7373, 1)
+hair = 1
+hair_color = Color(0.4784, 0.2902, 0.1725, 1)
+eyes = Color(0.2471, 0.6039, 0.3608, 1)
+has_lashes = false
+hat = 1
+hat_color = Color(0.4353, 0.8784, 0.5412, 1)
+ears = 0
+tail = 0
+outfit = 0
+top = Color(0.2706, 0.702, 0.4196, 1)
+bottom = Color(0.4196, 0.2902, 0.2275, 1)
+shoes = Color(0.549, 0.2902, 0.2039, 1)
+trim = Color(1, 0.8431, 0.4157, 1)
+cloth = 1
+cloth_color = Color(1, 0.4353, 0.3686, 1)

@@ -2,7 +2,11 @@ class_name PieceSpec
 extends Resource
 ## One moving or reacting part of a level. What the values mean depends on the type.
 
+## When the piece is there. A lap can change once the player has died in it, so remembering a trick is not enough.
+enum Round { ALWAYS, FIRST, AGAIN }
+
 @export var type: StringName
+@export var round: Round = Round.ALWAYS
 @export var cells: Rect2i
 ## Movement or reach in cells.
 @export var travel: Vector2i

@@ -3,6 +3,9 @@ class_name LevelSource
 extends RefCounted
 ## Supplies levels by number, starting at 1. There is no last level.
 
+## Set this while nothing else is going on. Then the whole processor may work on levels, instead of a small part of it.
+var is_urgent: bool = false
+
 
 @abstract func get_level(number: int) -> LevelDefinition
 

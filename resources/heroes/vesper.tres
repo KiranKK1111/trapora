@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="HeroDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/heroes/hero_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"vesper"
+title = "Vesper"
+unlock_mission = 150
+skin = Color(0.9176, 0.8510, 0.9490, 1)
+hair = 9
+hair_color = Color(0.5608, 0.3608, 0.7843, 1)
+eyes = Color(1.0000, 0.6902, 0.2275, 1)
+has_lashes = true
+hat = 8
+hat_color = Color(1.0000, 0.5412, 0.7529, 1)
+ears = 5
+tail = 0
+outfit = 5
+top = Color(0.2353, 0.1412, 0.3451, 1)
+bottom = Color(0.4157, 0.2471, 0.5804, 1)
+shoes = Color(0.1647, 0.0941, 0.2431, 1)
+trim = Color(1.0000, 0.7608, 0.4784, 1)
+cloth = 3
+cloth_color = Color(1.0000, 0.6039, 0.8157, 1)

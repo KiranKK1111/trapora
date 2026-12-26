@@ -1,6 +1,6 @@
 class_name IslandLayer
 extends SceneryLayer
-## Islands floating in the sky, with a meadow and a tree on top.
+## Islands floating in the sky, with a meadow and trees on top.
 
 @export var grass: Color
 @export var highest: float = 240.0
@@ -9,21 +9,11 @@ extends SceneryLayer
 @export var spacing: float = 640.0
 
 
-func _draw_scenery() -> void:
+func _place_pictures() -> void:
+	var batch: SpriteBatch = _add_pictures(&"islands", {&"wood": color, &"leaf": grass, &"accent": grass, &"shade": Color(haze.darkened(0.35), 0.45)}, 5000.0)
+	batch.material.set(&"shader_parameter/haze_to", 6000.0)
 	var x: float = 100.0
 	while x < WIDTH - 200.0:
-		_draw_island(Vector2(x, _rng.randf_range(highest, lowest)), size * _rng.randf_range(0.5, 1.0))
+		var tall: float = size * _rng.randf_range(1.3, 2.7)
+		batch.add(_rng.randi_range(0, 1), Vector2(x, _rng.randf_range(highest, lowest) + tall * 0.5), tall, _flip(), 0.0, 1.0, lerpf(0.4, 0.0, clampf(tall / (size * 2.4), 0.0, 1.0)))
 		x += spacing * _rng.randf_range(0.7, 1.4)
-
-
-func _draw_island(top: Vector2, half: float) -> void:
-	var rock := PackedVector2Array([top + Vector2(-half, 0.0), top + Vector2(half, 0.0)])
-	for index: int in range(1, 8):
-		var t: float = index / 8.0
-		rock.append(top + Vector2(lerpf(half, -half, t), sin(PI * t) * half * _rng.randf_range(0.65, 1.0)))
-	_batch.add_shape(rock, OrganicShape.vertical_gradient(rock, color, haze, top.y, top.y + half))
-	var trunk: Vector2 = top + Vector2(half * _rng.randf_range(-0.4, 0.4), 0.0)
-	_draw_flat(OrganicShape.tapered(trunk + Vector2(0.0, 4.0), trunk + Vector2(6.0, -half * 0.25), trunk + Vector2(0.0, -half * 0.5), half * 0.09, half * 0.05), color.darkened(0.2))
-	for puff: Vector3 in [Vector3(-0.16, -0.5, 0.2), Vector3(0.16, -0.52, 0.2), Vector3(0.0, -0.68, 0.23)]:
-		_batch.add(OrganicShape.ellipse(trunk + Vector2(puff.x, puff.y) * half, Vector2(puff.z, puff.z * 0.85) * half), grass.darkened(0.12 if puff.x != 0.0 else 0.0))
-	_batch.add(OrganicShape.ellipse(top + Vector2(0.0, 2.0), Vector2(half * 1.03, half * 0.09), 0.0, 36), grass)

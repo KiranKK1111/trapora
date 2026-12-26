@@ -1,7 +1,6 @@
 class_name PlayfieldCamera
 extends Camera2D
-## Follows the player sideways and looks ahead in the running direction. The height never changes, because every
-## level is exactly one screen tall.
+## Follows the player and looks ahead in the running direction. It never shows anything above or below the level.
 
 const SHAKE_FADE: float = 60.0
 const FOLLOW_RATE: float = 6.0
@@ -10,8 +9,12 @@ const LOOK_AHEAD: float = 0.62
 ## The player starts a lap left of the middle, so what comes next is visible.
 const RESTING_AHEAD: float = 130.0
 const AHEAD_RATE: float = 2.2
-const CLOSE_ZOOM: float = 1.35
+const PLAY_ZOOM: float = 1.2
+const CLOSE_ZOOM: float = 1.7
 const CLOSE_Y: float = 640.0
+## The view rises only for a player who is this far above the lowest ground, and does so gently.
+const CLIMB_FREE: float = 200.0
+const CLIMB_RATE: float = 3.0
 
 ## Turned off for players who are sensitive to motion.
 var shake_enabled: bool = true
@@ -19,6 +22,7 @@ var shake_enabled: bool = true
 var _shake: float = 0.0
 var _ahead: float = RESTING_AHEAD
 var _level_width: float = Playfield.SCREEN.x
+var _is_close: bool = false
 
 
 func _init() -> void:
@@ -33,8 +37,8 @@ func _ready() -> void:
 
 ## The title is shown from closer up.
 func show_close_up(is_close: bool) -> void:
-	zoom = Vector2.ONE * (CLOSE_ZOOM if is_close else 1.0)
-	position.y = CLOSE_Y if is_close else Playfield.SCREEN.y * 0.5
+	_is_close = is_close
+	zoom = Vector2.ONE * (CLOSE_ZOOM if is_close else PLAY_ZOOM)
 
 
 func set_level_width(width: float) -> void:
@@ -44,7 +48,7 @@ func set_level_width(width: float) -> void:
 ## Moves there at once.
 func snap_to(target: Vector2) -> void:
 	_ahead = RESTING_AHEAD
-	position.x = _keep_inside(target.x + _ahead)
+	position = Vector2(_keep_inside(target.x + _ahead), _get_height(target.y))
 	reset_physics_interpolation()
 
 
@@ -52,6 +56,7 @@ func follow(target: Vector2, speed: float, delta: float) -> void:
 	if absf(speed) > 60.0:
 		_ahead = lerpf(_ahead, speed * LOOK_AHEAD, 1.0 - exp(-delta * AHEAD_RATE))
 	position.x = _keep_inside(lerpf(position.x, target.x + _ahead, 1.0 - exp(-delta * FOLLOW_RATE)))
+	position.y = lerpf(position.y, _get_height(target.y), 1.0 - exp(-delta * CLIMB_RATE))
 
 
 ## [param strength] is the largest displacement in pixels.
@@ -64,6 +69,17 @@ func _physics_process(delta: float) -> void:
 	if _shake > 0.0:
 		_shake = maxf(_shake - SHAKE_FADE * delta, 0.0)
 		offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * _shake
+
+
+func _get_height(feet: float) -> float:
+	if _is_close:
+		return CLOSE_Y
+	var half: float = get_viewport_rect().size.y * 0.5 / zoom.y
+	if half * 2.0 >= Playfield.SCREEN.y:
+		return Playfield.SCREEN.y * 0.5
+	var lowest: float = Playfield.SCREEN.y - half
+	var climbed: float = Playfield.FLOOR_ROW * Playfield.CELL - feet - CLIMB_FREE
+	return clampf(lowest - maxf(climbed, 0.0), half, lowest)
 
 
 ## Shows nothing beyond the ends of the level. A level narrower than the screen is centred.

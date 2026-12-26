@@ -9,22 +9,42 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/title_screen.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://scenes/ui/screen_transition.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_screen.tscn" id="settings"]
-[ext_resource type="Script" path="res://scripts/world/world_theme.gd" id="world"]
-[ext_resource type="Resource" path="res://resources/worlds/lanternwood.tres" id="w0"]
-[ext_resource type="Resource" path="res://resources/worlds/frosthollow.tres" id="w1"]
-[ext_resource type="Resource" path="res://resources/worlds/cloudreach.tres" id="w2"]
-[ext_resource type="Resource" path="res://resources/worlds/glowcap_caverns.tres" id="w3"]
-[ext_resource type="Resource" path="res://resources/worlds/emberdeep.tres" id="w4"]
-[ext_resource type="Resource" path="res://resources/worlds/sugarmelt.tres" id="w5"]
-[ext_resource type="Resource" path="res://resources/worlds/gearhaven.tres" id="w6"]
-[ext_resource type="Resource" path="res://resources/worlds/starfall.tres" id="w7"]
+[ext_resource type="PackedScene" path="res://scenes/ui/heroes_screen.tscn" id="heroes"]
+[ext_resource type="Script" path="res://scripts/heroes/hero_definition.gd" id="hero"]
+[ext_resource type="Resource" path="res://resources/heroes/pip.tres" id="h_pip"]
+[ext_resource type="Resource" path="res://resources/heroes/luna.tres" id="h_luna"]
+[ext_resource type="Resource" path="res://resources/heroes/rowan.tres" id="h_rowan"]
+[ext_resource type="Resource" path="res://resources/heroes/mika.tres" id="h_mika"]
+[ext_resource type="Resource" path="res://resources/heroes/ember.tres" id="h_ember"]
+[ext_resource type="Resource" path="res://resources/heroes/kaito.tres" id="h_kaito"]
+[ext_resource type="Resource" path="res://resources/heroes/rosalie.tres" id="h_rosalie"]
+[ext_resource type="Resource" path="res://resources/heroes/finn.tres" id="h_finn"]
+[ext_resource type="Resource" path="res://resources/heroes/nova.tres" id="h_nova"]
+[ext_resource type="Resource" path="res://resources/heroes/hazel.tres" id="h_hazel"]
+[ext_resource type="Resource" path="res://resources/heroes/bo.tres" id="h_bo"]
+[ext_resource type="Resource" path="res://resources/heroes/elara.tres" id="h_elara"]
+[ext_resource type="Resource" path="res://resources/heroes/bram.tres" id="h_bram"]
+[ext_resource type="Resource" path="res://resources/heroes/zip.tres" id="h_zip"]
+[ext_resource type="Resource" path="res://resources/heroes/poppy.tres" id="h_poppy"]
+[ext_resource type="Resource" path="res://resources/heroes/zuri.tres" id="h_zuri"]
+[ext_resource type="Resource" path="res://resources/heroes/marina.tres" id="h_marina"]
+[ext_resource type="Resource" path="res://resources/heroes/amir.tres" id="h_amir"]
+[ext_resource type="Resource" path="res://resources/heroes/yuki.tres" id="h_yuki"]
+[ext_resource type="Resource" path="res://resources/heroes/drago.tres" id="h_drago"]
+[ext_resource type="Resource" path="res://resources/heroes/stella.tres" id="h_stella"]
+[ext_resource type="Resource" path="res://resources/heroes/kuro.tres" id="h_kuro"]
+[ext_resource type="Resource" path="res://resources/heroes/aurelius.tres" id="h_aurelius"]
+[ext_resource type="Resource" path="res://resources/heroes/vesper.tres" id="h_vesper"]
 [ext_resource type="Resource" path="res://resources/music/title.tres" id="title_music"]
 [ext_resource type="Resource" path="res://resources/audio/click.tres" id="12"]
 [ext_resource type="Resource" path="res://resources/audio/trick.tres" id="13"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1")
-worlds = Array[ExtResource("world")]([ExtResource("w0"), ExtResource("w5"), ExtResource("w1"), ExtResource("w2"), ExtResource("w3"), ExtResource("w6"), ExtResource("w4"), ExtResource("w7")])
+worlds = Array[String](["res://resources/worlds/lanternwood.tres", "res://resources/worlds/sugarmelt.tres", "res://resources/worlds/sunscar_dunes.tres", "res://resources/worlds/coral_court.tres", "res://resources/worlds/frosthollow.tres", "res://resources/worlds/petalgrove.tres", "res://resources/worlds/crownhold.tres", "res://resources/worlds/glowcap_caverns.tres", "res://resources/worlds/skylark_fair.tres", "res://resources/worlds/saltwind_bay.tres", "res://resources/worlds/voltville.tres", "res://resources/worlds/amberleaf.tres", "res://resources/worlds/cloudreach.tres", "res://resources/worlds/vinewild.tres", "res://resources/worlds/tumbletoy.tres", "res://resources/worlds/emberdeep.tres", "res://resources/worlds/bamboo_hush.tres", "res://resources/worlds/honeydrip.tres", "res://resources/worlds/hollowmoor.tres", "res://resources/worlds/prismvale.tres", "res://resources/worlds/goldmane_plains.tres", "res://resources/worlds/gearhaven.tres", "res://resources/worlds/thousand_lights.tres", "res://resources/worlds/pixelwick.tres", "res://resources/worlds/mirebloom.tres", "res://resources/worlds/moonring_circus.tres", "res://resources/worlds/inkwell_library.tres", "res://resources/worlds/thunderpeak.tres", "res://resources/worlds/rainbow_falls.tres", "res://resources/worlds/starfall.tres"])
+waters = Array[int]([1, 0, 0, 2, 1, 1, 1, 1, 0, 2, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 0, 0, 1, 2, 0])
+rift_worlds = Array[String](["res://resources/worlds/rifts/hollow_below.tres", "res://resources/worlds/rifts/furnace_heart.tres", "res://resources/worlds/rifts/grinding_works.tres", "res://resources/worlds/rifts/grumps_throne.tres", "res://resources/worlds/rifts/old_wood.tres", "res://resources/worlds/rifts/sunken_deep.tres"])
+heroes = Array[ExtResource("hero")]([ExtResource("h_pip"), ExtResource("h_luna"), ExtResource("h_rowan"), ExtResource("h_mika"), ExtResource("h_ember"), ExtResource("h_kaito"), ExtResource("h_rosalie"), ExtResource("h_finn"), ExtResource("h_nova"), ExtResource("h_hazel"), ExtResource("h_bo"), ExtResource("h_elara"), ExtResource("h_bram"), ExtResource("h_zip"), ExtResource("h_poppy"), ExtResource("h_zuri"), ExtResource("h_marina"), ExtResource("h_amir"), ExtResource("h_yuki"), ExtResource("h_drago"), ExtResource("h_stella"), ExtResource("h_kuro"), ExtResource("h_aurelius"), ExtResource("h_vesper")])
 title_music = ExtResource("title_music")
 controls = ExtResource("6")
 click_sound = ExtResource("12")
@@ -49,6 +69,9 @@ visible = false
 unique_name_in_owner = true
 
 [node name="SettingsScreen" parent="." instance=ExtResource("settings")]
+unique_name_in_owner = true
+
+[node name="HeroesScreen" parent="." instance=ExtResource("heroes")]
 unique_name_in_owner = true
 
 [node name="ScreenTransition" parent="." instance=ExtResource("9")]

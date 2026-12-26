@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HeroDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/heroes/hero_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mika"
+title = "Mika"
+skin = Color(1, 0.8784, 0.8, 1)
+hair = 3
+hair_color = Color(1, 0.5608, 0.7529, 1)
+eyes = Color(0.2196, 0.7137, 0.7882, 1)
+has_lashes = true
+hat = 0
+hat_color = Color(1, 1, 1, 1)
+ears = 1
+tail = 1
+outfit = 4
+top = Color(0.3569, 0.3725, 0.5255, 1)
+bottom = Color(0.2471, 0.2588, 0.4078, 1)
+shoes = Color(1, 0.4784, 0.6902, 1)
+trim = Color(0.5608, 0.9412, 0.8941, 1)
+cloth = 1
+cloth_color = Color(0.4941, 0.9098, 0.8627, 1)

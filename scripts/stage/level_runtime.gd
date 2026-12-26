@@ -3,9 +3,13 @@ extends Node2D
 ## A built level on screen. It shows the state of the simulation and decides nothing.
 
 ## Pieces farther from the camera than this are hidden and cost nothing.
-const VIEW_DISTANCE: float = 1500.0
+const VIEW_DISTANCE: float = 1300.0
+## Ground closer than this is there at once. The rest is painted ahead of the player, one block per step, because
+## painting a whole level at once would make the game stop for a moment.
+const PAINT_DISTANCE: float = 2400.0
 
 var _views: Array[PieceView] = []
+var _unpainted: Array[PlatformSkin] = []
 var _lanterns: Array[LapLantern] = []
 var _glimmers: GlimmerField
 
@@ -13,6 +17,12 @@ var _glimmers: GlimmerField
 func add_piece(view: PieceView) -> void:
 	_views.append(view)
 	add_child(view)
+
+
+func add_block(block: PlatformSkin) -> void:
+	block.hide()
+	_unpainted.append(block)
+	add_child(block)
 
 
 func add_lantern(lantern: LapLantern) -> void:
@@ -27,6 +37,8 @@ func add_glimmers(field: GlimmerField) -> void:
 
 ## Call after every simulation step.
 func sync(camera_x: float, delta: float) -> void:
+	if not _unpainted.is_empty():
+		_paint_next(camera_x)
 	for view: PieceView in _views:
 		var was_visible: bool = view.visible
 		view.visible = view.model.is_near(camera_x, VIEW_DISTANCE)
@@ -38,9 +50,22 @@ func sync(camera_x: float, delta: float) -> void:
 
 ## Call when the simulation jumped to another state, for example after a respawn.
 func reset(camera_x: float) -> void:
+	for block: PlatformSkin in _unpainted:
+		if block.get_distance(camera_x) < PAINT_DISTANCE:
+			block.show()
+	_unpainted = _unpainted.filter(func(block: PlatformSkin) -> bool: return not block.visible)
 	sync(camera_x, 0.0)
 	for view: PieceView in _views:
 		view.reset_physics_interpolation()
+
+
+func _paint_next(camera_x: float) -> void:
+	var nearest: int = 0
+	for index: int in _unpainted.size():
+		if _unpainted[index].get_distance(camera_x) < _unpainted[nearest].get_distance(camera_x):
+			nearest = index
+	_unpainted[nearest].show()
+	_unpainted.remove_at(nearest)
 
 
 ## Lights the lanterns up to the given lap.

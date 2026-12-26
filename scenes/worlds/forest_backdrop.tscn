@@ -12,6 +12,7 @@ shader_parameter/top_color = Color(0.055, 0.075, 0.2, 1.0)
 shader_parameter/middle_color = Color(0.271, 0.251, 0.471, 1.0)
 shader_parameter/horizon_color = Color(0.961, 0.6, 0.451, 1.0)
 shader_parameter/moon_color = Color(1.0, 0.941, 0.82, 1.0)
+shader_parameter/moon_position = Vector2(1330, 325)
 
 [sub_resource type="ShaderMaterial" id="MistFar"]
 shader = ExtResource("mist_shader")

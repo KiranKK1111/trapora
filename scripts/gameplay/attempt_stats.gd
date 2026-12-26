@@ -9,5 +9,7 @@ var time: float = 0.0
 ## Indexes of the collected glimmers.
 var collected: Array[int] = []
 var glimmer_total: int = 0
+## Power of the player, see [enum PlayerPerks.Power].
+var power: int = 0
 ## Points earned in the level.
 var score: int = 0

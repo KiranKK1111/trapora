@@ -5,29 +5,22 @@ extends SceneryLayer
 @export var cap: Color = Color.TRANSPARENT
 @export var tallest: float = 420.0
 @export var spacing: float = 170.0
+## Colour of the needles. Without one they take the colour of the layer.
+@export var leaf: Color = Color.TRANSPARENT
+
+
+func _place_pictures() -> void:
+	var needles: Color = leaf if leaf.a > 0.0 else color.lightened(0.12)
+	var snow: Color = needles.lerp(Color(cap, 1.0), 0.35 + cap.a * 0.65) if cap.a > 0.0 else needles.lightened(0.12)
+	var batch: SpriteBatch = _add_pictures(&"pines", {&"wood": color.lerp(Color("5a4032"), 0.4), &"leaf": needles, &"accent": snow}, 640.0)
+	# Trees at the back are smaller and lost in the mist.
+	for row: int in 2:
+		var x: float = 0.0
+		while x < WIDTH:
+			var height: float = tallest * _rng.randf_range(0.7, 1.12) * (0.72 if row == 0 else 1.0)
+			batch.add(_rng.randi_range(0, 2), Vector2(x, 885.0), height, _flip(), 0.12 * height / 400.0, 1.0, 0.38 if row == 0 else 0.0)
+			x += spacing * _rng.randf_range(0.55, 1.5)
 
 
 func _draw_scenery() -> void:
-	var x: float = 0.0
-	while x < WIDTH:
-		_draw_pine(x, tallest * _rng.randf_range(0.6, 1.0))
-		x += spacing * _rng.randf_range(0.55, 1.5)
 	_draw_base()
-
-
-func _draw_pine(x: float, height: float) -> void:
-	var floor_y: float = 880.0
-	var tiers: int = 5
-	_draw_flat(PackedVector2Array([Vector2(x - height * 0.03, floor_y), Vector2(x, floor_y - height * 0.5), Vector2(x + height * 0.03, floor_y)]), color)
-	for index: int in tiers:
-		var share: float = float(index) / tiers
-		var low: float = floor_y - height * (0.12 + share * 0.72)
-		var top: float = low - height * 0.3
-		var half: float = height * 0.24 * (1.0 - share * 0.72)
-		var skirt := PackedVector2Array([Vector2(x, top), Vector2(x + half * 0.55, lerpf(top, low, 0.62)), Vector2(x + half, low + 8.0),
-				Vector2(x + half * 0.4, low - 4.0), Vector2(x, low + 7.0), Vector2(x - half * 0.4, low - 4.0),
-				Vector2(x - half, low + 8.0), Vector2(x - half * 0.55, lerpf(top, low, 0.62))])
-		_draw_gradient(skirt, 640.0)
-		if cap.a > 0.0:
-			_draw_flat(PackedVector2Array([Vector2(x, top), Vector2(x + half * 0.5, lerpf(top, low, 0.6)), Vector2(x + half * 0.16, lerpf(top, low, 0.44)),
-					Vector2(x - half * 0.1, lerpf(top, low, 0.62)), Vector2(x - half * 0.46, lerpf(top, low, 0.56))]), cap)

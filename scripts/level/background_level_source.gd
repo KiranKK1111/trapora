@@ -1,13 +1,14 @@
 class_name BackgroundLevelSource
 extends LevelSource
-## Lets another source create levels on a worker thread, so the picture never freezes.
+## Lets another source create levels on a thread of its own, so the picture never freezes. See [ParallelWork] for why it
+## does not use the shared pool. Call [method finish] before letting go of it.
 
 ## Finished levels that are kept, enough for replaying the current one and starting the next.
 const KEPT: int = 3
 
 var _source: LevelSource
 var _ready_levels: Dictionary[int, LevelDefinition] = {}
-var _task: int = -1
+var _thread: Thread
 var _task_number: int = 0
 var _task_result: LevelDefinition
 var _wanted: Array[int] = []
@@ -19,7 +20,7 @@ func _init(source: LevelSource) -> void:
 
 func prepare(number: int) -> void:
 	_collect(false)
-	if _ready_levels.has(number) or _wanted.has(number) or (_task != -1 and _task_number == number):
+	if _ready_levels.has(number) or _wanted.has(number) or (_thread != null and _task_number == number):
 		return
 	_wanted.append(number)
 	_start_next()
@@ -39,16 +40,16 @@ func get_level(number: int) -> LevelDefinition:
 	return _ready_levels[number]
 
 
-## Waits for the running task.
+## Waits for the running thread.
 func finish() -> void:
 	_wanted.clear()
 	_collect(true)
 
 
 func _collect(wait: bool) -> void:
-	if _task != -1 and (wait or WorkerThreadPool.is_task_completed(_task)):
-		WorkerThreadPool.wait_for_task_completion(_task)
-		_task = -1
+	if _thread != null and (wait or not _thread.is_alive()):
+		_thread.wait_to_finish()
+		_thread = null
 		_ready_levels[_task_number] = _task_result
 		while _ready_levels.size() > KEPT:
 			_ready_levels.erase(_ready_levels.keys()[0])
@@ -56,11 +57,13 @@ func _collect(wait: bool) -> void:
 
 
 func _start_next() -> void:
-	if _task == -1 and not _wanted.is_empty():
+	if _thread == null and not _wanted.is_empty():
 		_task_number = _wanted.pop_front()
-		_task = WorkerThreadPool.add_task(_create.bind(_task_number))
+		_thread = Thread.new()
+		_thread.start(_create.bind(_task_number), Thread.PRIORITY_NORMAL if is_urgent else Thread.PRIORITY_LOW)
 
 
-## Runs on the worker thread. Only one task exists at a time, so the source needs no lock.
+## Runs on the thread. Only one exists at a time, so the source needs no lock.
 func _create(number: int) -> void:
+	_source.is_urgent = is_urgent
 	_task_result = _source.get_level(number)

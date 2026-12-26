@@ -17,7 +17,7 @@ There are no autoloads. The specification's sample tree lists `service_registry.
 global mutable state, which Part 15 forbids, so signals and constructor or `setup()` injection replace them.
 
 **A level is one screen tall and as wide as it needs to be.** The grid has 18 rows of 60-unit cells, 1080 units. The camera
-follows sideways only. The window uses `canvas_items` stretch with `expand`, so a wider screen shows more of the level and
+follows sideways, and rises gently when the player climbs high. It shows the level 1.2 times enlarged. The window uses `canvas_items` stretch with `expand`, so a wider screen shows more of the level and
 a taller one shows more scenery. This replaces the fixed camera of the specification (see `GAMEPLAY_DESIGN.md`).
 
 **The bottom four rows are solid ground.** Thumbs rest there, so touch buttons do not cover anything that matters.
@@ -26,15 +26,16 @@ a taller one shows more scenery. This replaces the fixed camera of the specifica
 
 ```mermaid
 flowchart TD
-  bootstrap --> gameplay & ui & procedural & persistence
+  bootstrap --> gameplay & ui & procedural & persistence & heroes
   gameplay --> simulation & stage & player & input & android & audio & effects
   procedural --> validation & pieces & level
   validation --> simulation
   simulation --> pieces & player & level & input
   stage --> pieces & world & level
   pieces --> level
-  player --> input & world
-  ui --> input & android & world
+  player --> input & world & heroes
+  heroes --> world
+  ui --> input & android & world & heroes
   world --> audio
 ```
 
@@ -43,21 +44,22 @@ which fails the build when a script breaks it or when the layers form a cycle.
 
 | Module | Responsibility | Must not do |
 |---|---|---|
-| `core` | Playfield constants, player probe, random generator, settings, frame rate check | Refer to any other module |
+| `core` | Playfield constants, parallel work, player probe, random generator, settings, frame rate check | Refer to any other module |
 | `input` | Turn touches and keys into a `PlayerIntent` | Know about the player |
-| `player` | Motion rules, state, appearance | Know about levels or UI |
+| `heroes` | Who can be played: looks, poses, animation | Change how a hero moves |
+| `player` | Motion rules, state, power and star rush, showing the hero | Know about levels or UI |
 | `level` | Level data, structural checks, level sources | Know who is playing it |
 | `pieces` | Rules of moving and reacting parts | Know how they look |
-| `simulation` | Play a level by the rules; effects of food; notice laps, glimmers and the exit | Refer to nodes |
+| `simulation` | Play a level by the rules; sparks and thunder; notice laps, glimmers and the exit | Refer to nodes |
 | `validation` | Find a way through a level | Change the level |
 | `procedural` | Create levels | Accept a lap that was not played |
 | `stage` | Show a level: blocks, pieces, lanterns, glimmers, door | Decide anything |
 | `persistence` | Read and write progress | Know what the values mean |
-| `world` | Theme data, scenery, platform drawing, organic shapes | Affect collisions or rules |
+| `world` | Theme data, loading and forgetting worlds, scenery, platform drawing, organic shapes | Affect collisions or rules |
 | `audio` | Play sound cues and layered music | Know when to play them |
-| `effects` | Play particle bursts from data | Know when to play them |
-| `gameplay` | Run an attempt: start, die, retry, win, advance; count points; answer events with sound, effects and music | Contain level-specific behaviour |
-| `ui` | Title, settings, touch controls, HUD, overlays | Decide game rules |
+| `effects` | Play particle bursts from data, turn or darken the picture, show speech bubbles | Know when to play them |
+| `gameplay` | Run an attempt: start, die, retry, win, advance; count points; answer events with sound, effects, jokes and music | Contain level-specific behaviour |
+| `ui` | Title, hero choice, settings, touch controls, HUD, overlays | Decide game rules |
 | `android` | Lifecycle, haptics, safe area | Refer to gameplay |
 
 ## 3. Contracts
@@ -82,39 +84,46 @@ introduced when a second implementation (or a test double) exists.
 Main (main.tscn, composition root)
   LifecycleMonitor, SoundSystem
   Gameplay (gameplay.tscn, GameplaySession)
-    PlayfieldCamera          follows sideways, looks ahead, shakes briefly on impact
+    PlayfieldCamera          follows, looks ahead, shakes briefly on impact
     WorldStage               holds the backdrop of the current WorldTheme, in Parallax2D layers
     LevelHost                holds exactly one LevelRuntime
       LevelRuntime           built by LevelAssembler, freed on level change
-        PlatformSkin, SpikeStrip, PieceView per piece, LapLantern per lap, GlimmerField, ExitDoor
+        PlatformSkin, WaterBody per lake, SpikeStrip, PieceView per piece, LapLantern per lap, GlimmerField, ExitDoor
     Player (player.tscn)     kept across attempts and levels
       PlayerView
     EffectPlayer             reused particle emitters
     Feedback                 turns game events into sound, particles, shake and vibration
+    JokeDirector             times remarks, screen pranks and tumbling
   Hud (hud.tscn, CanvasLayer)
-    TouchControls, PauseOverlay, ResultCard, labels
-  TitleScreen, ScreenTransition
+    TouchControls, PowerMeter, PauseOverlay, ResultCard, labels
+  TitleScreen, HeroesScreen, SettingsScreen, ScreenTransition
 ```
 
 - The parent creates, injects into and frees its children. Children report upward with signals and never look up
   the tree.
 - The player survives a retry, so retrying loads and allocates nothing significant.
+- A `LevelRun` holds everything that belongs to one level in play. When a rift swallows the player, `GameplaySession` puts the run aside,
+  out of the tree, and opens a second one. Afterwards the first goes on exactly where it was. The arena of a ruler behind the exit works the same way.
 - A level change frees the old `LevelRuntime` before the new one is added.
 
 ## 5. Resources
 
 | Resource | Contents |
 |---|---|
-| `PlayerMotionConfig` | Speeds, acceleration, jump height and time, forgiveness windows |
+| `PlayerMotionConfig` | Speeds, acceleration, jump height and time, swimming, forgiveness windows |
 | `ControlConfiguration` | Scheme, size, opacity, offsets, left-handed layout, haptics |
-| `LevelDefinition` | Size, spawn, exit, laps, platforms, thorns, pieces, glimmers (all in cells) |
-| `PieceSpec` | Type, place, travel, period, phase, variant and reach of a piece |
+| `LevelDefinition` | Size, spawn, exit, laps, platforms, thorns, pieces, glimmers, waters (all in cells), the levels behind its rifts, the arena behind its exit, its mood (night, storm, dark, shaking), and how many tricks are new |
+| `PieceSpec` | Type, place, travel, period, phase, variant and reach of a piece, and in which round it appears |
+| `HeroDefinition` | Colours, hair, clothes and extras of a hero |
 | `WorldTheme` | Colours, decoration, backdrop scene and music of a world |
 | `MusicTrack` | The three layers of a song |
 | `SoundCue`, `EffectDefinition` | One sound with variations; one particle burst |
 
 Resources are read-only at run time. State that changes lives in the object that uses it. Scripts use `snake_case`
 files and `PascalCase` class names; resources live in `resources/<module>/`.
+
+**Threads.** Long work runs on threads of its own, through `ParallelWork` and `BackgroundLevelSource`. Godot's shared pool is only for loading and
+other short tasks, and nothing in it may wait for the pool: it has just as many threads as the processor has cores.
 
 ## 6. Error handling
 
@@ -128,11 +137,12 @@ files and `PascalCase` class names; resources live in `resources/<module>/`.
 |---|---|---|
 | 1 | Godot physics is not guaranteed to give identical results on every CPU, so it cannot anchor level checks. | The game does not use it for play. Generation uses integers; play and checks share one simulation. |
 | 2 | **The specification conflicts with itself:** a level must be reproducible from seed, versions and environment, yet the Surprise Director must react to player history. | The director outputs a small quantised `DirectorBias`. It becomes a fifth part of the level code. See `PROCEDURAL_GENERATION.md`. |
-| 3 | GDScript may be too slow to check levels on a cheap phone. | Bounded attempts and a worker thread that prepares the next level during play. **Not yet measured on a phone.** |
+| 3 | GDScript may be too slow to check levels on a cheap phone. | Bounded attempts and a thread that prepares the next level during play. **Not yet measured on a phone.** |
 | 4 | "Fair" and "enjoyable" cannot be proved by code. | Automated rules cover feasibility and reaction time. People have to judge fun in Phases 2 and 4. |
 | 5 | No physical Android device is available. | An emulator covers behaviour. Touch feel, haptics and performance stay marked unverified. |
 | 6 | Mobile renderer needs Vulkan. Older devices fall back to OpenGL, where lighting and glow can differ. | Every effect needs a readable version without glow. Gameplay cues never depend on lighting. |
 | 7 | Physics runs at 60 steps per second while displays run at 90 or 120 Hz. | Physics interpolation is on, and teleports reset it. |
-| 8 | Artwork and audio for many worlds are a lot of work. | Everything is drawn by code and synthesised by a script, from shared parts. Eight worlds exist. |
+| 8 | Artwork and audio for many worlds are a lot of work. | Everything is drawn by code and the music is recorded by a script, from shared parts and one recipe per world. Thirty worlds exist, and six behind the rifts. |
 | 9 | The package identifier cannot change after the first Play release. | The owner confirmed `com.trapora.game` on 2026-12-23. |
-| 10 | Many small shapes cost one draw call each, up to 2,100 per frame. | `PolygonBatch` joins them: 202 at most in the measured levels. |
+| 10 | Many small shapes cost one draw call each, up to 2,100 per frame. | `PolygonBatch` joins them: 227 at most in the measured levels. |
+| 11 | Thirty worlds would not fit into the memory of a weak phone at once. | `WorldLibrary` keeps two. Memory stays the same however many worlds exist. |

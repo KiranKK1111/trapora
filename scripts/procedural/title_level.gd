@@ -3,7 +3,7 @@ extends RefCounted
 ## The landscape behind the title: gentle hills, small gaps and treats, for [StrollInput] to run through.
 
 const COLUMNS: int = 620
-const TREATS: Array[StringName] = [&"fruit", &"star", &"berry", &"dandelion"]
+const TREATS: Array[StringName] = [&"fruit", &"star", &"berry", &"cupcake"]
 
 
 static func create(level_seed: int) -> LevelDefinition:

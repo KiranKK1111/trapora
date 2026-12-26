@@ -13,6 +13,10 @@ func build(to: LapBuilder, random: SeededRandom, _difficulty: int) -> void:
 		to.ground(3)
 	to.ground(4)
 	to.piece(PieceTypes.JACK, Rect2i(to.column, to.row, 1, 1))
+	# Whoever steps carefully around the spring finds another one.
+	to.round = PieceSpec.Round.AGAIN
+	to.piece(PieceTypes.JACK, Rect2i(to.column - 2, to.row, 1, 1))
+	to.round = PieceSpec.Round.ALWAYS
 	to.ground(1)
 	if random.chance(55):
 		to.glimmer_arc(to.column, 5, to.row - 3)

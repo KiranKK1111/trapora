@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HeroDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/heroes/hero_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"drago"
+title = "Drago"
+skin = Color(1.0, 0.8235, 0.6902, 1)
+hair = 2
+hair_color = Color(0.9098, 0.9294, 0.9725, 1)
+eyes = Color(1.0, 0.4784, 0.1804, 1)
+has_lashes = false
+hat = 17
+hat_color = Color(1.0, 0.8863, 0.6784, 1)
+ears = 0
+tail = 4
+outfit = 0
+top = Color(0.5608, 0.1843, 0.3059, 1)
+bottom = Color(0.2275, 0.1686, 0.2706, 1)
+shoes = Color(0.3529, 0.1725, 0.2275, 1)
+trim = Color(1.0, 0.702, 0.2784, 1)
+cloth = 4
+cloth_color = Color(0.8471, 0.2627, 0.2431, 1)

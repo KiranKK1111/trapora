@@ -7,3 +7,6 @@
 export_credentials.cfg
 .vscode/
 /signing/
+
+# Python
+__pycache__/

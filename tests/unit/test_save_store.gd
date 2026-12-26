@@ -26,7 +26,10 @@ func _sample(level: int) -> SaveData:
 	data.score = 1230
 	data.points = 45_600
 	data.stars = 14
+	data.record = 57
 	data.generator_version = 2
+	data.hero = "luna"
+	data.power = 4
 	data.settings.music_level = 3
 	data.settings.vibration = false
 	data.settings.use_stick = true
@@ -104,3 +107,10 @@ func test_restarted_level_keeps_everything_earned_before() -> void:
 	data.restart_level()
 	assert_eq([data.lap, data.deaths, data.score, data.collected.size()], [0, 0, 0, 0])
 	assert_eq([data.level, data.points, data.stars], [6, 45_600, 14])
+
+
+func test_saving_in_the_background_writes_the_same() -> void:
+	_store.write_soon(_sample(6))
+	_store.write_soon(_sample(7))
+	_store.finish()
+	assert_eq(SaveStore.new(PATH).read().to_dictionary(), _sample(7).to_dictionary())

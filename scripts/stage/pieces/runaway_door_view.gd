@@ -29,5 +29,5 @@ func _draw() -> void:
 			draw_line(foot + Vector2(side * 14.0, -4.0), foot + Vector2(side * 14.0 + swing, 18.0), _theme.door_frame, 8.0, true)
 			draw_colored_polygon(OrganicShape.ellipse(foot + Vector2(side * 14.0 + swing + 5.0, 19.0), Vector2(11.0, 5.0), 0.0, 14), _theme.door_frame_edge)
 	if door.jumps > 0:
-		var is_caught: bool = door.jumps == door.spec.period and not is_flying
+		var is_caught: bool = door.jumps == door.get_jump_count() and not is_flying
 		DoorFace.draw(self, foot + Vector2(0.0, -52.0), Vector2.LEFT, 0.15 if is_caught else 0.7)

@@ -176,14 +176,15 @@ func test_pod_falls_when_someone_walks_below() -> void:
 
 
 func test_copied_state_continues_identically() -> void:
-	_level = LevelGenerator.new(5, LevelFixtures.motion()).get_level(7)
-	_start()
-	_run(1.0, 45, true)
-	var copy := LevelSimulation.new(_level, LevelFixtures.motion())
-	copy.copy_state(_simulation)
-	for index: int in 120:
-		var intent := PlayerIntent.new(1.0, index % 40 == 0, index % 40 < 20)
-		_simulation.step(intent)
-		copy.step(intent)
-	assert_eq(copy.probe.feet, _simulation.probe.feet)
-	assert_eq(copy.cause, _simulation.cause)
+	for passage: Passage in PassageCatalog.create_all():
+		_level = PassageProver.create_lap(passage, 60)
+		_start()
+		_run(1.0, 45, true)
+		var copy := LevelSimulation.new(_level, LevelFixtures.motion())
+		copy.copy_state(_simulation)
+		for index: int in 160:
+			var intent := PlayerIntent.new(1.0, index % 40 == 0, index % 40 < 20)
+			_simulation.step(intent)
+			copy.step(intent)
+		assert_eq(copy.probe.feet, _simulation.probe.feet, passage.get_id())
+		assert_eq(copy.cause, _simulation.cause, passage.get_id())

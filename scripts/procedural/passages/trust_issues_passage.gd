@@ -13,11 +13,12 @@ func build(to: LapBuilder, random: SeededRandom, difficulty: int) -> void:
 		var roll: int = random.between(0, 99)
 		var width: int = random.between(2, 3)
 		to.glimmer_line(to.column, to.row - 1, width)
-		if roll < 40:
-			to.trick_ground(width, Vector2i(0, 12), PieceTrigger.NEAR, random.between(10, 90))
-		elif roll < 70:
-			to.trick_ground(width, Vector2i(0, 12), PieceTrigger.STEP)
+		# What held the first time falls the second time, and the other way round.
+		if roll < 35:
+			to.twisted_ground(width, Vector2i(0, 12), PieceTrigger.NEAR, random.between(10, 90), PieceTrigger.NEVER, 0)
+		elif roll < 65:
+			to.twisted_ground(width, Vector2i(0, 12), PieceTrigger.STEP, 0, PieceTrigger.NEAR, random.between(10, 60))
 		else:
-			to.trick_ground(width, Vector2i(0, 12), PieceTrigger.NEVER)
+			to.twisted_ground(width, Vector2i(0, 12), PieceTrigger.NEVER, 0, PieceTrigger.STEP, 0)
 		to.ground(random.between(2, 4))
 	to.ground(2)

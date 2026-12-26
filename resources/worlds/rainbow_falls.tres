@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="WorldTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/world_theme.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/worlds/rainbow_falls_backdrop.tscn" id="2"]
+[ext_resource type="Resource" path="res://resources/music/falls.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"rainbow_falls"
+title = "Rainbow Falls"
+backdrop = ExtResource("2")
+music = ExtResource("3")
+decor = 29
+frame = 0
+is_bright = true
+ground = 0
+is_salty = true
+accent = Color(1.0, 0.498, 0.753, 1.0)
+light = Color(1.0, 0.973, 0.816, 0.55)
+body_top = Color(0.478, 0.416, 0.502, 1.0)
+body_bottom = Color(0.22, 0.188, 0.31, 1.0)
+stone = Color(0.659, 0.565, 0.643, 1.0)
+cover = Color(0.204, 0.69, 0.439, 1.0)
+cover_highlight = Color(0.659, 0.941, 0.533, 1.0)
+roots = Color(0.337, 0.29, 0.376, 1.0)
+thorn_base = Color(0.29, 0.039, 0.157, 1.0)
+thorn_tip = Color(0.878, 0.165, 0.361, 1.0)
+mushroom = Color(1.0, 0.604, 0.235, 1.0)
+water = Color(0.29, 0.784, 0.878, 1.0)
+water_deep = Color(0.086, 0.29, 0.541, 1.0)
+door_frame = Color(0.29, 0.251, 0.439, 1.0)
+door_frame_edge = Color(0.659, 0.784, 1.0, 1.0)
+door_core = Color(1.0, 1.0, 1.0, 1.0)
+door_rim = Color(1.0, 0.624, 0.847, 1.0)

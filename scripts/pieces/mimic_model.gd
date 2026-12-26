@@ -59,6 +59,10 @@ func touch(player: PlayerProbe) -> Contact:
 	return super(player) if state == State.CHASING else Contact.NONE
 
 
+func is_target() -> bool:
+	return super() and state != State.CALM
+
+
 func get_state_key() -> int:
 	if is_squashed:
 		return -1

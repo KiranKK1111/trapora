@@ -2,12 +2,17 @@ class_name OrganicShape
 extends RefCounted
 ## Builds the irregular outlines the scenery is drawn from. The same generator state gives the same shape.
 
+## Unit circles by their number of points. Almost everything is made of ellipses, so they have to be cheap.
+static var _circles: Dictionary[int, PackedVector2Array] = {}
+
 
 static func ellipse(center: Vector2, radii: Vector2, rotation: float = 0.0, points: int = 28) -> PackedVector2Array:
-	var outline := PackedVector2Array()
-	for index: int in points:
-		outline.append(center + (Vector2.from_angle(TAU * index / points) * radii).rotated(rotation))
-	return outline
+	if not _circles.has(points):
+		var fresh := PackedVector2Array()
+		for index: int in points:
+			fresh.append(Vector2.from_angle(TAU * index / points))
+		_circles[points] = fresh
+	return Transform2D(rotation, radii, 0.0, center) * _circles[points]
 
 
 ## An outline between two x positions whose height varies smoothly within the given range.

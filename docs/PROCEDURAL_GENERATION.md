@@ -1,6 +1,6 @@
 # Procedural generation
 
-Status: the generator and its route check work. The Surprise Director is still a design.
+Status: the generator, its plan of tricks and its route check work. The Surprise Director is still a design.
 
 ## Reproducing a level
 
@@ -11,26 +11,51 @@ complete level: if it fails, the version has to be raised.
 ## Pipeline
 
 1. The level number gives a difficulty from 0 to 100 and the number of laps.
-2. `LapBuilder` lays out a lap from left to right. The generator picks passages by weight, first level and kind.
-   Tricks come from `SurpriseDeck`, which deals each one before any returns.
-3. `LevelStructureValidator` checks the lap: bounds, overlaps, safe start.
-4. `RouteFinder` plays the lap. If it finds no way, the lap is laid out again from the next seed, up to 6 times.
-5. After that, a simple lap of small gaps and calm ground is used. It is played too.
-6. The accepted laps are joined.
+2. A plan decides which lap holds the star (never the first or the last), in which laps the ground opens (one in level 1, two later), where the alarm clock waits, and which of the eight endings the level has. Endings
+   take turns, so eight levels in a row end differently.
+3. `LapBuilder` lays out a lap from left to right. The generator picks passages by weight, first level and kind.
+   Tricks come from `TrickBook`, in the order of a `SurpriseDeck`. Each lap gets one power food, and each except that of the star a hidden
+   treasure.
+   In worlds with water, `SeaBuilder` adds stretches to swim: a shore, a dive, sections with one danger each, and a way out. In a sea most of a lap
+   is water, in worlds with lakes some of it. The kind of water (`Water.DRY`, `LAKES`, `SEA`) belongs to the world and is part of the level code.
+   Two laps show the trick of the world (`WorldTrickPassage`), at night and in a storm two more a danger of the weather.
+   Every fifth level is laid out by the rules of `SpecialMission` instead; every 25th gets the arena of a ruler as its `finale`.
+4. `LevelStructureValidator` checks the lap: bounds, overlaps, safe start.
+5. `RouteFinder` plays each lap twice: once as a newcomer meets it, once with the tricks of
+   somebody who has died in it. If one of them has no way through, the lap is laid out again from the next seed, up to 6 times.
+   All laps are played in parallel, on four threads if the player is waiting and on two otherwise. The result does not depend on the threads.
+6. After that, a simple lap of small gaps and calm ground is used. It is played too.
+7. The accepted laps are joined.
+8. For each place where the ground opens, `RiftBuilder` lays out the world behind it as a small level of its own. It is played twice as well, and laid
+   out again, a little easier each time, up to 5 times. If nothing works, the ground stays closed. The arenas of the rulers are always the
+   same and are proven by a test instead.
+
+## The plan of tricks
+
+`TrickBook` plans level after level, because each plan depends on what was played before. It depends on the run seed and the level number only, so a level can still be
+created alone and in any order. Planning up to level 100 takes about 60 ms, up to level 999 about 2 s. After 1,000 levels the plan begins anew, with
+everything known, because nobody can wait for the plan of a million levels.
+
+`GrownPassage` and `DuoPassage` wrap a written trick, so every new one brings a grown version and up to ten mixtures. All 280 plain and 280 grown mixtures were
+proven one by one. Those that failed are listed in `DuoPassage.REFUSED` and never dealt.
 
 ## The route finder
 
-It searches with real moves (run, wait, jumps of three lengths) in `LevelSimulation`, the same simulation the game runs
+It searches with real moves (run, wait, jumps of three lengths, and in water swimming with and without strokes) in `LevelSimulation`, the same simulation the game runs
 on. A level is therefore tested against what is actually played, not against an approximation. During the search the
-player is 5% slower and jumps 5% lower, so that a passable lap leaves a little room. Food has no effect.
+player is 5% slower and jumps 5% lower, so that a passable lap leaves a little room. Food and the star do not exist there.
 
 What it does not prove: that a lap is fun, or that its difficulty feels right. People have to judge that.
 
-## Measured on the development PC, 2026-12-23
+The likely moves, running and a full jump, are tried first at every place. The others follow only when the search gets stuck. That made it three times as fast
+without losing a level.
 
-166 levels of generator version 2 from fresh seeds: none invalid, no laps replaced, no simple laps needed. Creating a level
-took 1.4 s on average and 2.3 s at worst, with six processes running at once. A phone is slower. `BackgroundLevelSource`
-therefore creates the next level on a worker thread while the current one is played, and a message appears if the
+## Measured on the development PC, 2026-12-26
+
+64 levels of generator version 7 from a fresh seed, 1 to 56 and eight more up to 501: none invalid, one lap laid out again, no simple laps needed. The proven routes
+take 86 to 256 s: 86 to 160 s in special missions, 121 to 256 s in all others, with the visits to other worlds. Creating a level alone takes 0.2 to 2.5 s on the PC with four threads. While
+somebody plays, only two threads of low priority work on it, so it takes longer. A phone is slower. `BackgroundLevelSource`
+therefore creates the next level on a thread of its own while the current one is played, and a message appears if the
 player still has to wait.
 
 ## Adding a passage

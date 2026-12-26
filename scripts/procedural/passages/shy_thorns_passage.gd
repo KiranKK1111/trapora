@@ -18,7 +18,11 @@ func build(to: LapBuilder, random: SeededRandom, difficulty: int) -> void:
 		elif roll < 70:
 			to.piece(PieceTypes.SNEAKY_THORNS, cells, Vector2i(random.between(2, 3), 0), 0, 0, PieceTrigger.NEAR, random.between(80, 140))
 		else:
+			to.round = PieceSpec.Round.FIRST
 			to.piece(PieceTypes.SNEAKY_THORNS, cells, Vector2i.ZERO, 0, 0, PieceTrigger.NEVER)
+			to.round = PieceSpec.Round.AGAIN
+			to.piece(PieceTypes.SNEAKY_THORNS, cells, Vector2i(-1, 0), 0, 0, PieceTrigger.NEAR, 150)
+			to.round = PieceSpec.Round.ALWAYS
 		to.glimmer_line(to.column, to.row - 3, width)
 		to.ground(width + random.between(5, 6))
 	to.ground(2)

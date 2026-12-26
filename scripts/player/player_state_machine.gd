@@ -4,7 +4,7 @@ extends RefCounted
 
 signal changed(state: State)
 
-enum State { IDLE, WALK, RUN, JUMP, FALL, LAND, DEAD, VICTORY }
+enum State { IDLE, WALK, RUN, JUMP, FALL, LAND, SWIM, DEAD, VICTORY }
 
 const LAND_TIME: float = 0.1
 const MOVING_SPEED: float = 10.0
@@ -29,12 +29,12 @@ func win() -> void:
 	_change(State.VICTORY)
 
 
-func update(velocity: Vector2, on_floor: bool, walk_speed: float, delta: float) -> void:
+func update(velocity: Vector2, on_floor: bool, walk_speed: float, delta: float, in_water: bool = false) -> void:
 	if state == State.DEAD or state == State.VICTORY:
 		return
 	_land_left = LAND_TIME if on_floor and not _was_on_floor else maxf(_land_left - delta, 0.0)
 	_was_on_floor = on_floor
-	_change(_locomotion(velocity, on_floor, walk_speed))
+	_change(State.SWIM if in_water and not on_floor else _locomotion(velocity, on_floor, walk_speed))
 
 
 func _locomotion(velocity: Vector2, on_floor: bool, walk_speed: float) -> State:

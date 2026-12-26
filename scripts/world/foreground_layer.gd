@@ -9,21 +9,23 @@ var theme: WorldTheme
 func _init(p_theme: WorldTheme, variation: int) -> void:
 	theme = p_theme
 	layer_seed = 77 + variation
-	color = (theme.cover.darkened(0.62) if theme.decor == DecorPainter.Kind.MEADOW else theme.body_bottom.darkened(0.25))
+	color = theme.cover.darkened(0.62) if theme.is_bright else theme.body_bottom.darkened(0.25)
 	color.a = 0.93
 
 
 func _draw_scenery() -> void:
 	var x: float = 0.0
 	while x < WIDTH:
-		match theme.decor:
-			DecorPainter.Kind.FOREST, DecorPainter.Kind.MEADOW, DecorPainter.Kind.COSMIC:
+		match theme.frame:
+			WorldTheme.Frame.LEAVES:
 				_draw_leaves(x)
-			DecorPainter.Kind.CANDY:
+			WorldTheme.Frame.DRIPS:
 				_draw_drips(x)
-			DecorPainter.Kind.CLOCKWORK:
+			WorldTheme.Frame.GEARS:
 				_draw_gears(x)
-			_:
+			WorldTheme.Frame.FLAGS:
+				_draw_flags(x)
+			WorldTheme.Frame.SPIKES:
 				_draw_spikes(x)
 		x += _rng.randf_range(380.0, 900.0)
 
@@ -62,3 +64,16 @@ func _draw_spikes(x: float) -> void:
 		var foot := Vector2(x + (index - 2) * 46.0, -40.0)
 		var length: float = _rng.randf_range(60.0, 135.0) * (1.0 - absf(index - 2.0) * 0.2)
 		_batch.add(PackedVector2Array([foot + Vector2(-26.0, 0.0), foot + Vector2(26.0, 0.0), foot + Vector2(3.0, length), foot + Vector2(-3.0, length)]), color)
+
+
+## A line with small flags, hanging between two points above the screen.
+func _draw_flags(x: float) -> void:
+	var last := Vector2(x - 330.0, -46.0)
+	var tints: Array[Color] = [theme.accent, theme.mushroom, theme.cover_highlight]
+	for step: int in range(1, 12):
+		var share: float = step / 11.0
+		var next := Vector2(x - 330.0 + 660.0 * share, -46.0 + sin(share * PI) * 74.0)
+		_batch.add_line(last, next, color, 4.0)
+		var tint: Color = tints[step % 3].lerp(color, 0.35)
+		_batch.add(PackedVector2Array([last + Vector2(6.0, 0.0), next - Vector2(6.0, 0.0), (last + next) * 0.5 + Vector2(0.0, 48.0)]), tint)
+		last = next

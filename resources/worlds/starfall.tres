@@ -11,6 +11,7 @@ title = "Starfall Rift"
 backdrop = ExtResource("2")
 music = ExtResource("3")
 decor = 7
+frame = 0
 accent = Color(0.5, 0.85, 1, 1.0)
 light = Color(0.8, 0.6, 1, 0.45)
 body_top = Color(0.25, 0.17, 0.44, 1.0)

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HeroDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/heroes/hero_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rosalie"
+title = "Rosalie"
+skin = Color(1, 0.8863, 0.8118, 1)
+hair = 5
+hair_color = Color(1, 0.8471, 0.451, 1)
+eyes = Color(0.3098, 0.5608, 0.9098, 1)
+has_lashes = true
+hat = 3
+hat_color = Color(1, 0.8235, 0.2902, 1)
+ears = 0
+tail = 0
+outfit = 1
+top = Color(1, 0.5255, 0.7137, 1)
+bottom = Color(1, 0.9412, 0.9647, 1)
+shoes = Color(1, 0.4157, 0.651, 1)
+trim = Color(1, 0.9451, 0.7686, 1)
+cloth = 0
+cloth_color = Color(1, 1, 1, 1)

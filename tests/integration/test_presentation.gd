@@ -103,11 +103,20 @@ func _distance(first: Color, second: Color) -> float:
 	return Vector3(first.r, first.g, first.b).distance_to(Vector3(second.r, second.g, second.b))
 
 
+## The worlds of the levels and those behind the rifts.
+func _get_world_files() -> Array[String]:
+	var files: Array[String] = []
+	for folder: String in [WORLDS, WORLDS.path_join("rifts")]:
+		for file: String in DirAccess.get_files_at(folder):
+			files.append(folder.path_join(file))
+	return files
+
+
 func test_every_world_is_complete() -> void:
 	var checked: int = 0
 	var songs: Dictionary[MusicTrack, bool] = {}
-	for file: String in DirAccess.get_files_at(WORLDS):
-		var world := load(WORLDS.path_join(file)) as WorldTheme
+	for file: String in _get_world_files():
+		var world := load(file) as WorldTheme
 		if world == null:
 			continue
 		checked += 1
@@ -123,8 +132,25 @@ func test_every_world_is_complete() -> void:
 		var backdrop: Node = autofree(world.backdrop.instantiate())
 		for layer: SceneryLayer in backdrop.find_children("*", "SceneryLayer", true, false):
 			assert_eq((layer.get_parent() as Parallax2D).repeat_size.x, SceneryLayer.WIDTH, "%s: %s" % [file, layer.name])
-	assert_eq(checked, 8)
-	assert_eq(songs.size(), 8, "every world has its own song")
+	assert_eq(checked, 30 + RiftBuilder.TOTAL)
+	assert_eq(songs.size(), checked, "every world has its own song")
+
+
+## Drawing errors, for example an outline that crosses itself, count as failures.
+func test_every_world_can_be_drawn() -> void:
+	for file: String in _get_world_files():
+		var world := load(file) as WorldTheme
+		if world == null:
+			continue
+		var stage := WorldStage.new()
+		add_child(stage)
+		for variation: int in 2:
+			stage.show_world(world, variation)
+			var block := PlatformSkin.new(Vector2(2400.0, 300.0), world, variation, [false, false, true], false)
+			stage.add_child(block)
+			await get_tree().process_frame
+		stage.free()
+	pass_test("all drawn")
 
 
 func test_scenery_changes_between_levels_of_the_same_world() -> void:

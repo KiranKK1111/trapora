@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HeroDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/heroes/hero_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"nova"
+title = "Nova"
+skin = Color(0.7882, 0.5529, 0.3843, 1)
+hair = 6
+hair_color = Color(0.2353, 0.1412, 0.2196, 1)
+eyes = Color(0.7137, 0.4706, 1, 1)
+has_lashes = true
+hat = 9
+hat_color = Color(0.9569, 0.9647, 1, 1)
+ears = 0
+tail = 0
+outfit = 4
+top = Color(0.9451, 0.9529, 1, 1)
+bottom = Color(0.8353, 0.8588, 0.9569, 1)
+shoes = Color(0.498, 0.5608, 0.8471, 1)
+trim = Color(1, 0.6039, 0.2902, 1)
+cloth = 0
+cloth_color = Color(1, 1, 1, 1)

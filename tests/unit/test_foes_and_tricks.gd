@@ -158,10 +158,9 @@ func test_gift_opens_once() -> void:
 	_put(9.5)
 	_run(0.0, 40, true)
 	assert_true(gift.is_open)
-	assert_true(_simulation.perks.has_shield)
-	_simulation.perks.has_shield = false
+	assert_eq(_simulation.perks.power, 1)
 	_run(0.0, 40, true)
-	assert_false(_simulation.perks.has_shield, "it is empty now")
+	assert_eq(_simulation.perks.power, 1, "it is empty now")
 
 
 func test_nasty_gift_warns_before_it_stabs() -> void:
@@ -196,13 +195,15 @@ func test_fake_door_laughs_and_vanishes() -> void:
 
 
 func test_exit_that_runs_away_ends_exactly_at_the_real_exit() -> void:
-	var level: LevelDefinition = LevelGenerator.new(77, LevelFixtures.motion()).get_level(2)
+	var level: LevelDefinition = LevelFixtures.flat(40)
+	LevelGenerator.new(77, LevelFixtures.motion())._add_chase(level, false)
+	assert_eq(LevelStructureValidator.new().check(level).size(), 0)
 	var door: RunawayDoorModel = PieceTypes.create_model(level.pieces[-1])
 	var player := PlayerProbe.new()
 	for index: int in 900:
 		player.feet = Vector2(door.rect.get_center().x - 60.0, FLOOR_Y)
 		door.step(player, LevelSimulation.DELTA)
-	assert_eq(door.jumps, LevelGenerator.CHASE_JUMPS)
+	assert_eq(door.jumps, door.get_jump_count())
 	assert_eq(door.rect, Playfield.to_pixels(level.get_exit_cells()))
 
 

@@ -4,6 +4,7 @@ extends CanvasLayer
 
 signal play_requested
 signal settings_requested
+signal heroes_requested
 signal logo_letter_fell
 
 const FADE_TIME: float = 0.4
@@ -28,6 +29,7 @@ var _entrance: Tween
 func _ready() -> void:
 	_play_button.pressed.connect(_on_play_pressed)
 	(%SettingsButton as Button).pressed.connect(settings_requested.emit)
+	(%HeroesButton as Button).pressed.connect(heroes_requested.emit)
 	_logo.letter_fell.connect(logo_letter_fell.emit)
 
 
@@ -63,7 +65,7 @@ func _process(delta: float) -> void:
 func show_progress(level: int, lap: int, points: int, stars: int) -> void:
 	_play_button.text = "Continue"
 	_progress.show()
-	_progress_label.text = "Level %d, lap %d" % [level, lap + 1]
+	_progress_label.text = "Mission %d, lap %d" % [level, lap + 1]
 	_points_label.text = str(points)
 	_stars_label.text = str(stars)
 

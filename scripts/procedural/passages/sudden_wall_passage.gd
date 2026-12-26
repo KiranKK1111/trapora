@@ -14,7 +14,8 @@ func build(to: LapBuilder, random: SeededRandom, difficulty: int) -> void:
 	to.ground(4)
 	for index: int in random.between(1, 2 + difficulty / 60):
 		var is_real: bool = index == 0 or random.chance(65)
-		to.trick_ground(2, Vector2i(0, -2), PieceTrigger.NEAR if is_real else PieceTrigger.NEVER, random.between(40, 110))
+		to.twisted_ground(2, Vector2i(0, -2), PieceTrigger.NEAR if is_real else PieceTrigger.NEVER, random.between(40, 110),
+				PieceTrigger.STEP, 0, Vector2i(0, -2) if random.chance(50) else Vector2i(0, 12))
 		to.glimmer_line(to.column - 2, to.row - 4, 2)
 		if random.chance(30 + difficulty / 3):
 			# Whoever clears the wall should look before landing.

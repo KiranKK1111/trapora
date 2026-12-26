@@ -17,8 +17,13 @@ var score: int = 0
 var points: int = 0
 ## Stars earned in finished levels.
 var stars: int = 0
+## The most missions ever finished. Secrets stay unlocked, even after starting over.
+var record: int = 0
 ## The generator that made the current level. Another version makes other levels from the same seed.
 var generator_version: int = 0
+## The chosen hero, and the power the player has in the current level.
+var hero: String = ""
+var power: int = 0
 var settings := GameSettings.new()
 
 
@@ -29,7 +34,7 @@ func is_fresh() -> bool:
 func to_dictionary() -> Dictionary[String, Variant]:
 	return {
 		"run_seed": run_seed, "level": level, "lap": lap, "deaths": deaths, "time": time, "collected": collected,
-		"glimmers": glimmers, "score": score, "points": points, "stars": stars, "generator": generator_version,
+		"glimmers": glimmers, "score": score, "points": points, "stars": stars, "record": record, "hero": hero, "power": power, "generator": generator_version,
 		"settings": settings.to_dictionary(),
 	}
 
@@ -53,6 +58,10 @@ static func from_dictionary(values: Dictionary) -> SaveData:
 	data.score = _read_int(values, "score", 0, 0)
 	data.points = _read_int(values, "points", 0, 0)
 	data.stars = _read_int(values, "stars", 0, 0)
+	data.record = maxi(_read_int(values, "record", 0, 0), data.level - 1)
+	data.power = _read_int(values, "power", 0, 0)
+	if values.get("hero") is String:
+		data.hero = values.get("hero") as String
 	data.generator_version = _read_int(values, "generator", 0, 0)
 	if values.get("settings") is Dictionary:
 		data.settings = GameSettings.from_dictionary(values.get("settings") as Dictionary)

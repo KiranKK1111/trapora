@@ -6,10 +6,13 @@ extends RefCounted
 const SHADOW_REACH: int = 9
 
 var _theme: WorldTheme
+## The same world for ground that lies under water: sand and corals, or stones and weeds.
+var _sunken: WorldTheme
 
 
 func _init(theme: WorldTheme) -> void:
 	_theme = theme
+	_sunken = _create_sunken(theme)
 
 
 ## [param models] are the running pieces of the level, in the order of its definition.
@@ -18,20 +21,28 @@ func build(level: LevelDefinition, models: Array[PieceModel]) -> LevelRuntime:
 	runtime.name = "Level"
 	for lap: int in level.get_lap_count():
 		runtime.add_lantern(LapLantern.new(level.get_lap_start(lap), _theme))
-	# An exit that runs away brings its own door.
-	if not level.pieces.any(func(piece: PieceSpec) -> bool: return piece.type == PieceTypes.RUNAWAY_DOOR):
+	# An exit that runs away brings its own door. An arena has none: its ruler stands in the way.
+	if not level.is_arena and not level.pieces.any(func(piece: PieceSpec) -> bool: return piece.type == PieceTypes.RUNAWAY_DOOR):
 		runtime.add_child(ExitDoor.new(level.exit, _theme))
 	for model: PieceModel in models:
 		if PieceViews.is_behind_ground(model.spec.type):
 			runtime.add_piece(PieceViews.create(model, _theme))
+	var fronts: Array[Node2D] = []
+	for cells: Rect2i in level.waters:
+		var water := WaterBody.new(LevelDefinition.get_wet_area(cells), _theme, cells.position.x, _find_floors(cells, level))
+		runtime.add_child(water)
+		runtime.move_child(water, 0)
+		fronts.append(water.create_front())
 	for platform: PlatformSpec in level.platforms:
-		runtime.add_child(_create_block(platform, level))
+		runtime.add_block(_create_block(platform, level))
 	for cells: Rect2i in level.spikes:
 		runtime.add_child(SpikeStrip.new(cells, _theme))
 	for model: PieceModel in models:
 		if not PieceViews.is_behind_ground(model.spec.type):
 			runtime.add_piece(PieceViews.create(model, _theme))
 	runtime.add_glimmers(GlimmerField.new(level.glimmers))
+	for front: Node2D in fronts:
+		runtime.add_child(front)
 	return runtime
 
 
@@ -42,13 +53,46 @@ func _create_block(platform: PlatformSpec, level: LevelDefinition) -> PlatformSk
 		platform.cells.end.x == level.columns,
 		platform.cells.end.y == Playfield.ROWS,
 	]
-	var skin := PlatformSkin.new(area.size, _theme, String(platform.id).hash(), open_sides, _is_resting(platform, level),
+	var skin := PlatformSkin.new(area.size, _sunken if _is_sunken(platform, level) else _theme, String(platform.id).hash(), open_sides, _is_resting(platform, level),
 			[_is_bare(platform, platform.cells.position.x - 1, level), _is_bare(platform, platform.cells.end.x, level)], _find_thorny(platform, level))
 	skin.name = String(platform.id)
 	skin.position = area.position
 	if platform.cells.grow(SHADOW_REACH).has_point(level.exit):
 		skin.add_child(_create_occluder(area.size))
 	return skin
+
+
+static func _create_sunken(theme: WorldTheme) -> WorldTheme:
+	var sunken: WorldTheme = theme.duplicate()
+	sunken.id = StringName("%s_sunken" % theme.id)
+	sunken.decor = DecorPainter.Kind.REEF if theme.is_salty else DecorPainter.Kind.POND
+	sunken.ground = WorldTheme.Ground.EARTH
+	sunken.body_top = theme.water_deep.lerp(Color("8a7a66"), 0.42)
+	sunken.body_bottom = theme.water_deep.darkened(0.55)
+	sunken.stone = theme.water.lerp(Color("9a9488"), 0.55)
+	sunken.cover = Color("cfae78" if theme.is_salty else "8c8558").lerp(theme.water, 0.24)
+	sunken.cover_highlight = Color("fbe9bd" if theme.is_salty else "c9c08a").lerp(theme.water, 0.12)
+	sunken.accent = Color("ff7a8c" if theme.is_salty else "9ab04e")
+	return sunken
+
+
+static func _is_sunken(platform: PlatformSpec, level: LevelDefinition) -> bool:
+	return level.waters.any(func(water: Rect2i) -> bool:
+		return water.has_point(platform.cells.position) and platform.cells.position.y > water.position.y)
+
+
+## The upper edge of the ground below the surface, for every column.
+func _find_floors(water: Rect2i, level: LevelDefinition) -> PackedFloat32Array:
+	var floors := PackedFloat32Array()
+	floors.resize(water.size.x)
+	floors.fill(float(water.size.y) * Playfield.CELL - LevelDefinition.SURFACE_DROP)
+	for platform: PlatformSpec in level.platforms:
+		if platform.cells.end.y < Playfield.ROWS:
+			continue
+		for column: int in range(maxi(platform.cells.position.x, water.position.x), mini(platform.cells.end.x, water.end.x)):
+			var depth: float = (platform.cells.position.y - water.position.y) * Playfield.CELL - LevelDefinition.SURFACE_DROP
+			floors[column - water.position.x] = minf(floors[column - water.position.x], maxf(depth, 0.0))
+	return floors
 
 
 func _is_resting(platform: PlatformSpec, level: LevelDefinition) -> bool:
@@ -61,7 +105,7 @@ func _is_bare(platform: PlatformSpec, column: int, level: LevelDefinition) -> bo
 	var beside := Vector2i(column, platform.cells.position.y)
 	if level.platforms.any(func(other: PlatformSpec) -> bool: return other.cells.has_point(beside)):
 		return false
-	return not level.pieces.any(func(piece: PieceSpec) -> bool: return piece.type == PieceTypes.SHIFTER and piece.cells.has_point(beside))
+	return not level.pieces.any(func(piece: PieceSpec) -> bool: return piece.type in [PieceTypes.SHIFTER, PieceTypes.SLEEPER] and piece.cells.has_point(beside))
 
 
 ## Where thorns stand or hide on the block, in pixels from its left end.

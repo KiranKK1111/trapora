@@ -4,7 +4,7 @@ extends GutTest
 ## The game no longer uses the physics server for play, but the behaviour must stay correct.
 
 const GAMEPLAY: PackedScene = preload("res://scenes/gameplay/gameplay.tscn")
-const WORLDS: Array[WorldTheme] = [preload("res://resources/worlds/lanternwood.tres")]
+const WORLDS: Array[String] = ["res://resources/worlds/lanternwood.tres"]
 const EXIT_CELL := Vector2i(12, 13)
 
 var _session: GameplaySession
@@ -35,7 +35,7 @@ func _level(exit: Vector2i, spikes: Array[Rect2i]) -> LevelDefinition:
 func _play(levels: Array[LevelDefinition]) -> void:
 	var sequence := LevelSequence.new()
 	sequence.levels = levels
-	_session.setup(HandcraftedLevelSource.new(sequence), _input, WORLDS)
+	_session.setup(HandcraftedLevelSource.new(sequence), _input, WorldLibrary.new(WORLDS))
 	_session.start_level(1)
 	_input.axis = 1.0
 

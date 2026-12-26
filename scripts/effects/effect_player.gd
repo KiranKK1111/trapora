@@ -3,6 +3,7 @@ extends Node2D
 ## Plays [EffectDefinition] bursts. Emitters are created on first use and then reused.
 
 const COPIES: int = 3
+const WARM_UP_TIME: float = 1.5
 const REACH := Rect2(-400.0, -400.0, 800.0, 800.0)
 const DOT: Texture2D = preload("res://resources/effects/soft_dot.tres")
 
@@ -21,6 +22,15 @@ func prepare(effect: EffectDefinition) -> void:
 		copies.append(emitter)
 	_emitters[effect] = copies
 	_next[effect] = 0
+
+
+## Shows every prepared effect once, too faint to be noticed.
+func warm_up(at: Vector2) -> void:
+	modulate.a = 0.01
+	for effect: EffectDefinition in _emitters:
+		play(effect, at)
+	await get_tree().create_timer(WARM_UP_TIME).timeout
+	modulate.a = 1.0
 
 
 func play(effect: EffectDefinition, at: Vector2) -> void:

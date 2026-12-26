@@ -42,7 +42,12 @@ func _draw_face(size: Vector2, is_awake: bool, is_falling: bool) -> void:
 		else:
 			draw_arc(eye, 11.0, PI * 0.12, PI * 0.88, 12, dark, 4.0, true)
 	var mouth := Vector2(size.x * 0.5, size.y * 0.74)
-	if is_falling:
+	if is_awake and (model as CrusherModel).is_joker():
+		# It sticks its tongue out.
+		draw_colored_polygon(OrganicShape.ellipse(mouth, Vector2(24.0, 12.0), 0.0, 20), dark)
+		draw_colored_polygon(OrganicShape.ellipse(mouth + Vector2(0.0, 11.0), Vector2(11.0, 14.0), 0.0, 18), Color("ff7d8d"))
+		draw_line(mouth + Vector2(0.0, 4.0), mouth + Vector2(0.0, 18.0), Color("c94a62"), 2.5, true)
+	elif is_falling:
 		draw_colored_polygon(OrganicShape.ellipse(mouth, Vector2(20.0, 11.0), 0.0, 20), dark)
 	else:
 		var breath: float = 1.0 + 0.25 * sin(_time * 2.2)

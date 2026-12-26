@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HeroDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/heroes/hero_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rowan"
+title = "Rowan"
+skin = Color(0.949, 0.7686, 0.6118, 1)
+hair = 1
+hair_color = Color(0.6588, 0.3373, 0.1725, 1)
+eyes = Color(0.2902, 0.498, 0.8392, 1)
+has_lashes = false
+hat = 4
+hat_color = Color(0.8863, 0.2627, 0.3098, 1)
+ears = 0
+tail = 0
+outfit = 2
+top = Color(0.2471, 0.3882, 0.7686, 1)
+bottom = Color(0.2, 0.2549, 0.4314, 1)
+shoes = Color(0.3529, 0.4157, 0.5804, 1)
+trim = Color(1, 0.8118, 0.3529, 1)
+cloth = 2
+cloth_color = Color(0.8235, 0.2275, 0.2902, 1)

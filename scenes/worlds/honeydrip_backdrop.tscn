@@ -1,0 +1,178 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/sky.gdshader" id="sky_shader"]
+[ext_resource type="Shader" path="res://shaders/mist.gdshader" id="mist_shader"]
+[ext_resource type="Texture2D" path="res://resources/effects/soft_dot.tres" id="speck"]
+[ext_resource type="Texture2D" path="res://resources/worlds/mist_noise.tres" id="noise"]
+[ext_resource type="Script" path="res://scripts/world/landmark_layer.gd" id="landmark"]
+[ext_resource type="Script" path="res://scripts/world/ridge_layer.gd" id="ridge"]
+[ext_resource type="Script" path="res://scripts/world/tree_layer.gd" id="tree"]
+
+[sub_resource type="ShaderMaterial" id="sky"]
+shader = ExtResource("sky_shader")
+shader_parameter/top_color = Color(0.851, 0.51, 0.165, 1.0)
+shader_parameter/middle_color = Color(1.0, 0.776, 0.353, 1.0)
+shader_parameter/horizon_color = Color(1.0, 0.949, 0.682, 1.0)
+shader_parameter/moon_color = Color(1.0, 0.984, 0.847, 1.0)
+shader_parameter/moon_position = Vector2(560, 340)
+shader_parameter/moon_radius = 90.0
+shader_parameter/crater_depth = 0.0
+shader_parameter/star_light = 0.0
+shader_parameter/halo = 0.4
+
+[sub_resource type="ShaderMaterial" id="mist"]
+shader = ExtResource("mist_shader")
+shader_parameter/mist_color = Color(1.0, 0.914, 0.627, 1.0)
+shader_parameter/noise = ExtResource("noise")
+shader_parameter/speed = 0.006
+shader_parameter/density = 0.45
+
+[sub_resource type="Curve" id="blink"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.15, 1), 0.0, 0.0, 0, 0, Vector2(0.85, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="blink_texture"]
+curve = SubResource("blink")
+
+[sub_resource type="ParticleProcessMaterial" id="flight"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(1300, 420, 1)
+direction = Vector3(1, -0.2, 0)
+spread = 180.0
+initial_velocity_min = 8.0
+initial_velocity_max = 26.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.07
+scale_max = 0.17
+scale_curve = SubResource("blink_texture")
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+turbulence_noise_scale = 3.0
+turbulence_influence_min = 0.03
+turbulence_influence_max = 0.08
+
+[sub_resource type="CanvasItemMaterial" id="light"]
+blend_mode = 1
+light_mode = 1
+
+[node name="HoneydripBackdrop" type="Node2D"]
+
+[node name="SkyFrame" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0, 1)
+
+[node name="Sky" type="Polygon2D" parent="SkyFrame"]
+light_mask = 0
+material = SubResource("sky")
+polygon = PackedVector2Array(-600, -900, 4400, -900, 4400, 1980, -600, 1980)
+
+[node name="Layer1Frame" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.05, 1)
+repeat_size = Vector2(3840, 0)
+repeat_times = 3
+
+[node name="Layer1" type="Node2D" parent="Layer1Frame"]
+light_mask = 0
+script = ExtResource("ridge")
+color = Color(0.941, 0.663, 0.247, 1.0)
+haze = Color(1.0, 0.851, 0.51, 1.0)
+top_y = 540.0
+height = 140.0
+layer_seed = 3
+
+[node name="Layer2Frame" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.13, 1)
+repeat_size = Vector2(3840, 0)
+repeat_times = 3
+
+[node name="Layer2" type="Node2D" parent="Layer2Frame"]
+light_mask = 0
+script = ExtResource("landmark")
+kind = 12
+color = Color(0.878, 0.569, 0.184, 1.0)
+haze = Color(1.0, 0.816, 0.439, 1.0)
+glow = Color(1.0, 0.941, 0.627, 1.0)
+second = Color(0.769, 0.455, 0.141, 1.0)
+tallest = 470.0
+spacing = 560.0
+layer_seed = 10
+
+[node name="Layer3Frame" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.25, 1)
+repeat_size = Vector2(3840, 0)
+repeat_times = 3
+
+[node name="Layer3" type="Node2D" parent="Layer3Frame"]
+light_mask = 0
+script = ExtResource("tree")
+kind = 0
+color = Color(0.722, 0.627, 0.227, 1.0)
+haze = Color(0.941, 0.784, 0.345, 1.0)
+light = Color(1.0, 1.0, 1.0, 1.0)
+layer_seed = 17
+
+[node name="MistFrame" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0, 1)
+
+[node name="Mist" type="ColorRect" parent="MistFrame"]
+light_mask = 0
+material = SubResource("mist")
+offset_left = -600.0
+offset_top = 570.0
+offset_right = 4400.0
+offset_bottom = 940.0
+mouse_filter = 2
+
+[node name="Layer4Frame" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.38, 1)
+repeat_size = Vector2(3840, 0)
+repeat_times = 3
+
+[node name="Layer4" type="Node2D" parent="Layer4Frame"]
+light_mask = 0
+script = ExtResource("landmark")
+kind = 12
+color = Color(0.659, 0.376, 0.122, 1.0)
+haze = Color(0.878, 0.627, 0.251, 1.0)
+glow = Color(1.0, 0.851, 0.353, 1.0)
+second = Color(0.541, 0.29, 0.11, 1.0)
+tallest = 560.0
+spacing = 900.0
+layer_seed = 24
+
+[node name="Layer5Frame" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.52, 1)
+repeat_size = Vector2(3840, 0)
+repeat_times = 3
+
+[node name="Layer5" type="Node2D" parent="Layer5Frame"]
+light_mask = 0
+script = ExtResource("ridge")
+color = Color(0.541, 0.416, 0.141, 1.0)
+haze = Color(0.816, 0.596, 0.227, 1.0)
+top_y = 740.0
+height = 90.0
+layer_seed = 31
+
+[node name="DepthsFrame" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0, 1)
+
+[node name="Depths" type="Polygon2D" parent="DepthsFrame"]
+light_mask = 0
+polygon = PackedVector2Array(-600, 815, 4400, 815, 4400, 1010, 4400, 1980, -600, 1980, -600, 1010)
+polygons = [PackedInt32Array(0, 1, 2, 5), PackedInt32Array(5, 2, 3, 4)]
+vertex_colors = PackedColorArray(0.353, 0.184, 0.071, 0, 0.353, 0.184, 0.071, 0, 0.353, 0.184, 0.071, 1, 0.353, 0.184, 0.071, 1, 0.353, 0.184, 0.071, 1, 0.353, 0.184, 0.071, 1)
+
+[node name="AirFrame" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0, 1)
+
+[node name="Air" type="GPUParticles2D" parent="AirFrame"]
+modulate = Color(1.0, 0.941, 0.627, 0.8)
+material = SubResource("light")
+position = Vector2(960, 520)
+amount = 32
+texture = ExtResource("speck")
+lifetime = 9.0
+preprocess = 9.0
+visibility_rect = Rect2(-1700, -1400, 3600, 2800)
+process_material = SubResource("flight")

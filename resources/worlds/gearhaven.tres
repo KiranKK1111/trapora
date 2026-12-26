@@ -11,6 +11,7 @@ title = "Gearhaven"
 backdrop = ExtResource("2")
 music = ExtResource("3")
 decor = 6
+frame = 3
 accent = Color(1, 0.74, 0.36, 1.0)
 light = Color(1, 0.78, 0.45, 0.5)
 body_top = Color(0.36, 0.29, 0.33, 1.0)

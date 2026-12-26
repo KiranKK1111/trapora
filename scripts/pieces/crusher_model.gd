@@ -1,6 +1,7 @@
 class_name CrusherModel
 extends PieceModel
 ## A sleeping stone face that slams down on whoever walks below, then climbs back up. Some only pretend.
+## With a period it stops that many cells above the ground and says boo.
 
 enum State { SLEEPING, FALLING, RESTING, RISING }
 
@@ -24,7 +25,7 @@ func step(player: PlayerProbe, delta: float) -> void:
 	time += delta
 	var home: float = spec.cells.position.y * Playfield.CELL
 	# travel.y is the number of cells between the stone and the floor.
-	var floor_y: float = home + spec.travel.y * Playfield.CELL
+	var floor_y: float = home + (spec.travel.y - spec.period) * Playfield.CELL
 	match state:
 		State.SLEEPING:
 			if PieceTrigger.is_met(spec, rect, player) and player.feet.y > rect.end.y:
@@ -35,7 +36,7 @@ func step(player: PlayerProbe, delta: float) -> void:
 			if rect.position.y == floor_y:
 				_speed = 0.0
 				_enter(State.RESTING)
-				event = &"slam"
+				event = &"boo" if is_joker() else &"slam"
 		State.RESTING:
 			if time >= REST_TIME:
 				_enter(State.RISING)
@@ -53,12 +54,16 @@ func copy_state(from: PieceModel) -> void:
 	_speed = other._speed
 
 
+func is_joker() -> bool:
+	return spec.period > 0
+
+
 func is_solid() -> bool:
 	return state != State.FALLING
 
 
 func touch(player: PlayerProbe) -> Contact:
-	return Contact.KILL if state == State.FALLING and player.feet.y > rect.get_center().y else Contact.NONE
+	return Contact.KILL if state == State.FALLING and not is_joker() and player.feet.y > rect.get_center().y else Contact.NONE
 
 
 func get_state_key() -> int:

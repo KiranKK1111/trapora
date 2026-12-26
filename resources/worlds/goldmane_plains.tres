@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="WorldTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/world_theme.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/worlds/goldmane_plains_backdrop.tscn" id="2"]
+[ext_resource type="Resource" path="res://resources/music/savanna.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"goldmane_plains"
+title = "Goldmane Plains"
+backdrop = ExtResource("2")
+music = ExtResource("3")
+decor = 22
+frame = 0
+is_bright = false
+ground = 0
+accent = Color(1.0, 0.816, 0.29, 1.0)
+light = Color(1.0, 0.792, 0.439, 0.65)
+body_top = Color(0.604, 0.337, 0.212, 1.0)
+body_bottom = Color(0.282, 0.141, 0.165, 1.0)
+stone = Color(0.788, 0.518, 0.314, 1.0)
+cover = Color(0.788, 0.588, 0.18, 1.0)
+cover_highlight = Color(1.0, 0.878, 0.478, 1.0)
+roots = Color(0.431, 0.227, 0.173, 1.0)
+thorn_base = Color(0.11, 0.063, 0.282, 1.0)
+thorn_tip = Color(0.353, 0.227, 0.816, 1.0)
+mushroom = Color(0.941, 0.353, 0.235, 1.0)
+water = Color(0.247, 0.624, 0.706, 1.0)
+water_deep = Color(0.039, 0.173, 0.298, 1.0)
+door_frame = Color(0.29, 0.157, 0.141, 1.0)
+door_frame_edge = Color(0.941, 0.69, 0.314, 1.0)
+door_core = Color(1.0, 0.984, 0.878, 1.0)
+door_rim = Color(1.0, 0.808, 0.29, 1.0)

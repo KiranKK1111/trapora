@@ -14,8 +14,10 @@ static func draw(canvas: CanvasItem, kind: StringName, at: Vector2, size: float 
 			_draw_berry(canvas)
 		&"star":
 			_draw_star(canvas)
-		&"dandelion":
-			_draw_dandelion(canvas)
+		&"cupcake":
+			_draw_cupcake(canvas)
+		&"honey":
+			_draw_honey(canvas)
 		&"glimmers":
 			_draw_glimmer(canvas)
 		_:
@@ -46,14 +48,26 @@ static func _draw_star(canvas: CanvasItem) -> void:
 		canvas.draw_colored_polygon(OrganicShape.ellipse(Vector2(side * 5.0, 0.0), Vector2(2.2, 4.0), 0.0, 10), OUTLINE)
 
 
-static func _draw_dandelion(canvas: CanvasItem) -> void:
-	canvas.draw_line(Vector2(0.0, 22.0), Vector2(0.0, -4.0), LEAF.darkened(0.2), 4.0, true)
-	canvas.draw_circle(Vector2(0.0, -7.0), 17.0, Color(1.0, 1.0, 1.0, 0.3), true, -1.0, true)
-	for index: int in 14:
-		var tip: Vector2 = Vector2(0.0, -7.0) + Vector2.from_angle(TAU * index / 14.0) * 16.0
-		canvas.draw_line(Vector2(0.0, -7.0), tip, Color(1.0, 1.0, 1.0, 0.8), 1.6, true)
-		canvas.draw_circle(tip, 3.0, Color("fdf7ff"), true, -1.0, true)
-	canvas.draw_circle(Vector2(0.0, -7.0), 5.0, Color("ffd36b"), true, -1.0, true)
+static func _draw_cupcake(canvas: CanvasItem) -> void:
+	var cup := PackedVector2Array([Vector2(-15.0, 3.0), Vector2(15.0, 3.0), Vector2(11.0, 21.0), Vector2(-11.0, 21.0)])
+	_draw_edge(canvas, cup)
+	canvas.draw_polygon(cup, OrganicShape.vertical_gradient(cup, Color("7fd8ff"), Color("3f7fd8"), 3.0, 21.0))
+	for x: float in [-7.0, 0.0, 7.0]:
+		canvas.draw_line(Vector2(x * 1.2, 4.0), Vector2(x * 0.9, 20.0), Color(1.0, 1.0, 1.0, 0.45), 2.0, true)
+	for layer: Vector2 in [Vector2(2.0, 19.0), Vector2(-7.0, 14.0), Vector2(-15.0, 8.0)]:
+		_draw_ball(canvas, Vector2(0.0, layer.x), Vector2(layer.y, 7.5), Color("fff0fa"), Color("ff8fc8"))
+	_draw_ball(canvas, Vector2(0.0, -22.0), Vector2(4.6, 4.6), Color("ff8a7a"), Color("d8304a"))
+
+
+static func _draw_honey(canvas: CanvasItem) -> void:
+	_draw_ball(canvas, Vector2(0.0, 4.0), Vector2(18.0, 17.0), Color("ffe27a"), Color("e8902a"))
+	var lid: PackedVector2Array = OrganicShape.ellipse(Vector2(0.0, -12.0), Vector2(14.0, 5.5), 0.0, 18)
+	_draw_edge(canvas, lid)
+	canvas.draw_colored_polygon(lid, Color("fff3d0"))
+	var label: PackedVector2Array = OrganicShape.ellipse(Vector2(0.0, 6.0), Vector2(9.0, 8.0), 0.0, 6)
+	canvas.draw_colored_polygon(label, Color("fff7e0"))
+	canvas.draw_colored_polygon(OrganicShape.ellipse(Vector2(0.0, 6.0), Vector2(4.5, 4.5), 0.0, 6), Color("ffb53a"))
+	canvas.draw_colored_polygon(OrganicShape.ellipse(Vector2(-10.0, -2.0), Vector2(2.4, 5.0), 0.4, 10), Color(1.0, 1.0, 1.0, 0.8))
 
 
 static func _draw_glimmer(canvas: CanvasItem) -> void:

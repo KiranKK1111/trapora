@@ -7,15 +7,17 @@ signal resume_requested
 signal restart_requested
 signal menu_requested
 signal settings_requested
-signal next_requested
-signal replay_requested
+## The player does not want to wait for the next level.
+signal skip_requested
 
 const CARD_TIME: float = 0.3
 const TITLE_STAY: float = 1.6
 const BANNER_STAY: float = 1.7
 const COUNT_TIME: float = 1.1
+const SCORE_DROP: float = 640.0
 
 @onready var touch_controls: TouchControls = %TouchControls
+@onready var power_meter: PowerMeter = %PowerMeter
 @onready var _level_label: Label = %LevelLabel
 @onready var _title_label: Label = %LevelTitle
 @onready var _deaths_label: Label = %DeathsLabel
@@ -31,6 +33,10 @@ const COUNT_TIME: float = 1.1
 @onready var _pause_button: Button = %PauseButton
 @onready var _pause_overlay: Control = %PauseOverlay
 @onready var _result_card: Control = %ResultCard
+@onready var _reward_label: Label = %ResultReward
+@onready var _next_label: Label = %NextLabel
+@onready var _next_bar: ProgressBar = %NextBar
+@onready var _skip_area: Control = %SkipArea
 @onready var _result_time: Label = %ResultTime
 @onready var _result_deaths: Label = %ResultDeaths
 @onready var _result_glimmers: Label = %ResultGlimmers
@@ -39,6 +45,8 @@ const COUNT_TIME: float = 1.1
 var _title_tween: Tween
 var _banner_tween: Tween
 var _score_tween: Tween
+var _drop_tween: Tween
+var _next_tween: Tween
 
 
 func _ready() -> void:
@@ -47,19 +55,32 @@ func _ready() -> void:
 	(%RestartButton as Button).pressed.connect(restart_requested.emit)
 	(%MenuButton as Button).pressed.connect(menu_requested.emit)
 	(%SettingsButton as Button).pressed.connect(settings_requested.emit)
-	(%NextButton as Button).pressed.connect(next_requested.emit)
-	(%ReplayButton as Button).pressed.connect(replay_requested.emit)
+	(%SkipArea as Control).gui_input.connect(_on_result_touched)
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_apply_safe_area()
 
 
-func show_level(number: int, title: String, laps: int, world: String) -> void:
+## [param command] tells what is special about the mission, if anything.
+func show_level(number: int, title: String, laps: int, world: String, command: String = "") -> void:
 	show()
 	_error_label.hide()
 	hide_result()
-	_level_label.text = "Level %d" % number
+	_level_label.text = "Mission %d" % number
 	_lap_bar.set_laps(laps)
-	_show_banner(world, title)
+	if command.is_empty():
+		_show_banner(world, "Mission %d: %s" % [number, title])
+	else:
+		_show_banner(title, "Mission %d: %s" % [number, command])
+
+
+## Names the world the player was pulled into, and what to do there.
+func show_rift(world: String, order: String) -> void:
+	_show_banner(world, order)
+
+
+## Shows a short message below the top bar.
+func announce(text: String) -> void:
+	_show_message(text)
 
 
 ## Shows the lap the player is in, counted from 0.
@@ -79,6 +100,27 @@ func show_score(score: int) -> void:
 	_score_tween.tween_property(_score_label, ^"scale", Vector2.ONE, 0.2)
 
 
+## The score loses its hold, bounces around and climbs back as if nothing had happened.
+func drop_score() -> void:
+	if _drop_tween != null:
+		return
+	var home: Vector2 = _score_label.position
+	_score_label.pivot_offset = _score_label.size * Vector2(1.0, 0.5)
+	_drop_tween = create_tween()
+	_drop_tween.tween_property(_score_label, ^"rotation", -0.5, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_drop_tween.tween_property(_score_label, ^"position", home + Vector2(-90.0, SCORE_DROP), 0.95).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	_drop_tween.parallel().tween_property(_score_label, ^"rotation", TAU + 0.12, 0.95).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_drop_tween.tween_interval(0.7)
+	for hop: int in 4:
+		var share: float = 1.0 - (hop + 1) / 4.0
+		_drop_tween.tween_property(_score_label, ^"position", home + Vector2(-90.0, SCORE_DROP) * share, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_drop_tween.tween_interval(0.07)
+	_drop_tween.tween_property(_score_label, ^"rotation", TAU, 0.15)
+	_drop_tween.tween_callback(func() -> void:
+		_score_label.rotation = 0.0
+		_drop_tween = null)
+
+
 func show_glimmers(collected: int, total: int) -> void:
 	_glimmer_label.text = "%d/%d" % [collected, total]
 
@@ -87,7 +129,13 @@ func show_deaths(deaths: int) -> void:
 	_deaths_label.text = str(deaths)
 
 
-func show_result(time: float, deaths: int, collected: int, total: int, score: int, stars: int) -> void:
+## Something was won for good. It is shown with the result.
+func show_reward(text: String) -> void:
+	_reward_label.text = text
+	_reward_label.visible = not text.is_empty()
+
+
+func show_result(time: float, deaths: int, collected: int, total: int, score: int, stars: int, next_level: int, wait: float) -> void:
 	touch_controls.hide()
 	_pause_button.hide()
 	_result_time.text = _format_time(time)
@@ -96,6 +144,14 @@ func show_result(time: float, deaths: int, collected: int, total: int, score: in
 	_stars.show_stars(stars)
 	create_tween().tween_method(func(shown: int) -> void: _result_score.text = str(shown), 0, score, COUNT_TIME) \
 			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	# The next level comes by itself. A touch only makes it come sooner.
+	_next_label.text = "Next: Mission %d" % next_level
+	_next_bar.value = 0.0
+	if _next_tween != null:
+		_next_tween.kill()
+	_next_tween = create_tween()
+	_next_tween.tween_property(_next_bar, ^"value", 1.0, wait)
+	_skip_area.show()
 	_result_card.show()
 	_result_card.pivot_offset = _result_card.size * 0.5
 	_result_card.scale = Vector2(0.7, 0.7)
@@ -107,9 +163,16 @@ func show_result(time: float, deaths: int, collected: int, total: int, score: in
 
 func hide_result() -> void:
 	_result_card.hide()
+	_skip_area.hide()
 	touch_controls.release_all()
 	touch_controls.show()
 	_pause_button.show()
+
+
+func _on_result_touched(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click != null and click.pressed:
+		skip_requested.emit()
 
 
 func show_error(message: String) -> void:

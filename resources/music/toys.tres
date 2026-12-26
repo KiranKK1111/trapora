@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MusicTrack" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/music_track.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/toys_calm.ogg" id="calm"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/toys_drive.ogg" id="drive"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/toys_peak.ogg" id="peak"]
+
+[resource]
+script = ExtResource("1")
+calm = ExtResource("calm")
+drive = ExtResource("drive")
+peak = ExtResource("peak")

@@ -8,6 +8,7 @@ const OVERLAP := &"overlap"
 const IN_CONTROL_BAND := &"in_control_band"
 const UNSUPPORTED := &"unsupported"
 const UNSAFE_SPAWN := &"unsafe_spawn"
+const LEAKING := &"leaking"
 
 ## Cells around the spawn that must be free of spikes.
 const SPAWN_CLEARANCE: int = 2
@@ -27,6 +28,12 @@ func check(level: LevelDefinition) -> Array[LevelIssue]:
 	for lap: int in level.get_lap_count():
 		_check_piece("start of lap %d" % (lap + 1), Rect2i(level.get_lap_start(lap), Vector2i.ONE), issues)
 		_check_start_safety(level.get_lap_start(lap), level, issues)
+	for cells: Rect2i in level.waters:
+		_check_water(cells, issues)
+	for rift: LevelDefinition in level.rifts:
+		issues.append_array(check(rift))
+	if level.finale != null:
+		issues.append_array(check(level.get_finale()))
 	return issues
 
 
@@ -65,6 +72,19 @@ func _check_piece(label: String, cells: Rect2i, issues: Array[LevelIssue]) -> vo
 			issues.append(LevelIssue.new(UNSUPPORTED, "%s has no floor at column %d" % [label, x]))
 
 
+## Water needs a shore on both sides, except where the level ends. Below, it may reach into the unknown.
+func _check_water(cells: Rect2i, issues: Array[LevelIssue]) -> void:
+	if not _check_bounds("water", cells, issues):
+		return
+	for x: int in [cells.position.x - 1, cells.end.x]:
+		if x < 0 or x >= _columns:
+			continue
+		for y: int in range(cells.position.y, cells.end.y):
+			if not _solid.has(Vector2i(x, y)):
+				issues.append(LevelIssue.new(LEAKING, "water has no shore at %s" % Vector2i(x, y)))
+				break
+
+
 func _check_bounds(label: String, cells: Rect2i, issues: Array[LevelIssue]) -> bool:
 	if cells.has_area() and Rect2i(0, 0, _columns, Playfield.ROWS).encloses(cells):
 		return true
@@ -78,7 +98,8 @@ func _check_start_safety(start: Vector2i, level: LevelDefinition, issues: Array[
 		if safe_area.intersects(spikes):
 			issues.append(LevelIssue.new(UNSAFE_SPAWN, "spikes at %s" % spikes))
 	for piece: PieceSpec in level.pieces:
-		if safe_area.intersects(piece.cells):
+		# The ruler of an arena owns all of it, and gives the player a moment.
+		if not level.is_arena and safe_area.intersects(piece.cells):
 			issues.append(LevelIssue.new(UNSAFE_SPAWN, "%s at %s" % [piece.type, piece.cells]))
 	if safe_area.intersects(level.get_exit_cells()):
 		issues.append(LevelIssue.new(UNSAFE_SPAWN, "exit is next to the start"))

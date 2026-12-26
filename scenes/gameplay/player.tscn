@@ -3,10 +3,15 @@
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/player/player_view.gd" id="2"]
 [ext_resource type="Resource" path="res://resources/player/default_motion.tres" id="3"]
+[ext_resource type="Resource" path="res://resources/heroes/pip.tres" id="4"]
 
 [node name="Player" type="Node2D"]
 script = ExtResource("1")
 config = ExtResource("3")
+hero = ExtResource("4")
 
 [node name="PlayerView" type="Node2D" parent="."]
 script = ExtResource("2")
+
+[node name="Hero" type="Node2D" parent="PlayerView"]
+unique_name_in_owner = true

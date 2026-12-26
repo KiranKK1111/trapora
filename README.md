@@ -2,10 +2,11 @@
 
 **A jumping game for Android where every step has a surprise.**
 
-![The TRAPORA title screen, with the Play button](docs/images/title.jpg)
+![The TRAPORA title screen, with the Play and Heroes buttons](docs/images/title.jpg)
 
-You are Pip, a little seed. Run, jump and reach the door at the end of each level.
-It sounds easy, but the ground may fall away, the fruit may bite, and the door may run off.
+Pick a hero. Run, jump and fight your way to the door at the end of each mission.
+It sounds easy, but the ground may fall away, the fruit may bite, and a hole may drop you into another world.
+You have as many tries as you need.
 
 ## Get the game
 
@@ -20,9 +21,15 @@ The game is free, has no ads and works without internet.
 
 **To update,** download it again and install it over the old one. Your progress stays.
 
+## Choose your hero
+
+![The hero screen: Luna the witch in front, twenty heroes to choose from, and four dark shadows](docs/images/heroes.jpg)
+
+There are 20 heroes, and four secret ones you can win. All of them run and jump equally well, so take the one you like best.
+
 ## How to play
 
-![Pip jumping across floating platforms, with the buttons on the screen](docs/images/play.jpg)
+![The hero jumps through a level, with the buttons on the screen](docs/images/play.jpg)
 
 | Button | What it does |
 |---|---|
@@ -31,33 +38,91 @@ The game is free, has no ads and works without internet.
 | Two bars, top right | Pause |
 
 - **Jump on creatures** to squash them. Touching them from the side hurts.
+- **Dive in!** Your hero can swim. Tap or hold jump to swim up, or let go and walk along the bottom.
 - **Light the lanterns.** If you lose, you go on from the last lantern, not from the start.
-- **Eat what you find.** A berry protects you from one hit, a star makes you unbeatable for a few seconds, and a dandelion lets you jump again in the air.
-- **Collect the sparkles** for points. Each level can earn you up to 3 stars.
+- **Collect the sparkles** for points and power. Each mission can earn you up to 3 stars.
+- **Keep going!** After a mission the next one starts by itself. Each one is different, and new tricks keep joining in.
+
+![The hero swims through a blue sea, between corals, jellyfish and clownfish](docs/images/swim.jpg)
+
+**Watch out in the water.** Sharks and pikes take aim, eels hide in holes, and puffer fish blow themselves up. A giant clam may hold a pearl for you. Be quick, it bites!
+
+## Eat and grow stronger
+
+Every berry, cupcake or honey pot gives you the next power. You keep the ones before it.
+
+| | Power | What it does |
+|---|---|---|
+| 1 | Brave Heart | You survive a hit |
+| 2 | Fire Sparks | You throw sparks at creatures ahead |
+| 3 | Sky Wings | You can jump again in the air |
+| 4 | Thunder Landing | Hard landings knock out creatures near you |
+| 5 | Golden Legend | Creatures lose when they touch you |
+| 6 | Phoenix | You come back when you fall into a pit. **Secret:** win it in mission 50. |
+
+A hit costs you one power.
+
+![A hero races along with a rainbow trail](docs/images/star_rush.jpg)
+
+**Find the star!** There is one in every mission. For 12 seconds you are super fast, nothing can hurt you, and you run right across the pits.
 
 ## Trust nothing
 
-| ![A stone with an angry face slams down next to Pip](docs/images/trick_crusher.jpg) | ![A yellow door with a shocked face, next to Pip](docs/images/trick_fake_exit.jpg) |
+| ![A yellow door shoots out a boxing glove and shouts: Knock, knock!](docs/images/trick_glove.jpg) | ![A blue, furry creature with a red nose is about to sneeze at the hero](docs/images/trick_sneeze.jpg) |
 |---|---|
-| **Sleeping stones** wake up and slam down. | **Fake doors** laugh at you and disappear. |
-| ![An apple with teeth and legs runs after Pip](docs/images/trick_fruit.jpg) | ![A door on two legs runs away from Pip](docs/images/trick_runaway_exit.jpg) |
-| **Hungry fruit** grows legs and chases you. | **Shy doors** run away when you come close. |
+| **Some doors punch.** | **Bless you!** One sneeze blows you across the pit. |
+| ![A block of ground stands up on two legs and says: Five more minutes...](docs/images/trick_giant.jpg) | ![The whole picture stands on its head, with a sign: This side up](docs/images/trick_upside_down.jpg) |
+| **Sleeping giants** look like normal ground. | **The game itself** plays tricks on you. |
+| ![A tall tree falls across the way](docs/images/trick_tree.jpg) | ![A card says Level complete, but the door says: Wrong door!](docs/images/trick_victory.jpg) |
+| **Trees fall.** Sometimes that helps you. Sometimes not. | **You won!** Or did you? |
+| ![A big wheel with an angry face rolls after the hero](docs/images/trick_wheel.jpg) | ![A magician with a tall purple hat waits on the other side of a pit](docs/images/trick_magician.jpg) |
+| **Cute little wheels** grow and grow. Run! | **The magician** swaps places with you. |
 
-There are more, but we won't spoil them.
+Signs may lie, doors may run away, grumpy clouds throw lightning, springs may throw you the wrong way, and an angry alarm clock sends you one lantern back.
+There is good news too: treasure is hidden in every mission. Try jumping where nothing seems to be.
+Think you know one now? If you lose, it may go differently next time.
 
-## Eight worlds, endless levels
+## Never the same for long
 
-Every level is new, and the levels never run out. Each world has its own look and music.
+- **New tricks all the time.** You start with 14 kinds. By mission 100 there are more than 200, and every five missions bring more.
+- **Old tricks grow up.** Once you know one, it changes, or teams up with another.
+- **Every world has a trick of its own.** Come back later, and it is night there, or a storm.
 
-| ![Lanternwood: a forest at dusk](docs/images/world_lanternwood.jpg) | ![Sugarmelt: a land of sweets](docs/images/world_sugarmelt.jpg) |
+**Every fifth mission is special.** The light goes out, the fire rises, the ground shakes, or something huge chases you from start to end.
+
+![A fox hero jumps through a snowy forest at night. Only a circle around the hero is lit, and eyes are watching](docs/images/mission_dark.jpg)
+
+**Every 25th mission ends with a boss.** Four of them take turns. Win, and you get something special: a secret hero, a new power or a treasure.
+
+| ![A big purple owl with a crown flies above the hero](docs/images/boss_owl.jpg) | ![An angry teapot with teeth, its lid open](docs/images/boss_kettle.jpg) | ![A jester in red and blue with a wide grin](docs/images/boss_jester.jpg) |
+|---|---|---|
+| **The Midnight Owl** gets her beak stuck. | **Old Clank** boils over. | **The Trickster** is hard to find. |
+
+## Watch out, another world!
+
+Suddenly the ground opens and swallows you, sometimes twice in one mission. Then you are somewhere else, and you have to fight your way back.
+
+| ![A monster as tall as the sky hunts the hero through a dark world](docs/images/rift_hollow.jpg) | ![The hero stands on a rock above a sea of fire](docs/images/rift_furnace.jpg) |
 |---|---|
-| ![Frosthollow: snow under northern lights](docs/images/world_frosthollow.jpg) | ![Cloudreach: islands in a bright sky](docs/images/world_cloudreach.jpg) |
-| ![Glowcap Caverns: caves with glowing mushrooms](docs/images/world_glowcap_caverns.jpg) | ![Gearhaven: a city of clocks and gears](docs/images/world_gearhaven.jpg) |
-| ![Emberdeep: volcanoes at sunset](docs/images/world_emberdeep.jpg) | ![Starfall Rift: crystals and planets](docs/images/world_starfall_rift.jpg) |
+| **The Hollow Below:** something huge is hungry. | **Furnace Heart:** the fire rises. Get off the floor! |
+| ![A huge oak with sharp teeth walks after the hero through a dark forest](docs/images/rift_forest.jpg) | ![A deep-sea monster with enormous teeth hunts the swimming hero](docs/images/rift_sunken.jpg) |
+| **The Old Wood:** the trees are awake, and they are angry. | **The Sunken Deep:** swim! Something with a lamp is behind you. |
+| ![A giant wheel rolls after the hero through a city of machines](docs/images/rift_grinder.jpg) | ![A green king with a crown is dizzy and sees stars](docs/images/rift_throne.jpg) |
+| **The Grinding Works:** do not look back. | **The Grump's Throne:** jump on the king when he is dizzy. Three times! |
+
+Get out alive, and you come back stronger, to the same place.
+
+## Thirty worlds, endless missions
+
+Every mission is new, and they never run out. Each world has its own look and its own song.
+
+![Pictures of all thirty worlds, from a forest at dusk to a planet of crystals](docs/images/worlds.jpg)
 
 ## Questions
 
 **Can I change the controls?** Yes. Tap the gear on the title screen. You can make the buttons bigger, swap their sides or steer with a stick. You can also change the music, sounds and vibration there.
+
+**The game does not run smoothly. What can I do?** Turn off "Beautiful light effects" in the settings.
 
 **Is there an iPhone version?** No, only Android.
 
@@ -85,4 +150,4 @@ Keys: arrows to move, Space to jump, Escape to pause.
 
 ## Licence
 
-TRAPORA is free to use and share under the [MIT licence](LICENSE). It uses the [Fredoka](assets/fonts/OFL.txt) font (Open Font License) and, for tests only, [GUT](https://github.com/bitwes/Gut) (MIT).
+TRAPORA is free to use and share under the [MIT licence](LICENSE). It uses the [Fredoka](assets/fonts/OFL.txt) font (Open Font License), music recorded with the [MuseScore_General](assets/audio/music/LICENSE.md) instruments (MIT) and, for tests only, [GUT](https://github.com/bitwes/Gut) (MIT).

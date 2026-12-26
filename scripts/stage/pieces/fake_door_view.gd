@@ -1,15 +1,17 @@
 class_name FakeDoorView
 extends PieceView
-## The exit, down to the last leaf. Until it cannot stop laughing.
+## The exit or a lantern, down to the last detail. Until it cannot stop laughing.
 
 const LEAVE_TIME: float = 0.35
 
-var _door: ExitDoor
+var _door: Node2D
+var _is_lantern: bool
 
 
 func _init(p_model: PieceModel, theme: WorldTheme) -> void:
 	super(p_model, theme)
-	_door = ExitDoor.new(Vector2i.ZERO, theme)
+	_is_lantern = model.spec.variant == FakeDoorModel.LANTERN
+	_door = LapLantern.new(Vector2i.ZERO, theme) if _is_lantern else ExitDoor.new(Vector2i.ZERO, theme)
 	_door.position = Vector2(model.rect.size.x * 0.5, model.rect.size.y)
 	_door.show_behind_parent = true
 	add_child(_door)
@@ -27,4 +29,4 @@ func sync(delta: float) -> void:
 func _draw() -> void:
 	var time: float = (model as FakeDoorModel).time
 	if time >= 0.0 and time < FakeDoorModel.LAUGH_TIME:
-		DoorFace.draw(self, _door.position + Vector2(0.0, -52.0), Vector2.LEFT, absf(sin(time * 17.0)))
+		DoorFace.draw(self, _door.position + (LapLantern.LAMP if _is_lantern else Vector2(0.0, -52.0)), Vector2.LEFT, absf(sin(time * 17.0)))

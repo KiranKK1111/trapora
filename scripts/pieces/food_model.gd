@@ -1,6 +1,6 @@
 class_name FoodModel
 extends PieceModel
-## Something good to eat. The variant decides what it does; see [PlayerPerks].
+## Something good to eat. The variant decides what it does; see PlayerPerks.
 
 const SIZE := Vector2(46.0, 46.0)
 

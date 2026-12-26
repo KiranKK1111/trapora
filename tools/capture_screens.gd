@@ -21,8 +21,8 @@ func _initialize() -> void:
 	var arguments: PackedStringArray = OS.get_cmdline_user_args()
 	var job: String = arguments[0] if arguments.size() > 0 else "title"
 	root.size = SCREENS["phone_20x9"]
-	_source = LevelGenerator.new(SEED, load("res://resources/player/default_motion.tres") as PlayerMotionConfig)
 	_main = (load("res://scenes/bootstrap/main.tscn") as PackedScene).instantiate()
+	_source = LevelGenerator.new(SEED, load("res://resources/player/default_motion.tres") as PlayerMotionConfig, _main.waters)
 	_main.save_store = SaveStore.new("user://capture_%s.json" % job)
 	_main.level_source = _source
 	root.add_child(_main)
@@ -59,7 +59,8 @@ func _play_level(number: int, interval: float) -> void:
 	print("Level %d: route found %s, %.0f s" % [number, route.is_found, route.get_seconds()])
 	var input := ReplayInput.new()
 	input.start(route)
-	_session.setup(_source, input, _main.worlds)
+	_session.setup(_source, input, WorldLibrary.new(_main.worlds))
+	_session.food_enabled = false
 	(_main.get_node("TitleScreen") as TitleScreen).close()
 	_session.start_level(number)
 	var begin: int = Engine.get_physics_frames()

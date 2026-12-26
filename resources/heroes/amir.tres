@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HeroDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/heroes/hero_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"amir"
+title = "Amir"
+skin = Color(0.7882, 0.5412, 0.3608, 1)
+hair = 1
+hair_color = Color(0.1647, 0.1098, 0.1333, 1)
+eyes = Color(0.1843, 0.6588, 0.5412, 1)
+has_lashes = false
+hat = 16
+hat_color = Color(0.9569, 0.9373, 0.8941, 1)
+ears = 0
+tail = 0
+outfit = 3
+top = Color(0.1725, 0.498, 0.7216, 1)
+bottom = Color(0.9412, 0.8863, 0.7686, 1)
+shoes = Color(0.702, 0.3373, 0.1804, 1)
+trim = Color(1.0, 0.7882, 0.2902, 1)
+cloth = 2
+cloth_color = Color(0.7608, 0.2275, 0.3451, 1)

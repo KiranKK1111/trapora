@@ -3,122 +3,80 @@ extends RefCounted
 ## Small things that grow and stand on the ground. Each world has its own set. Nothing here affects play, so everything
 ## is darker or paler than the pieces that do.
 
-enum Kind { FOREST, SNOW, MEADOW, CAVE, EMBER, CANDY, CLOCKWORK, COSMIC }
+enum Kind {
+	FOREST, SNOW, MEADOW, CAVE, EMBER, CANDY, CLOCKWORK, COSMIC, DESERT, REEF, BLOSSOM, ROYAL, FAIR, HARBOR, NEON, AUTUMN,
+	JUNGLE, TOYS, BAMBOO, HONEY, HAUNTED, PRISM, SAVANNA, LANTERNS, PIXELS, SWAMP, CIRCUS, LIBRARY, STORM, FALLS, POND,
+}
 
 const VARIETY: int = 4
 
+## Cells of the sheet with plants.
+enum Plant {
+	FERN, BUSH, GLOWCAPS, BELLFLOWER, PINE, CRYSTALS, BOULDERS, DAISIES, DEAD_TREE, CACTUS, BIG_LEAVES, REEDS, TOADSTOOL, STUMP, GRASS,
+	SAPLING, TULIPS, SUNFLOWER, CORAL, ROUND_CORAL, SEAWEED, SHELL, PALM, BAMBOO,
+}
 
-static func add(batch: PolygonBatch, theme: WorldTheme, choice: int, size: float, rng: RandomNumberGenerator) -> void:
-	var painters: Array[Callable] = []
-	match theme.decor:
-		Kind.FOREST:
-			painters = [_add_fern, _add_glowcaps, _add_bush, _add_bellflower]
-		Kind.SNOW:
-			painters = [_add_pine, _add_crystals, _add_snow_pile, _add_pine]
-		Kind.MEADOW:
-			painters = [_add_bush, _add_daisies, _add_fence, _add_daisies]
-		Kind.CAVE:
-			painters = [_add_crystals, _add_glowcaps, _add_glowcaps, _add_fern]
-		Kind.EMBER:
-			painters = [_add_crystals, _add_dead_tree, _add_bellflower, _add_dead_tree]
-		Kind.CANDY:
-			painters = [_add_lollipop, _add_cane, _add_bush, _add_lollipop]
-		Kind.CLOCKWORK:
-			painters = [_add_gear, _add_pipe, _add_lamp, _add_gear]
-		Kind.COSMIC:
-			painters = [_add_crystals, _add_bellflower, _add_orbit, _add_crystals]
-	painters[choice].call(batch, theme, size, rng)
-
-
-static func _add_fern(batch: PolygonBatch, theme: WorldTheme, size: float, rng: RandomNumberGenerator) -> void:
-	for index: int in 9:
-		var lean: float = (index - 4) * 0.27 + rng.randf_range(-0.06, 0.06)
-		var tip: Vector2 = Vector2(sin(lean) * 62.0, -cos(lean * 0.8) * 70.0 + absf(lean) * 18.0) * size
-		var leaf: PackedVector2Array = OrganicShape.tapered(Vector2(index - 4.0, 4.0), tip * Vector2(0.35, 0.95), tip, 11.0 * size, 1.5, 7)
-		batch.add_shape(leaf, OrganicShape.vertical_gradient(leaf, theme.cover.lerp(theme.cover_highlight, 0.45), theme.cover.darkened(0.5), -66.0 * size, 0.0))
-
-
-static func _add_bush(batch: PolygonBatch, theme: WorldTheme, size: float, rng: RandomNumberGenerator) -> void:
-	for index: int in 5:
-		var at := Vector2((index - 2) * 25.0, -14.0 - (2 - absi(index - 2)) * 15.0) * size
-		var puff: PackedVector2Array = OrganicShape.ellipse(at, Vector2(30.0, 27.0) * size * rng.randf_range(0.85, 1.1), 0.0, 20)
-		batch.add_shape(puff, OrganicShape.vertical_gradient(puff, theme.cover.lerp(theme.cover_highlight, 0.35), theme.cover.darkened(0.42), -62.0 * size, 2.0))
-	for index: int in 5:
-		var at := Vector2(rng.randf_range(-48.0, 48.0), rng.randf_range(-44.0, -12.0)) * size
-		batch.add(OrganicShape.ellipse(at, Vector2(5.0, 5.0) * size, 0.0, 10), theme.accent)
-		batch.add(OrganicShape.ellipse(at - Vector2(1.5, 1.5), Vector2(1.8, 1.8) * size, 0.0, 8), theme.accent.lightened(0.6))
-
-
-static func _add_glowcaps(batch: PolygonBatch, theme: WorldTheme, size: float, rng: RandomNumberGenerator) -> void:
-	for index: int in 3:
-		var foot := Vector2((index - 1) * 27.0 * size, 4.0)
-		var tall: float = rng.randf_range(26.0, 62.0) * size
-		var top := foot + Vector2(rng.randf_range(-7.0, 7.0), -tall)
-		var half: float = tall * 0.42
-		for ring: int in 3:
-			batch.add(OrganicShape.ellipse(top, Vector2(half, half * 0.8) * (2.6 - ring * 0.6), 0.0, 20), Color(theme.accent, 0.06))
-		batch.add_shape(OrganicShape.tapered(foot, foot.lerp(top, 0.5) + Vector2(4.0, 0.0), top, 8.0 * size, 5.0 * size, 6),
-				_fill(14, theme.accent.lerp(theme.body_top, 0.7)))
-		var cap := PackedVector2Array()
-		for step: int in 13:
-			cap.append(top + Vector2.from_angle(PI + PI * step / 12.0) * Vector2(half, half * 0.85))
-		batch.add_shape(cap, OrganicShape.vertical_gradient(cap, theme.accent, theme.accent.darkened(0.45), top.y - half * 0.8, top.y))
-		batch.add(OrganicShape.ellipse(top, Vector2(half, half * 0.16), 0.0, 16), theme.accent.lightened(0.45))
-		batch.add(OrganicShape.ellipse(top + Vector2(-half * 0.35, -half * 0.42), Vector2(half * 0.16, half * 0.12), 0.0, 8), theme.accent.lightened(0.6))
+## What stands on the ground: a plant from the sheet, or a function that draws something people made.
+static var _things: Dictionary[Kind, Array] = {
+	Kind.FOREST: [Plant.FERN, Plant.GLOWCAPS, Plant.BUSH, Plant.FERN],
+	Kind.SNOW: [Plant.PINE, Plant.CRYSTALS, Plant.BOULDERS, Plant.PINE],
+	Kind.MEADOW: [Plant.BUSH, Plant.DAISIES, _add_fence, Plant.GRASS],
+	Kind.CAVE: [Plant.CRYSTALS, Plant.GLOWCAPS, Plant.TOADSTOOL, Plant.FERN],
+	Kind.EMBER: [Plant.CRYSTALS, Plant.DEAD_TREE, Plant.BOULDERS, Plant.DEAD_TREE],
+	Kind.CANDY: [_add_lollipop, _add_cane, Plant.BUSH, _add_lollipop],
+	Kind.CLOCKWORK: [_add_gear, _add_pipe, _add_lamp, _add_gear],
+	Kind.COSMIC: [Plant.CRYSTALS, Plant.GLOWCAPS, _add_orbit, Plant.CRYSTALS],
+	Kind.DESERT: [Plant.CACTUS, DecorTreasury.add_urn, DecorTreasury.add_bones, Plant.BOULDERS],
+	Kind.REEF: [Plant.CORAL, Plant.SEAWEED, Plant.SHELL, Plant.ROUND_CORAL],
+	Kind.BLOSSOM: [Plant.SAPLING, DecorTreasury.add_stone_lantern, Plant.BOULDERS, Plant.TULIPS],
+	Kind.ROYAL: [DecorTreasury.add_banner, DecorTreasury.add_torch, DecorTreasury.add_topiary, Plant.TULIPS],
+	Kind.FAIR: [Plant.TULIPS, DecorTreasury.add_hay, DecorTreasury.add_pinwheel, Plant.DAISIES],
+	Kind.HARBOR: [DecorTreasury.add_barrel, Plant.PALM, DecorTreasury.add_anchor, Plant.SHELL],
+	Kind.NEON: [DecorTreasury.add_neon_sign, DecorTreasury.add_hydrant, _add_lamp, DecorTreasury.add_neon_sign],
+	Kind.AUTUMN: [Plant.BUSH, Plant.TOADSTOOL, DecorTreasury.add_hay, Plant.STUMP],
+	Kind.JUNGLE: [Plant.BIG_LEAVES, DecorTreasury.add_idol, Plant.FERN, Plant.BIG_LEAVES],
+	Kind.TOYS: [DecorTreasury.add_toy_blocks, DecorTreasury.add_ball, DecorTreasury.add_pinwheel, DecorTreasury.add_drum],
+	Kind.BAMBOO: [Plant.BAMBOO, Plant.BOULDERS, DecorTreasury.add_stone_lantern, Plant.FERN],
+	Kind.HONEY: [DecorTreasury.add_honey_jar, DecorTreasury.add_comb, Plant.DAISIES, Plant.SUNFLOWER],
+	Kind.HAUNTED: [DecorTreasury.add_pumpkin, DecorTreasury.add_gravestone, Plant.DEAD_TREE, DecorTreasury.add_candle],
+	Kind.PRISM: [Plant.CRYSTALS, Plant.GLOWCAPS, _add_orbit, Plant.CRYSTALS],
+	Kind.SAVANNA: [Plant.GRASS, Plant.STUMP, Plant.BOULDERS, Plant.GRASS],
+	Kind.LANTERNS: [DecorTreasury.add_paper_lantern, DecorTreasury.add_stone_lantern, Plant.SAPLING, DecorTreasury.add_paper_lantern],
+	Kind.PIXELS: [DecorTreasury.add_pixel_flower, DecorTreasury.add_pixel_bush, DecorTreasury.add_pixel_flower, DecorTreasury.add_pixel_crate],
+	Kind.SWAMP: [Plant.REEDS, Plant.TOADSTOOL, Plant.STUMP, Plant.REEDS],
+	Kind.CIRCUS: [DecorTreasury.add_ball, DecorTreasury.add_drum, DecorTreasury.add_banner, DecorTreasury.add_pinwheel],
+	Kind.LIBRARY: [DecorTreasury.add_book_stack, DecorTreasury.add_candle, DecorTreasury.add_inkpot, DecorTreasury.add_book_stack],
+	Kind.STORM: [DecorTreasury.add_coil, Plant.CRYSTALS, Plant.DEAD_TREE, Plant.BOULDERS],
+	Kind.FALLS: [Plant.TULIPS, Plant.FERN, Plant.SAPLING, Plant.BELLFLOWER],
+	Kind.POND: [Plant.SEAWEED, Plant.BOULDERS, Plant.SEAWEED, Plant.GRASS],
+}
+## Leaves of worlds whose ground has another colour than their plants.
+static var _leaves: Dictionary[Kind, Color] = {
+	Kind.DESERT: Color("5b8f56"), Kind.SNOW: Color("3f7268"), Kind.HARBOR: Color("5aa04c"), Kind.REEF: Color("3f9a72"), Kind.POND: Color("6f9a3e"), Kind.BLOSSOM: Color("f29ac0"),
+	Kind.EMBER: Color("7a4a3a"), Kind.AUTUMN: Color("d8742c"),
+}
 
 
-static func _add_bellflower(batch: PolygonBatch, theme: WorldTheme, size: float, rng: RandomNumberGenerator) -> void:
-	for side: float in [-1.0, 1.0]:
-		var tall: float = rng.randf_range(62.0, 96.0) * size
-		var head := Vector2(side * 30.0 * size, -tall + 12.0)
-		batch.add_shape(OrganicShape.tapered(Vector2(side * 3.0, 4.0), Vector2(side * 4.0, -tall * 1.15), head, 5.0, 2.5, 8), _fill(18, theme.cover.darkened(0.25)))
-		for ring: int in 3:
-			batch.add(OrganicShape.ellipse(head + Vector2(0.0, 9.0), Vector2(30.0, 30.0) * size * (1.3 - ring * 0.3), 0.0, 20), Color(theme.accent, 0.08))
-		var bell := PackedVector2Array([head + Vector2(-3.0, -2.0), head + Vector2(3.0, -2.0), head + Vector2(9.0, 10.0) * size, head + Vector2(13.0, 21.0) * size,
-				head + Vector2(5.0, 17.0) * size, head + Vector2(0.0, 22.0) * size, head + Vector2(-5.0, 17.0) * size, head + Vector2(-13.0, 21.0) * size, head + Vector2(-9.0, 10.0) * size])
-		batch.add_shape(bell, OrganicShape.vertical_gradient(bell, theme.accent.darkened(0.25), theme.accent.lightened(0.35), head.y, head.y + 20.0 * size))
+## The thing with that number, which is either drawn into [param shapes] or added to [param pictures].
+static func add(shapes: PolygonBatch, pictures: SpriteBatch, theme: WorldTheme, choice: int, x: float, size: float, rng: RandomNumberGenerator) -> void:
+	var thing: Variant = _things[theme.decor][choice]
+	var is_mirrored: bool = rng.randf() < 0.5
+	if thing is Callable:
+		var painter: Callable = thing
+		shapes.transform = Transform2D(0.0, Vector2(-1.0 if is_mirrored else 1.0, 1.0), 0.0, Vector2(x, 0.0))
+		painter.call(shapes, theme, size, rng)
+	else:
+		var plant: int = thing
+		var tall: float = (120.0 if plant == Plant.BELLFLOWER else 175.0) * size
+		var stiff: bool = plant in [Plant.CRYSTALS, Plant.BOULDERS, Plant.STUMP, Plant.CACTUS, Plant.SHELL, Plant.ROUND_CORAL, Plant.TOADSTOOL]
+		pictures.add(plant, Vector2(x, tall * 0.035 + 2.0), tall, is_mirrored, 0.0 if stiff else 0.13, 0.93)
 
 
-static func _add_crystals(batch: PolygonBatch, theme: WorldTheme, size: float, rng: RandomNumberGenerator) -> void:
-	batch.add(OrganicShape.ellipse(Vector2(0.0, -20.0 * size), Vector2(74.0, 58.0) * size, 0.0, 24), Color(theme.accent, 0.08))
-	batch.add(OrganicShape.ellipse(Vector2(0.0, -16.0 * size), Vector2(48.0, 40.0) * size, 0.0, 24), Color(theme.accent, 0.1))
-	for index: int in [0, 4, 1, 3, 2]:
-		var lean: float = (index - 2) * 0.33
-		var way := Vector2(sin(lean), -cos(lean))
-		var tall: float = (64.0 - absf(index - 2.0) * 15.0) * size * rng.randf_range(0.8, 1.1)
-		var foot := Vector2((index - 2) * 9.0 * size, 5.0)
-		var side: Vector2 = way.orthogonal() * 9.0 * size
-		var shoulder: Vector2 = foot + way * tall * 0.74
-		batch.add(PackedVector2Array([foot + side, shoulder + side, foot + way * tall, foot]), theme.accent.darkened(0.12))
-		batch.add(PackedVector2Array([foot, foot + way * tall, shoulder - side, foot - side]), theme.accent.darkened(0.45))
-		batch.add_line(foot + way * tall * 0.2, foot + way * tall * 0.94, Color(theme.accent.lightened(0.6), 0.8), 2.0)
-
-
-static func _add_pine(batch: PolygonBatch, theme: WorldTheme, size: float, rng: RandomNumberGenerator) -> void:
-	var tall: float = rng.randf_range(80.0, 128.0) * size
-	batch.add_line(Vector2(0.0, 4.0), Vector2(0.0, -tall * 0.5), theme.roots, 8.0)
-	for tier: int in 4:
-		var low: float = -tall * (0.14 + tier * 0.21)
-		var half: float = tall * (0.34 - tier * 0.07)
-		batch.add(PackedVector2Array([Vector2(0.0, low - tall * 0.33), Vector2(half, low), Vector2(0.0, low + 7.0), Vector2(-half, low)]), theme.roots.lerp(theme.accent, 0.22 + tier * 0.05))
-		batch.add(PackedVector2Array([Vector2(0.0, low - tall * 0.33), Vector2(half * 0.55, low - tall * 0.15), Vector2(half * 0.1, low - tall * 0.12), Vector2(-half * 0.5, low - tall * 0.16)]), theme.cover_highlight)
-
-
-static func _add_snow_pile(batch: PolygonBatch, theme: WorldTheme, size: float, rng: RandomNumberGenerator) -> void:
-	for index: int in 3:
-		var pile: PackedVector2Array = OrganicShape.ellipse(Vector2((index - 1) * 36.0, 2.0) * size, Vector2(40.0, rng.randf_range(16.0, 32.0)) * size, 0.0, 22)
-		batch.add_shape(pile, OrganicShape.vertical_gradient(pile, theme.cover_highlight, theme.cover, -28.0 * size, 4.0))
-
-
-static func _add_daisies(batch: PolygonBatch, theme: WorldTheme, size: float, rng: RandomNumberGenerator) -> void:
-	for index: int in 4:
-		var head := Vector2((index - 1.5) * 24.0 + rng.randf_range(-6.0, 6.0), -rng.randf_range(26.0, 58.0)) * size
-		batch.add_line(Vector2(head.x * 0.7, 4.0), head, theme.cover.darkened(0.15), 3.4)
-		batch.add(OrganicShape.ellipse(Vector2(head.x * 0.8 + 7.0, head.y * 0.4), Vector2(9.0, 3.6), -0.5, 10), theme.cover)
-		var petals: Color = theme.accent if index % 2 == 0 else Color(1.0, 0.98, 0.95)
-		for petal: int in 6:
-			batch.add(OrganicShape.ellipse(head + Vector2.from_angle(TAU * petal / 6.0) * 7.0 * size, Vector2(5.4, 5.4) * size, 0.0, 10), petals)
-		batch.add(OrganicShape.ellipse(head, Vector2(4.6, 4.6) * size, 0.0, 10), Color("ffd257"))
+static func create_paint(theme: WorldTheme) -> ShaderMaterial:
+	return SpriteBatch.create_paint({
+		&"wood": Color("8a7058").lerp(theme.body_top, 0.45).lightened(0.08), &"leaf": _leaves.get(theme.decor, theme.cover.lerp(theme.cover_highlight, 0.42)),
+		&"accent": Color("f4fbff") if theme.decor == Kind.SNOW else theme.accent, &"shade": Color(theme.body_bottom, 0.45), &"glow": 0.0 if theme.decor == Kind.SNOW else 0.25,
+	})
 
 
 static func _add_fence(batch: PolygonBatch, theme: WorldTheme, size: float, _rng: RandomNumberGenerator) -> void:
@@ -128,18 +86,6 @@ static func _add_fence(batch: PolygonBatch, theme: WorldTheme, size: float, _rng
 	for index: int in 4:
 		var x: float = (index - 1.5) * 38.0 * size
 		batch.add(PackedVector2Array([Vector2(x - 6.0, 4.0), Vector2(x - 6.0, -48.0 * size), Vector2(x, -56.0 * size), Vector2(x + 6.0, -48.0 * size), Vector2(x + 6.0, 4.0)]), wood)
-
-
-static func _add_dead_tree(batch: PolygonBatch, theme: WorldTheme, size: float, rng: RandomNumberGenerator) -> void:
-	var tall: float = rng.randf_range(80.0, 120.0) * size
-	var wood: Color = theme.roots.darkened(0.15)
-	batch.add_shape(OrganicShape.tapered(Vector2(0.0, 5.0), Vector2(-9.0, -tall * 0.5), Vector2(6.0, -tall), 19.0 * size, 3.0, 9), _fill(20, wood))
-	for index: int in 3:
-		var side: float = 1.0 if index % 2 == 0 else -1.0
-		var from := Vector2(-3.0, -tall * (0.42 + index * 0.17))
-		batch.add_shape(OrganicShape.tapered(from, from + Vector2(side * 17.0, -6.0), from + Vector2(side * 32.0, -29.0) * size, 7.0, 1.5, 6), _fill(14, wood))
-		batch.add(OrganicShape.ellipse(from + Vector2(side * 32.0, -30.0) * size, Vector2(4.0, 4.0), 0.0, 8), theme.accent)
-	batch.add_polyline(PackedVector2Array([Vector2(-1.0, 0.0), Vector2(-6.0, -tall * 0.25), Vector2(-3.0, -tall * 0.45)]), theme.accent, 3.0)
 
 
 static func _add_lollipop(batch: PolygonBatch, theme: WorldTheme, size: float, rng: RandomNumberGenerator) -> void:

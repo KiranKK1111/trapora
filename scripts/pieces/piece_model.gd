@@ -10,6 +10,8 @@ enum Contact {
 	KILL,
 	BOUNCE, ## Throws the player up with [method get_bounce_speed].
 	COLLECT, ## Gives the player [member reward].
+	SWAY, ## Moves or confuses the player, see [method get_push] and [method is_mirror].
+	REWIND, ## Sends the player back to the lap before.
 }
 
 var spec: PieceSpec
@@ -19,6 +21,9 @@ var rect: Rect2
 var event: StringName
 ## What the player gets when the piece is collected or bumped open.
 var reward: StringName
+
+## Whether the piece takes part in the current round, see [enum PieceSpec.Round].
+var is_present: bool = true
 
 ## The horizontal range the piece can ever be in.
 var _from_x: float
@@ -46,7 +51,7 @@ func _init(p_spec: PieceSpec) -> void:
 
 
 func is_near(x: float, distance: float) -> bool:
-	return x > _from_x - distance and x < _to_x + distance
+	return is_present and x > _from_x - distance and x < _to_x + distance
 
 
 func is_solid() -> bool:
@@ -80,6 +85,31 @@ func touch(_player: PlayerProbe) -> Contact:
 
 func get_bounce_speed() -> float:
 	return 0.0
+
+
+## Sideways speed that a bounce adds, or 0. The player cannot steer against it for a moment.
+func get_kick() -> float:
+	return 0.0
+
+
+## Acceleration of a player inside the piece.
+func get_push() -> Vector2:
+	return Vector2.ZERO
+
+
+## How fast the surface of the piece carries whoever stands on it sideways, in pixels per second.
+func get_carry() -> float:
+	return 0.0
+
+
+## Where the piece puts the player in this step, or [constant Vector2.INF]. Only asked when there is an [member event].
+func get_warp() -> Vector2:
+	return Vector2.INF
+
+
+## Whether left and right are swapped for a player inside the piece.
+func is_mirror() -> bool:
+	return false
 
 
 ## Two equal keys mean the piece will behave the same from here on. Lets the route finder skip repeats.

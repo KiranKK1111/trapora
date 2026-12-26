@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="WorldTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/world_theme.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/worlds/grumps_throne_backdrop.tscn" id="2"]
+[ext_resource type="Resource" path="res://resources/music/throne.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"grumps_throne"
+title = "The Grump's Throne"
+backdrop = ExtResource("2")
+music = ExtResource("3")
+decor = 11
+frame = 4
+is_bright = false
+ground = 1
+accent = Color(1.0, 0.784, 0.29, 1.0)
+light = Color(1.0, 0.69, 0.627, 0.4)
+body_top = Color(0.353, 0.188, 0.282, 1.0)
+body_bottom = Color(0.125, 0.063, 0.118, 1.0)
+stone = Color(0.518, 0.337, 0.424, 1.0)
+cover = Color(0.722, 0.161, 0.31, 1.0)
+cover_highlight = Color(1.0, 0.498, 0.604, 1.0)
+roots = Color(0.227, 0.11, 0.188, 1.0)
+thorn_base = Color(0.039, 0.29, 0.353, 1.0)
+thorn_tip = Color(0.227, 0.941, 1.0, 1.0)
+mushroom = Color(0.416, 0.878, 0.627, 1.0)
+water = Color(0.247, 0.624, 0.706, 1.0)
+water_deep = Color(0.039, 0.173, 0.298, 1.0)
+door_frame = Color(0.165, 0.063, 0.141, 1.0)
+door_frame_edge = Color(1.0, 0.816, 0.353, 1.0)
+door_core = Color(1.0, 1.0, 1.0, 1.0)
+door_rim = Color(1.0, 0.706, 0.243, 1.0)

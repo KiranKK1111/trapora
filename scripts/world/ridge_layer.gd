@@ -3,55 +3,30 @@ extends SceneryLayer
 ## Hills or mountains along the horizon.
 
 @export var is_mountainous: bool = false
+## Sand instead of meadows and woods.
+@export var is_sandy: bool = false
 @export var top_y: float = 520.0
 @export var height: float = 180.0
 ## Snow or glow on the peaks. Transparent for none.
 @export var cap: Color = Color.TRANSPARENT
+## Meadows and woods. Without a colour of its own the land has that of the layer.
+@export var leaf: Color = Color.TRANSPARENT
+
+
+func _place_pictures() -> void:
+	var meadow: Color = leaf if leaf.a > 0.0 else color
+	var rock: Color = color.lightened(0.1) if is_mountainous else meadow.lerp(haze, 0.3).lightened(0.12)
+	var snow: Color = Color(cap, 1.0) if cap.a > 0.0 else rock.lightened(0.15)
+	var tall: float = (height + 330.0) if is_mountainous else (height + 190.0)
+	var batch: SpriteBatch = _add_pictures(&"mountains" if is_mountainous else &"dunes" if is_sandy else &"hills", {&"wood": rock, &"leaf": meadow, &"accent": snow},
+			top_y + tall * 0.25)
+	batch.material.set(&"shader_parameter/haze_to", top_y + tall)
+	# Two copies fill the width, so both ends of the picture meet. The seed moves them and swaps the direction.
+	var shift: float = _rng.randf() * WIDTH * 0.5
+	var is_mirrored: bool = _flip()
+	for copy: int in 3:
+		batch.add_rect(0, Rect2(copy * WIDTH * 0.5 - shift, top_y - 30.0, WIDTH * 0.5 + 1.0, tall), is_mirrored)
 
 
 func _draw_scenery() -> void:
-	if is_mountainous:
-		_draw_mountains()
-	else:
-		_draw_hills()
-
-
-func _draw_hills() -> void:
-	var first: float = _rng.randf_range(0.0, TAU)
-	var second: float = _rng.randf_range(0.0, TAU)
-	var third: float = _rng.randf_range(0.0, TAU)
-	var outline := PackedVector2Array([Vector2(WIDTH + 1.0, GROUND_Y), Vector2(-1.0, GROUND_Y)])
-	for index: int in 121:
-		# Whole waves per width, so the ends meet.
-		var angle: float = TAU * index / 120.0
-		var wave: float = 0.5 * sin(angle * 2.0 + first) + 0.32 * sin(angle * 5.0 + second) + 0.18 * sin(angle * 11.0 + third)
-		outline.append(Vector2(WIDTH * index / 120.0, top_y + height * (0.5 - 0.5 * wave)))
-	_draw_gradient(outline, top_y)
-
-
-func _draw_mountains() -> void:
-	var x: float = 0.0
-	while x < WIDTH:
-		var half: float = _rng.randf_range(210.0, 380.0)
-		var peak := Vector2(x, top_y + _rng.randf_range(0.0, height))
-		var base_y: float = top_y + height + 200.0
-		var ridge := Vector2(peak.x + _rng.randf_range(-40.0, 40.0), base_y)
-		_draw_gradient(PackedVector2Array([peak, Vector2(x + half, base_y), Vector2(x - half, base_y)]), peak.y)
-		# The side away from the light.
-		var shade: Color = Color(color.darkened(0.22), 0.55)
-		_batch.add_shape(PackedVector2Array([peak, Vector2(x + half, base_y), ridge]), PackedColorArray([shade, Color(shade, 0.0), Color(shade, 0.0)]))
-		if cap.a > 0.0:
-			_draw_cap(peak, half, base_y)
-		x += half * _rng.randf_range(0.75, 1.15)
-	_draw_base(top_y + height + 150.0)
-
-
-func _draw_cap(peak: Vector2, half: float, base_y: float) -> void:
-	var share: float = _rng.randf_range(0.26, 0.38)
-	var low: float = lerpf(peak.y, base_y, share)
-	var edge := PackedVector2Array([peak])
-	for index: int in 7:
-		var across: float = 1.0 - index / 3.0
-		var drip: float = 0.0 if index == 0 or index == 6 else (24.0 if index % 2 == 0 else -20.0)
-		edge.append(Vector2(peak.x + half * share * across, low + drip))
-	_draw_flat(edge, cap)
+	_draw_base(top_y + height + (290.0 if is_mountainous else 150.0))

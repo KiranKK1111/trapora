@@ -3,13 +3,21 @@ extends GutTest
 
 const RUN_SEED: int = 20261223
 ## Changes whenever the same seed gives a different level. Then raise LevelGenerator.VERSION and update this.
-const PINNED_LEVEL: int = 764399478
+const PINNED_LEVEL: int = 2112119352
 
 var _config: PlayerMotionConfig = LevelFixtures.motion()
+## The first three levels, made one after the other.
+var _levels: Array[LevelDefinition] = []
+
+
+func before_all() -> void:
+	var generator := LevelGenerator.new(RUN_SEED, _config)
+	for number: int in [1, 2, 3]:
+		_levels.append(generator.get_level(number))
 
 
 func _describe(level: LevelDefinition) -> String:
-	var parts: PackedStringArray = [level.title, str(level.columns), str(level.spawn), str(level.exit), str(level.checkpoints), str(level.spikes), str(level.glimmers)]
+	var parts: PackedStringArray = [level.title, str(level.columns), str(level.spawn), str(level.exit), str(level.checkpoints), str(level.spikes), str(level.glimmers), str(level.waters)]
 	for platform: PlatformSpec in level.platforms:
 		parts.append(str(platform.cells))
 	for piece: PieceSpec in level.pieces:
@@ -18,20 +26,18 @@ func _describe(level: LevelDefinition) -> String:
 
 
 func test_same_seed_gives_the_same_level() -> void:
-	var first: String = _describe(LevelGenerator.new(RUN_SEED, _config).get_level(3))
-	assert_eq(_describe(LevelGenerator.new(RUN_SEED, _config).get_level(3)), first)
-	assert_ne(_describe(LevelGenerator.new(RUN_SEED + 1, _config).get_level(3)), first)
-	assert_eq(first.hash(), PINNED_LEVEL)
+	assert_eq(_describe(_levels[2]).hash(), PINNED_LEVEL)
+	assert_ne(_describe(LevelGenerator.new(RUN_SEED + 1, _config).get_level(1)), _describe(_levels[0]))
 
 
 func test_levels_do_not_depend_on_the_order_of_creation() -> void:
 	var generator := LevelGenerator.new(RUN_SEED, _config)
-	generator.get_level(9)
-	assert_eq(_describe(generator.get_level(2)), _describe(LevelGenerator.new(RUN_SEED, _config).get_level(2)))
+	assert_eq(_describe(generator.get_level(3)), _describe(_levels[2]), "the third first")
+	assert_eq(_describe(generator.get_level(2)), _describe(_levels[1]), "and then going back")
 
 
 func test_difficulty_rises_in_waves_and_stays_in_range() -> void:
-	assert_eq(LevelGenerator.get_difficulty(1), 0)
+	assert_between(LevelGenerator.get_difficulty(1), 1, 15, "a friendly start, but not a sleepy one")
 	assert_gt(LevelGenerator.get_difficulty(9), LevelGenerator.get_difficulty(4))
 	assert_lt(LevelGenerator.get_difficulty(10), LevelGenerator.get_difficulty(9), "a rest after the challenge")
 	for number: int in [1, 100, 10_000, 1_000_000_000]:
@@ -50,28 +56,15 @@ func test_background_source_gives_the_same_levels() -> void:
 	var source := BackgroundLevelSource.new(LevelGenerator.new(RUN_SEED, _config))
 	source.prepare(1)
 	source.prepare(2)
-	assert_eq(_describe(source.get_level(2)), _describe(LevelGenerator.new(RUN_SEED, _config).get_level(2)))
+	assert_eq(_describe(source.get_level(2)), _describe(_levels[1]))
 	assert_true(source.is_ready(2))
 	source.finish()
 
 
-func test_no_trick_comes_back_before_all_others() -> void:
-	var tricks: Array[Passage] = PassageCatalog.create_all().filter(func(passage: Passage) -> bool: return passage.kind == Passage.TRICK)
-	assert_gt(tricks.size(), 8)
-	var deck := SurpriseDeck.new(tricks)
-	var random := SeededRandom.new(3)
-	for round_number: int in 3:
-		var seen: Dictionary[Passage, bool] = {}
-		for index: int in tricks.size():
-			seen[deck.draw(random)] = true
-		assert_eq(seen.size(), tricks.size())
-
-
 func test_even_the_first_levels_hold_many_different_pieces() -> void:
-	var generator := LevelGenerator.new(RUN_SEED, _config)
 	for number: int in [1, 2, 3]:
 		var types: Dictionary[StringName, bool] = {}
-		for piece: PieceSpec in generator.get_level(number).pieces:
+		for piece: PieceSpec in _levels[number - 1].pieces:
 			types[piece.type] = true
 		assert_gt(types.size(), 6, "level %d" % number)
 

@@ -5,8 +5,8 @@ extends Node2D
 const SEED_STEP: int = 1009
 const FRONT_Z: int = 3
 const FRONT_SCROLL: float = 1.3
-const SHAFTS: Shader = preload("res://shaders/light_shafts.gdshader")
-const VIGNETTE: Shader = preload("res://shaders/vignette.gdshader")
+const FINISH: Shader = preload("res://shaders/finish.gdshader")
+const LIGHT_STRENGTH: float = 0.3
 
 ## Light effects and the foreground. Without them the game is plainer but faster.
 var is_rich: bool = true:
@@ -14,10 +14,15 @@ var is_rich: bool = true:
 		is_rich = value
 		if _front != null:
 			_front.visible = value
+		if _weather != null:
+			_weather.set_rich(value)
 		_glow.environment = _environment if value else null
+		if is_inside_tree():
+			_smooth_edges()
 
 var _backdrop: Node
 var _front: Node2D
+var _weather: WeatherLayer
 var _glow := WorldEnvironment.new()
 var _environment := Environment.new()
 
@@ -39,21 +44,40 @@ func _init() -> void:
 
 func _ready() -> void:
 	add_child(_glow)
+	_smooth_edges()
 
 
-## [param variation] changes the arrangement of the scenery, so levels in the same world look different.
-func show_world(theme: WorldTheme, variation: int) -> void:
+## Smooth edges cost a lot of memory traffic on phones, so plain graphics use fewer samples.
+func _smooth_edges() -> void:
+	get_viewport().msaa_2d = Viewport.MSAA_4X if is_rich else Viewport.MSAA_2X
+
+
+## [param variation] changes the arrangement of the scenery, so levels in the same world look different. In the
+## [param weather], the same world is another place.
+func show_world(theme: WorldTheme, variation: int, weather: WeatherLayer.Kind = WeatherLayer.Kind.CLEAR) -> void:
 	for old: Node in [_backdrop, _front]:
 		if old != null:
 			remove_child(old)
 			old.queue_free()
+	_weather = null
 	_backdrop = theme.backdrop.instantiate()
 	for layer: SceneryLayer in _backdrop.find_children("*", "SceneryLayer", true, false):
 		layer.layer_seed += variation * SEED_STEP
 	add_child(_backdrop)
+	if weather != WeatherLayer.Kind.CLEAR:
+		_add_weather(weather)
 	_front = _create_front(theme, variation)
 	_front.visible = is_rich
 	add_child(_front)
+
+
+func _add_weather(weather: WeatherLayer.Kind) -> void:
+	var frame := Parallax2D.new()
+	frame.scroll_scale = Vector2(0.0, 1.0)
+	_weather = WeatherLayer.new(weather)
+	_weather.set_rich(is_rich)
+	frame.add_child(_weather)
+	_backdrop.add_child(frame)
 
 
 func _create_front(theme: WorldTheme, variation: int) -> Node2D:
@@ -66,11 +90,8 @@ func _create_front(theme: WorldTheme, variation: int) -> Node2D:
 	frame.repeat_times = 3
 	frame.add_child(ForegroundLayer.new(theme, variation))
 	front.add_child(frame)
-	if theme.light.a > 0.0:
-		var shafts: ShaderMaterial = _add_screen(front, SHAFTS)
-		shafts.set_shader_parameter(&"light_color", theme.light)
-		shafts.set_shader_parameter(&"strength", theme.light.a * 0.3)
-	_add_screen(front, VIGNETTE)
+	var finish: ShaderMaterial = _add_screen(front, FINISH)
+	finish.set_shader_parameter(&"light_color", Color(theme.light, theme.light.a * LIGHT_STRENGTH))
 	return front
 
 

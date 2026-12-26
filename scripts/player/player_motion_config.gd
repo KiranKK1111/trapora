@@ -19,6 +19,22 @@ extends Resource
 ## Upward speed kept when jump is released early.
 @export_range(0.0, 1.0) var jump_cut: float = 0.45
 
+@export_group("Swimming")
+@export var swim_speed: float = 310.0
+@export var swim_acceleration: float = 1500.0
+## How quickly the water stops a swimmer who does nothing.
+@export var water_drag: float = 800.0
+## Upward speed while jump is held, and downward speed without it.
+@export var rise_speed: float = 280.0
+@export var sink_speed: float = 200.0
+## Speed of one strong stroke, given by each press of jump.
+@export var stroke_speed: float = 345.0
+@export var buoyancy: float = 1500.0
+## Share of the running speed that is left when walking on the bottom.
+@export_range(0.0, 1.0) var wading: float = 0.72
+## Share of the jump speed when leaping out of the water.
+@export_range(0.0, 1.0) var leap: float = 0.94
+
 @export_group("Forgiveness")
 ## A jump still works this long after walking off an edge.
 @export var coyote_time: float = 0.09

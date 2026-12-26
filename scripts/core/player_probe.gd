@@ -7,6 +7,8 @@ const SIZE := Vector2(36.0, 50.0)
 var feet: Vector2
 var velocity: Vector2
 var on_floor: bool
+## Whether the player is deep enough in water to swim.
+var in_water: bool = false
 
 
 func get_rect() -> Rect2:

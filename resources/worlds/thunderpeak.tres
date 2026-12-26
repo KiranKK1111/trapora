@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="WorldTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/world_theme.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/worlds/thunderpeak_backdrop.tscn" id="2"]
+[ext_resource type="Resource" path="res://resources/music/storm.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"thunderpeak"
+title = "Thunderpeak"
+backdrop = ExtResource("2")
+music = ExtResource("3")
+decor = 28
+frame = 1
+is_bright = false
+ground = 1
+accent = Color(0.561, 0.894, 1.0, 1.0)
+light = Color(0.69, 0.816, 1.0, 0.4)
+body_top = Color(0.255, 0.29, 0.4, 1.0)
+body_bottom = Color(0.086, 0.102, 0.173, 1.0)
+stone = Color(0.412, 0.455, 0.561, 1.0)
+cover = Color(0.247, 0.435, 0.541, 1.0)
+cover_highlight = Color(0.627, 0.847, 0.91, 1.0)
+roots = Color(0.173, 0.2, 0.282, 1.0)
+thorn_base = Color(0.322, 0.039, 0.11, 1.0)
+thorn_tip = Color(1.0, 0.29, 0.29, 1.0)
+mushroom = Color(1.0, 0.824, 0.247, 1.0)
+water = Color(0.247, 0.624, 0.706, 1.0)
+water_deep = Color(0.039, 0.173, 0.298, 1.0)
+door_frame = Color(0.137, 0.165, 0.267, 1.0)
+door_frame_edge = Color(0.561, 0.659, 0.878, 1.0)
+door_core = Color(1.0, 1.0, 1.0, 1.0)
+door_rim = Color(0.561, 0.894, 1.0, 1.0)

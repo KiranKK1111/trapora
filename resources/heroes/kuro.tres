@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="HeroDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/heroes/hero_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"kuro"
+title = "Kuro"
+unlock_mission = 75
+skin = Color(0.9412, 0.8039, 0.6902, 1)
+hair = 2
+hair_color = Color(0.1098, 0.1020, 0.1804, 1)
+eyes = Color(1.0000, 0.2902, 0.3686, 1)
+has_lashes = false
+hat = 11
+hat_color = Color(0.1490, 0.1412, 0.2353, 1)
+ears = 0
+tail = 0
+outfit = 4
+top = Color(0.1647, 0.1569, 0.2667, 1)
+bottom = Color(0.1176, 0.1098, 0.1882, 1)
+shoes = Color(0.0902, 0.0824, 0.1216, 1)
+trim = Color(0.8784, 0.2118, 0.3098, 1)
+cloth = 1
+cloth_color = Color(0.8784, 0.2118, 0.3098, 1)

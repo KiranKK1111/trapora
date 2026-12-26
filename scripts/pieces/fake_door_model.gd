@@ -1,7 +1,8 @@
 class_name FakeDoorModel
 extends PieceModel
-## Looks exactly like the exit, but laughs at whoever comes close and disappears.
+## Looks exactly like the exit or like a lap lantern, but laughs at whoever comes close and disappears.
 
+const LANTERN := &"lantern"
 const LAUGH_TIME: float = 0.9
 
 ## Seconds since it was found out, or -1.

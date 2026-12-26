@@ -7,6 +7,12 @@ const STEP_DISTANCE: float = 95.0
 const DEATH_SHAKE: float = 13.0
 const SLAM_SHAKE: float = 8.0
 const BODY_CENTER := Vector2(0.0, -25.0)
+## Swimmers breathe out now and then.
+const BREATH_TIME: float = 1.7
+const MOUTH := Vector2(12.0, -48.0)
+## The ground of a shaky mission trembles at irregular intervals.
+const QUAKE_TIME: float = 3.4
+const QUAKE_SHAKE: float = 7.0
 const LANTERN_LAMP := Vector2(-12.0, -84.0)
 
 @export_group("Sounds")
@@ -19,6 +25,14 @@ const LANTERN_LAMP := Vector2(-12.0, -84.0)
 @export var collect_sound: SoundCue
 @export var lantern_sound: SoundCue
 @export var shield_sound: SoundCue
+@export var power_sound: SoundCue
+@export var spark_sound: SoundCue
+@export var thunder_sound: SoundCue
+@export var rush_sound: SoundCue
+@export var escape_sound: SoundCue
+@export var bubble_sound: SoundCue
+@export var quake_sound: SoundCue
+@export var risen_sound: SoundCue
 ## Sounds for the events of pieces, by event name.
 @export var piece_sounds: Dictionary[StringName, SoundCue]
 
@@ -30,6 +44,9 @@ const LANTERN_LAMP := Vector2(-12.0, -84.0)
 @export var victory_effect: EffectDefinition
 @export var collect_effect: EffectDefinition
 @export var lantern_effect: EffectDefinition
+@export var power_effect: EffectDefinition
+@export var thunder_effect: EffectDefinition
+@export var bubble_effect: EffectDefinition
 @export var piece_effects: Dictionary[StringName, EffectDefinition]
 
 var _session: GameplaySession
@@ -39,6 +56,9 @@ var _camera: PlayfieldCamera
 var _sounds: SoundSystem
 var _haptics: Haptics
 var _walked: float = 0.0
+var _breath: float = 0.0
+var _is_quaking: bool = false
+var _until_quake: float = QUAKE_TIME
 
 
 func setup(session: GameplaySession, player: PlayerController, effects: EffectPlayer, camera: PlayfieldCamera,
@@ -56,20 +76,51 @@ func setup(session: GameplaySession, player: PlayerController, effects: EffectPl
 	session.level_completed.connect(func(_stats: AttemptStats) -> void: _on_completed())
 	session.glimmer_collected.connect(func(_stats: AttemptStats, at: Vector2) -> void: _on_collected(at))
 	session.lap_reached.connect(func(_stats: AttemptStats) -> void: _on_lap_reached())
-	session.shield_used.connect(_on_shield_used)
+	session.power_changed.connect(_on_power_changed)
+	session.rush_changed.connect(_on_rush_changed)
+	session.spark_thrown.connect(func(_at: Vector2) -> void: sounds.play(spark_sound))
+	session.thunder_struck.connect(_on_thunder_struck)
+	session.rift_escaped.connect(func(_stats: AttemptStats) -> void: _on_escaped())
 	session.piece_event.connect(_on_piece_event)
+	session.level_started.connect(func(_number: int, level: LevelDefinition, _stats: AttemptStats) -> void:
+		_is_quaking = level.mood == LevelDefinition.Mood.QUAKE)
+	session.player_risen.connect(func(at: Vector2) -> void:
+		sounds.play(risen_sound)
+		effects.play(victory_effect, at + BODY_CENTER))
 	for effect: EffectDefinition in death_effects + piece_effects.values() \
-			+ [jump_effect, land_effect, respawn_effect, victory_effect, collect_effect, lantern_effect]:
+			+ [jump_effect, land_effect, respawn_effect, victory_effect, collect_effect, lantern_effect, power_effect, thunder_effect, bubble_effect]:
 		effects.prepare(effect)
 
 
 func _physics_process(delta: float) -> void:
-	if _player == null or _is_silent() or not _player.is_on_floor() or _player.is_dead():
+	if _player == null or _is_silent() or _player.is_dead():
+		return
+	if _is_quaking and _session.phase == GameplaySession.Phase.PLAYING and not _session.is_in_rift():
+		_quake(delta)
+	if _player.in_water:
+		_breathe(delta)
+	if not _player.is_on_floor() or _player.in_water:
 		return
 	_walked += absf(_player.velocity.x) * delta
 	if _walked >= STEP_DISTANCE:
 		_walked = 0.0
 		_sounds.play(step_sound)
+
+
+func _quake(delta: float) -> void:
+	_until_quake -= delta
+	if _until_quake <= 0.0:
+		_until_quake = QUAKE_TIME * randf_range(0.6, 1.5)
+		_sounds.play(quake_sound)
+		_camera.shake(QUAKE_SHAKE)
+
+
+func _breathe(delta: float) -> void:
+	_breath += delta
+	if _breath >= BREATH_TIME:
+		_breath = 0.0
+		_sounds.play(bubble_sound)
+		_effects.play(bubble_effect, _player.position + MOUTH)
 
 
 ## The stroll behind the title only makes a picture.
@@ -113,6 +164,12 @@ func _on_completed() -> void:
 	_haptics.play(Haptics.Pulse.VICTORY)
 
 
+func _on_escaped() -> void:
+	_sounds.play(escape_sound)
+	_effects.play(victory_effect, _player.position + BODY_CENTER)
+	_haptics.play(Haptics.Pulse.VICTORY)
+
+
 func _on_collected(at: Vector2) -> void:
 	_sounds.play(collect_sound)
 	_effects.play(collect_effect, at)
@@ -124,11 +181,29 @@ func _on_lap_reached() -> void:
 	_haptics.play(Haptics.Pulse.VICTORY)
 
 
-func _on_shield_used() -> void:
+func _on_power_changed(_power: PlayerPerks.Power, is_gain: bool) -> void:
+	if is_gain:
+		_sounds.play(power_sound)
+		_effects.play(power_effect, _player.position + BODY_CENTER)
+		_haptics.play(Haptics.Pulse.VICTORY)
+		return
 	_sounds.play(shield_sound)
 	_effects.play(collect_effect, _player.position + BODY_CENTER)
 	_camera.shake(SLAM_SHAKE)
 	_haptics.play(Haptics.Pulse.DEATH)
+
+
+func _on_rush_changed(is_rushing: bool) -> void:
+	if is_rushing:
+		_sounds.play(rush_sound)
+		_effects.play(victory_effect, _player.position + BODY_CENTER)
+		_haptics.play(Haptics.Pulse.VICTORY)
+
+
+func _on_thunder_struck(at: Vector2) -> void:
+	_sounds.play(thunder_sound)
+	_effects.play(thunder_effect, at)
+	_camera.shake(SLAM_SHAKE)
 
 
 func _on_piece_event(event: StringName, at: Vector2) -> void:
@@ -139,6 +214,16 @@ func _on_piece_event(event: StringName, at: Vector2) -> void:
 	match event:
 		&"bounce", &"stomp", &"spring", &"reveal":
 			_haptics.play(Haptics.Pulse.JUMP)
-		&"slam":
+		&"splash", &"bite", &"snap":
+			_haptics.play(Haptics.Pulse.JUMP)
+		&"slip", &"sneeze", &"boo", &"launch", &"puff_up", &"surge", &"boss_land", &"pop", &"strike", &"clank":
+			_camera.shake(SLAM_SHAKE * 0.6)
+			_haptics.play(Haptics.Pulse.JUMP)
+		&"slam", &"punch", &"zap", &"boss_crash", &"boss_hurt", &"boom", &"piano", &"caught":
 			_camera.shake(SLAM_SHAKE)
 			_haptics.play(Haptics.Pulse.DEATH)
+		&"rift", &"doom", &"boil", &"boss_down":
+			_camera.shake(DEATH_SHAKE)
+			_haptics.play(Haptics.Pulse.DEATH)
+		&"bounty", &"rewind", &"swap", &"portal":
+			_haptics.play(Haptics.Pulse.VICTORY)

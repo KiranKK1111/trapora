@@ -22,6 +22,11 @@ var _rng := RandomNumberGenerator.new()
 var _batch: PolygonBatch
 
 
+func _ready() -> void:
+	_rng.seed = layer_seed
+	_place_pictures()
+
+
 func _draw() -> void:
 	_rng.seed = layer_seed
 	_batch = PolygonBatch.new()
@@ -30,7 +35,32 @@ func _draw() -> void:
 
 
 ## Adds the shapes of the layer to [member _batch], from back to front.
-@abstract func _draw_scenery() -> void
+func _draw_scenery() -> void:
+	pass
+
+
+## Adds baked pictures with [method _add_pictures]. They stand behind the drawn shapes.
+func _place_pictures() -> void:
+	pass
+
+
+## A sheet of pictures in the colours of this layer. Everything not in [param settings] gets a sensible default.
+func _add_pictures(sheet: StringName, settings: Dictionary[StringName, Variant], haze_from: float) -> SpriteBatch:
+	var paint: Dictionary[StringName, Variant] = {
+		&"wood": color.lightened(0.18), &"leaf": color.lightened(0.18), &"accent": haze, &"haze": haze,
+		&"haze_from": haze_from, &"haze_to": HAZE_FULL_Y + 60.0, &"shade": Color(color.darkened(0.45), 0.5),
+	}
+	paint.merge(settings, true)
+	var batch := SpriteBatch.new(sheet)
+	batch.material = SpriteBatch.create_paint(paint)
+	batch.show_behind_parent = true
+	batch.light_mask = light_mask
+	add_child(batch)
+	return batch
+
+
+func _flip() -> bool:
+	return _rng.randf() < 0.5
 
 
 func _draw_gradient(outline: PackedVector2Array, haze_from: float) -> void:

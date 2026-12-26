@@ -8,6 +8,7 @@ const VERSION: int = 1
 const DEFAULT_PATH: String = "user://progress.json"
 
 var _path: String
+var _task: int = -1
 
 
 func _init(path: String = DEFAULT_PATH) -> void:
@@ -16,6 +17,7 @@ func _init(path: String = DEFAULT_PATH) -> void:
 
 ## Returns the newest readable version, or fresh data if there is none.
 func read() -> SaveData:
+	finish()
 	for path: String in [_path, _path + ".bak"]:
 		var data: SaveData = _read_file(path)
 		if data != null:
@@ -24,7 +26,24 @@ func read() -> SaveData:
 
 
 func write(data: SaveData) -> bool:
-	var body: String = JSON.stringify(data.to_dictionary())
+	finish()
+	return _write_body(JSON.stringify(data.to_dictionary()))
+
+
+## Saves on a worker thread, for moments in which the player is running. Slow storage would make the picture stop.
+func write_soon(data: SaveData) -> void:
+	finish()
+	_task = WorkerThreadPool.add_task(_write_body.bind(JSON.stringify(data.to_dictionary())))
+
+
+## Waits until everything is written. Call it before the game ends.
+func finish() -> void:
+	if _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+
+
+func _write_body(body: String) -> bool:
 	var file: FileAccess = FileAccess.open(_path + ".tmp", FileAccess.WRITE)
 	if file == null:
 		push_warning("Progress could not be saved: %s" % error_string(FileAccess.get_open_error()))
@@ -41,6 +60,7 @@ func write(data: SaveData) -> bool:
 
 
 func delete() -> void:
+	finish()
 	for ending: String in ["", ".bak", ".tmp"]:
 		if FileAccess.file_exists(_path + ending):
 			DirAccess.remove_absolute(_path + ending)

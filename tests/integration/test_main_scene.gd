@@ -120,7 +120,7 @@ func test_back_gesture_toggles_pause() -> void:
 
 
 func test_pause_button_does_not_also_jump() -> void:
-	var button: Button = _main.get_node("Hud/TopBar/Row/PauseButton")
+	var button: Button = _main.get_node("Hud/TopBar/Column/Row/PauseButton")
 	var center: Vector2 = button.get_global_rect().get_center()
 	_touch(0, center, true)
 	_touch(0, center, false)
@@ -160,13 +160,41 @@ func test_finished_level_is_saved_as_the_next_one() -> void:
 	assert_eq(saved.collected, [] as Array[int])
 
 
-func test_every_screen_shape_shows_the_full_height() -> void:
+## The player never chooses a level. After a victory the next one comes, and a touch only makes it come sooner.
+func test_next_level_comes_by_itself() -> void:
+	var hud: Hud = _main.get_node("%Hud")
+	for hurries: bool in [false, true]:
+		var number: int = _session.level_number
+		_session._enter(GameplaySession.Phase.COMPLETE)
+		_session.level_completed.emit(_session.get_attempt() if _session.get_attempt() != null else AttemptStats.new())
+		await wait_seconds(GameplaySession.EARLY_ADVANCE_DELAY + 0.3)
+		var card: Control = hud.get_node("%ResultCard")
+		assert_true(card.is_visible_in_tree())
+		assert_eq(card.find_children("*", "BaseButton", true, false).size(), 0, "there is nothing to choose")
+		if hurries:
+			_touch(0, Vector2(960.0, 700.0), true)
+			_touch(0, Vector2(960.0, 700.0), false)
+			await wait_seconds(GameplaySession.LEAVE_TIME + 0.3)
+		else:
+			await wait_seconds(GameplaySession.RESULT_TIME)
+		assert_eq(_session.level_number, number + 1)
+		assert_eq(_session.phase, GameplaySession.Phase.PLAYING)
+		assert_false(card.is_visible_in_tree())
+
+
+func test_every_screen_shape_shows_the_player_and_what_is_around() -> void:
+	var camera: PlayfieldCamera = _session.get_node("%PlayfieldCamera")
 	for label: String in SCREENS:
 		get_tree().root.size = SCREENS[label]
 		await wait_process_frames(2)
-		var to_screen: Transform2D = get_viewport().get_canvas_transform()
-		var shown: Rect2 = to_screen * Rect2(Vector2.ZERO, Playfield.SCREEN)
-		assert_true(get_viewport().get_visible_rect().grow(0.5).encloses(shown), "%s shows %s" % [label, shown])
+		var seen: Vector2 = get_viewport().get_visible_rect().size / camera.zoom
+		assert_gt(seen.x, 1500.0, "%s shows far enough ahead" % label)
+		for feet: float in [840.0, 540.0, 240.0]:
+			camera.snap_to(Vector2(3000.0, feet))
+			var top: float = camera.position.y - seen.y * 0.5
+			var bottom: float = camera.position.y + seen.y * 0.5
+			assert_lt(top, feet - 180.0, "%s shows what is above a player at %d" % [label, feet])
+			assert_gt(bottom, minf(feet + 420.0, Playfield.SCREEN.y - 0.5), "%s shows where a player at %d would land" % [label, feet])
 	get_tree().root.size = SCREENS["16:9 phone"]
 
 
@@ -240,3 +268,86 @@ func test_slow_device_gets_plain_graphics_until_the_player_decides() -> void:
 	_main._on_speed_judged(false)
 	assert_true(stage.is_rich, "the player has the last word")
 	assert_true(SaveStore.new(SAVE_PATH).read().settings.is_graphics_decided)
+
+
+## The device is judged in the middle of the game, perhaps in the middle of a jump.
+func test_judging_the_device_does_not_let_go_of_the_buttons() -> void:
+	for is_fast: bool in [true, false]:
+		_main._save.settings.is_graphics_decided = false
+		_touch(0, _layout.right_button, true)
+		await wait_physics_frames(3)
+		_main._on_speed_judged(is_fast)
+		await wait_physics_frames(3)
+		assert_true((_main.get_node("%Hud") as Hud).touch_controls._tracker.is_steering(), "fast: %s" % is_fast)
+		assert_gt(_player.velocity.x, 0.0, "fast: %s" % is_fast)
+		_touch(0, _layout.right_button, false)
+		await wait_physics_frames(3)
+
+
+func test_a_chosen_hero_is_shown_and_remembered() -> void:
+	assert_eq(_player.hero, _main.heroes[0])
+	_title.heroes_requested.emit()
+	var screen: HeroesScreen = _main.get_node("HeroesScreen")
+	assert_true(screen.visible)
+	var last: HeroDefinition = null
+	for hero: HeroDefinition in _main.heroes:
+		var button: Button = screen.get_node("%Grid").get_node(String(hero.id))
+		assert_eq(button.disabled, hero.unlock_mission > 0, "%s waits for a great mission" % hero.title)
+		if not button.disabled:
+			last = hero
+	(screen.get_node("%Grid").get_node(String(last.id)) as Button).pressed.emit()
+	assert_eq(_player.hero, last)
+	var again: Main = _create_main()
+	add_child_autofree(again)
+	assert_eq((again.get_node("Gameplay/Player") as PlayerController).hero, last)
+
+
+func test_only_the_sea_is_salty() -> void:
+	var main: Main = (load("res://scenes/bootstrap/main.tscn") as PackedScene).instantiate()
+	for index: int in main.worlds.size():
+		var theme: WorldTheme = load(main.worlds[index])
+		assert_eq(theme.is_salty, main.waters[index] == LevelGenerator.Water.SEA, theme.title)
+	assert_true((load(main.rift_worlds[RiftBuilder.Kind.SUNKEN]) as WorldTheme).is_salty)
+	main.free()
+
+
+func _finish_mission(number: int) -> SaveData:
+	_session.level_number = number
+	_session.level_completed.emit(AttemptStats.new())
+	return SaveStore.new(SAVE_PATH).read()
+
+
+func test_great_missions_are_rewarded_once_and_for_good() -> void:
+	var reward: Label = _main.get_node("%Hud").get_node("%ResultReward")
+	assert_eq(_finish_mission(24).record, 24)
+	assert_false(reward.is_visible_in_tree())
+	var saved: SaveData = _finish_mission(25)
+	assert_eq(saved.record, 25)
+	assert_string_contains(reward.text, "Stella")
+	var points: int = saved.points
+	saved = _finish_mission(50)
+	assert_string_contains(reward.text, "Phoenix")
+	assert_eq(_session.power_limit, PlayerPerks.Power.PHOENIX)
+	points = _finish_mission(124).points
+	assert_eq(_finish_mission(125).points, points + Milestones.TREASURE, "when there is no secret left, there is treasure")
+	points = _finish_mission(25).points
+	assert_eq(_finish_mission(125).points, points, "nothing is won twice")
+	assert_eq(_finish_mission(3).record, 125)
+
+
+func test_secret_heroes_open_with_the_record() -> void:
+	_finish_mission(75)
+	var screen: HeroesScreen = _main.get_node("HeroesScreen")
+	screen.open(_player.hero, _main._save.record)
+	for hero: HeroDefinition in _main.heroes:
+		assert_eq((screen.get_node("%Grid").get_node(String(hero.id)) as Button).disabled, hero.unlock_mission > 75, hero.title)
+	_main._save.hero = "aurelius"
+	assert_eq(_main._find_hero("aurelius"), _main.heroes[0], "nobody plays a hero that is still secret")
+
+
+func test_starting_over_keeps_what_was_won() -> void:
+	_finish_mission(50)
+	_main._start_over()
+	var saved: SaveData = SaveStore.new(SAVE_PATH).read()
+	assert_eq([saved.level, saved.record], [1, 50])
+	assert_eq(_session.power_limit, PlayerPerks.Power.PHOENIX)
