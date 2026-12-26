@@ -79,7 +79,7 @@ calls per frame in levels 1 to 8. Not measured on a phone.
 ## Technical debt
 
 - Text is written directly in scenes and scripts. It needs translation keys before the language setting.
-- Not written yet: SYSTEM_DESIGN, LEVEL_VALIDATION (covered in PROCEDURAL_GENERATION), PERFORMANCE and RELEASE_GUIDE.
+- Not written yet: SYSTEM_DESIGN, LEVEL_VALIDATION (covered in PROCEDURAL_GENERATION) and PERFORMANCE.
 
 ## Decisions
 
@@ -100,7 +100,8 @@ calls per frame in levels 1 to 8. Not measured on a phone.
 ## Publishing
 
 The repository is <https://github.com/KiranKK1111/trapora>. `docs/RELEASE_GUIDE.md` describes the pipeline. Its version rules and a
-signed release build were tested on the PC. The Actions page shows whether the pipeline itself passes.
+signed release build were tested on the PC. On 2026-12-26 the pipeline published version 0.1.0. The published file was downloaded
+and checked: version, signing key, Android 7 or newer, phone processors, vibration as its only permission. It was not installed.
 
 ## Next
 

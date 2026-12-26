@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-26)
 
 ### Added
 - Godot 4.8 project with enforced static typing, tests, toolchain scripts and an Android debug preset.

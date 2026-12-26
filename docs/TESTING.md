@@ -37,3 +37,4 @@ Whether movement feels good, whether a level is funny, and anything in the physi
 
 `tools/capture_screens.gd` lets the route finder's own input play a level in the real game and saves a picture every few
 seconds. After `--`, give `title` or a level number. Several can run at once.
+The pictures in `README.md` were chosen from these and are in `docs/images`.
