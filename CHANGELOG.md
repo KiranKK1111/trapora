@@ -3,6 +3,23 @@
 ## Unreleased
 
 ### Changed
+- Wherever the great wheel hunts, the ground is now such that a wheel can really roll over it: gaps it bridges, steps it rolls up, drops it
+  falls down. Islands over a void and low ceilings are gone from those levels, so the wheel never hangs in the air or passes through rock.
+  Levels differ from those of 0.3.2, so a saved level starts at its beginning.
+
+- On a screen faster than the phone can draw for, such as one of 120 Hz, the game now draws every second picture of the screen, evenly.
+  Before, the time between pictures changed all the time, which looked like stutter. A phone that keeps up still gets every picture.
+- Edges are smoothed with two samples on phones instead of four, which is cheaper to draw and looks the same on their fine screens.
+
+### Added
+- Settings, "Show speed": a line at the top with pictures per second, the longest wait between two pictures, and what the screen can show.
+
+### Fixed
+- The wheel dipped into the ground on moving belts.
+
+## 0.3.2 (2026-12-28)
+
+### Changed
 - The great wheel rolls on what is below it, as a wheel does: it dips into gaps, rolls up over the corners of steps, drops off edges with its
   weight, and sinks into pits that are wider than itself. Before, it moved along a straight line.
 - A softer jump sound: a low, round push and a breath of air, with nothing that clicks or hisses.

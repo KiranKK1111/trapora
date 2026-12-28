@@ -36,6 +36,8 @@ var _haptics := Haptics.new()
 var _has_own_levels: bool = false
 var _input: CombinedInputSource
 var _frame_watch := FrameWatch.new()
+var _pacer := FramePacer.new()
+var _speed_meter := SpeedMeter.new()
 
 @onready var _session: GameplaySession = %Gameplay
 @onready var _hud: Hud = %Hud
@@ -73,6 +75,9 @@ func _ready() -> void:
 	_apply_settings()
 	add_child(_frame_watch)
 	_frame_watch.judged.connect(_on_speed_judged)
+	add_child(_pacer)
+	_pacer.limited.connect(func(pictures: int) -> void: _speed_meter.limit = pictures)
+	add_child(_speed_meter)
 	_lifecycle.interrupted.connect(_on_interrupted)
 	_lifecycle.back_pressed.connect(_on_back_pressed)
 	_transition.close()
@@ -96,6 +101,7 @@ func _welcome() -> void:
 
 
 func _exit_tree() -> void:
+	_pacer.release()
 	level_source.finish()
 	_library.finish()
 	_rift_library.finish()
@@ -144,6 +150,12 @@ func _apply_settings() -> void:
 func _apply_graphics() -> void:
 	(_session.get_node(^"%WorldStage") as WorldStage).is_rich = _save.settings.rich_graphics
 	(_session.get_node(^"EffectPlayer") as EffectPlayer).is_rich = _save.settings.rich_graphics
+	if _speed_meter.is_rich != _save.settings.rich_graphics and _pacer.limit != 0:
+		# Other graphics, another chance to keep up with the screen. The next level finds out.
+		_pacer.release()
+		_speed_meter.limit = 0
+	_speed_meter.is_rich = _save.settings.rich_graphics
+	_speed_meter.visible = _save.settings.show_speed
 
 
 func _setup_feedback() -> void:
@@ -327,6 +339,7 @@ func _on_level_started(number: int, definition: LevelDefinition, stats: AttemptS
 	_store_attempt(true)
 	if not _save.settings.is_graphics_decided:
 		_frame_watch.start()
+	_pacer.start()
 
 
 func _on_lap_reached(stats: AttemptStats) -> void:

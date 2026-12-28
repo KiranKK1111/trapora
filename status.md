@@ -21,6 +21,11 @@ The owner played 0.3.0 and named five things: turning like paper, a body lying o
 find in levels that are too hard, and unreal dying; then swinging logs that did not always kill and hang too long. **All of that is published as
 0.3.1** (commit `fdaaa41`, 2026-12-28): the pipeline passed, and the downloaded APK has version 0.3.1 (code 3001) and the same signing
 certificate. It has not been installed on a phone.
+The owner played 0.3.1 and named five more things: an unpleasant jump sound, a wheel that moved straight over gaps and steps, a water creature
+that rose out of the ground, the game getting stuck with glitches while the hero moves, and a pause button in the corner. Four are changed and
+**published as 0.3.2** (commit `993f15a`, 2026-12-28): the pipeline passed, and the downloaded APK has version 0.3.2 (code 3002) and the same
+signing certificate. **The sticking could not be reproduced on the PC and is open**: the owner was asked whether the whole game freezes or
+the hero is stuck, and where.
 
 **Direction:** the owner replaced the single-screen levels of the specification. See `docs/GAMEPLAY_DESIGN.md`.
 
@@ -45,6 +50,8 @@ run on a phone, and nobody has heard any of the sound.** Everything below was do
 | Hunters, changed on 2026-12-28 | The owner had the oak, the fish and the serpent removed; only the wheel hunts, redesigned as the crushing wheel of a factory engine with steel teeth, three to four times the hero, on the ground it crosses; the camera shows wheel and hero | Tests for size, ground and camera; pictures of its catch in play on the PC | Android |
 | Owner's notes on 0.3.0, 2026-12-28 | Turning without the paper spin; knocked-down bodies fall onto real ground or into the pit, no white flash; the way into another world is a broken hole, not a whirl; touchable things brighter in the dusk, lantern reach 540; difficulty curve flattened, generator version 9 | Three new tests for falling bodies; all tests; a picture of the hole on the PC | Turning, falling and the brighter hazards were **not looked at in motion**; whether levels now feel fair; Android |
 | Owner's notes on 0.3.1, 2026-12-28 | Wheel rolls over gaps and steps (`DoomView.get_rest`); softer jump sound; moray with a den of rocks and a swaying body; pause button away from the corner; the hero's light at the drawn place of the hero; turning needs 0.05 s | Tests for the wheel's rest on gaps and steps; pictures of wheel and moray in play on the PC; frame times: no frame over 30 ms in 45 s of missions 2 and 3 on the PC, showing a new world takes 40 to 85 ms there | **"The game gets stuck at some places" could not be reproduced on the PC** and is not known to be fixed. The jump sound is unheard. The light on a 90 or 120 Hz screen is unseen. Android |
+| Wheel over pits, 2026-12-28 | The owner showed the wheel of 0.3.2 hanging over a pit wider than itself. Chase levels (The Hollow Below, The Grinding Works, The Great Escape) are now laid out only with gaps of at most 3 cells and steps of at most 2 rows, without floating islands or low ceilings; belts count as ground; generator version 10 | A test builds 24 chase levels and checks every gap, step and platform; pictures of The Hollow Below on the PC | Android; the pit fallback (`SINK`) still exists for levels built by hand |
+| Smoothness at 120 Hz, 2026-12-28 | The owner asked why the game stutters on a 120 Hz screen. Not measured on the phone, so the cause is assumed: the phone cannot always draw 120 pictures a second. `FramePacer` holds half the rate of the screen when the game stays under 88 % of it for two windows of 3 s; edge smoothing 2 samples on phones; a "Show speed" switch in the settings shows the numbers | Tests for the choice of the limit, the two windows, the line of numbers and the saved switch; the settings screen looked at | **Nothing of this is seen on a phone.** Short freezes when a world is loaded are untouched. The owner was asked to switch "Show speed" on and report the numbers |
 | Swinging logs, 2026-12-28 | The owner found that touching them did not always kill, and that they hang too long. Kill reach 34 to 44 px, as far as the spikes are drawn; vines of 5 cells instead of 6 | Two new tests (reach follows the picture; room below for most of the swing); the passage played by the route finder in the tests; pictures in play on the PC | Android; whether it now feels right |
 | Creatures, 2026-12-28 | The owner found water creatures and some land creatures ugly. Shark, pike, moray, puffer fish and clam remodelled in parts (teeth, jaws, fins, skin); small fish with fine fin rays and natural eyes; softer plumage for the owl | All creature sheets looked at before and after; the flooded cave in play on the PC | Android. Not changed: jellyfish, toad, frog, ladybird, moth, biting plant, and the furry snow creature with the scarf, which is an invented animal |
 | Sharp scenery, 2026-12-28 | 32 sheets of backdrop pictures were drawn 1.15 to 2 times larger than their pixels; rendered again at full size; finer glow and mist textures | Every backdrop of the 30 worlds measured by script before and after; four worlds looked at 1:1 on the PC | The backdrops of the other worlds behind rifts; a phone with more than 1080 lines still enlarges everything |
@@ -135,6 +142,11 @@ The Great Escape in mission 10 filmed for 12 s: the wheel comes rolling on the g
 errors. Memory: 350 MB. Not checked there: the wheel over gaps and steps, the moray, the jump sound (the emulator was not listened to), and
 whether the game still gets stuck anywhere: the emulator shows 60 pictures a second, so the trembling light could not show there either.
 
+Late on 2026-12-28, emulator build with the rolling ground for the wheel, the frame pacing and the speed display (338 tests passing, phone
+APK 171 MB): installed over the build before, mission 10 started from a saved game with "Show speed" on. The line reads "60 pictures/s,
+longest wait 33 ms, screen 60 Hz, rich". No script errors. The emulator's screen has 60 Hz, so the pacing had nothing to do there, and
+**nothing of it has been seen at 120 Hz**. An emulator started before had stopped answering while the PC was short of memory, and was stopped.
+
 Before the redesign:
 
 Checked with screenshots and a film on 2026-12-27 with this version: installing over the build before, continuing a saved game, and The Great Escape in
@@ -155,7 +167,7 @@ been installed on a phone. The recorded music makes it larger: about 90 MB of it
 
 ## Test results
 
-2026-12-28, after the owner's notes on 0.3.0, `tools/run_tests.ps1`: project check passed, 332 tests in 44 files, all passing. On a computer short of memory, set `TRAPORA_TEST_PLACES` to run fewer files at once. Before the redesign there were 304, the version before had 298, and on 2026-12-26 also with only four pool threads. In an earlier run one
+2026-12-28, after the owner's notes on 0.3.0, `tools/run_tests.ps1`: project check passed, 338 tests in 45 files, all passing. On a computer short of memory, set `TRAPORA_TEST_PLACES` to run fewer files at once. Before the redesign there were 304, the version before had 298, and on 2026-12-26 also with only four pool threads. In an earlier run one
 test process ended before it started, because Windows could not load a system library (0xc06d007f) while other programs were
 starting. Forty repetitions of that file passed.
 

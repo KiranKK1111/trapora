@@ -102,7 +102,8 @@ static func lay_out(kind: Kind, to: LapBuilder, random: SeededRandom, difficulty
 ## The great wheel of an engine comes rolling from behind, in every lap.
 static func _lay_out_chase(to: LapBuilder, random: SeededRandom, difficulty: int) -> void:
 	to.ground(CHASE_START)
-	var ways: Array[Passage] = [GapsPassage.new(), ThornBedsPassage.new(), HillsPassage.new(), IslandsPassage.new(), LowCavePassage.new()]
+	# Only ground that the wheel can really roll over, and nothing above it that it would have to pass through.
+	var ways: Array[Passage] = [GapsPassage.new(), ThornBedsPassage.new(), HillsPassage.new()]
 	var last: int = -1
 	while to.column < LENGTH:
 		var next: int = random.between(0, ways.size() - 1)

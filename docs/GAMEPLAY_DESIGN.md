@@ -216,7 +216,7 @@ it away. The six worlds take turns, beginning with the Old Wood. Each has a dang
 
 | World | Danger | Way out |
 |---|---|---|
-| The Hollow Below | The crushing wheel of a factory engine rolls from behind and never falls back far | Run to the door, across pits and thorns |
+| The Hollow Below | The crushing wheel of a factory engine rolls from behind and never falls back far. The ground is such that it can roll: gaps of at most 3 cells, steps of at most 2 rows, nothing floating. | Run to the door, across gaps, steps and thorns |
 | Furnace Heart | A sea of fire rises every 5 to 6 s. It boils for almost a second first. | From rock to rock |
 | The Grinding Works | The same wheel, three to four times as tall as the hero, and small ones from the front | Run to the door |
 | The Grump's Throne | The Grand Grump leaps and charges. Spikes guard his crown. | Jump on him three times while he is dizzy. He gets faster and angrier. |

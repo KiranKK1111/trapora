@@ -41,7 +41,9 @@ static func build(kind: Kind, random: SeededRandom, difficulty: int) -> LevelDef
 static func _build_chase(kind: Kind, random: SeededRandom, difficulty: int) -> LevelDefinition:
 	var to := LapBuilder.new()
 	to.ground(START + 2)
-	var ways: Array[Passage] = [GapsPassage.new(), ThornBedsPassage.new(), HillsPassage.new(), IslandsPassage.new()]
+	# Only ground that a heavy wheel can really roll over: gaps narrower than itself, which it bridges, steps lower than
+	# its hub, which it rolls up, and drops, which it falls down. No islands over a void: there it would have to fly.
+	var ways: Array[Passage] = [GapsPassage.new(), ThornBedsPassage.new(), HillsPassage.new()]
 	var last: int = -1
 	while to.column < LENGTH:
 		var next: int = random.between(0, ways.size() - 1)

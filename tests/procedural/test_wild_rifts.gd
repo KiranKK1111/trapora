@@ -40,6 +40,32 @@ func test_only_the_wheel_of_an_engine_hunts() -> void:
 		assert_true(hunter.overlaps(simulation.probe.get_rect()), "rift %d" % kind)
 
 
+func test_the_wheel_only_hunts_over_ground_it_can_roll_on() -> void:
+	# A wheel of five cells bridges a gap of three, and rolls up a step that is lower than its hub.
+	for kind: RiftBuilder.Kind in [RiftBuilder.Kind.HOLLOW, RiftBuilder.Kind.GRINDER]:
+		for difficulty: int in [5, 50, 100]:
+			for seed_: int in [1, 2, 3, 4]:
+				var level: LevelDefinition = RiftBuilder.build(kind, SeededRandom.new(seed_), difficulty)
+				var ground: PackedFloat32Array = LevelAssembler.find_ground(level)
+				var label: String = "rift %d at %d, seed %d" % [kind, difficulty, seed_]
+				var open: int = 0
+				var widest: int = 0
+				var before: float = INF
+				var highest_step: float = 0.0
+				for column: int in ground.size():
+					if is_finite(ground[column]):
+						if is_finite(before):
+							highest_step = maxf(highest_step, before - ground[column])
+						before = ground[column]
+						open = 0
+					else:
+						open += 1
+						widest = maxi(widest, open)
+				assert_lte(widest, 3, label + ": no gap is wider than the wheel can bridge")
+				assert_lte(highest_step, 2.0 * Playfield.CELL, label + ": no step up is higher than it can roll over")
+				assert_false(level.platforms.any(func(platform: PlatformSpec) -> bool: return platform.cells.end.y < Playfield.ROWS), label + ": nothing floats")
+
+
 func test_the_cave_is_full_of_water_and_the_wood_is_dry() -> void:
 	var cave: LevelDefinition = RiftBuilder.build(RiftBuilder.Kind.SUNKEN, SeededRandom.new(3), 40)
 	var simulation := LevelSimulation.new(cave, _config)

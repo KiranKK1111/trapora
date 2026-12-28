@@ -86,12 +86,12 @@ static func _is_sunken(platform: PlatformSpec, level: LevelDefinition) -> bool:
 func _create_view(model: PieceModel, level: LevelDefinition) -> PieceView:
 	var view: PieceView = PieceViews.create(model, _theme)
 	if view is DoomView:
-		(view as DoomView).floors = _find_ground(level)
+		(view as DoomView).floors = find_ground(level)
 	return view
 
 
-## The top of the ground at every column, or INF where there is none.
-func _find_ground(level: LevelDefinition) -> PackedFloat32Array:
+## The top of the ground at every column, or INF where there is none. A belt is ground too.
+static func find_ground(level: LevelDefinition) -> PackedFloat32Array:
 	var ground := PackedFloat32Array()
 	ground.resize(level.columns)
 	ground.fill(INF)
@@ -100,6 +100,10 @@ func _find_ground(level: LevelDefinition) -> PackedFloat32Array:
 			continue
 		for column: int in range(maxi(platform.cells.position.x, 0), mini(platform.cells.end.x, level.columns)):
 			ground[column] = minf(ground[column], float(platform.cells.position.y * Playfield.CELL))
+	for piece: PieceSpec in level.pieces:
+		if piece.type == PieceTypes.BELT:
+			for column: int in range(maxi(piece.cells.position.x, 0), mini(piece.cells.end.x, level.columns)):
+				ground[column] = minf(ground[column], float(piece.cells.position.y * Playfield.CELL))
 	return ground
 
 

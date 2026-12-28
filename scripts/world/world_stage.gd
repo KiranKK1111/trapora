@@ -51,7 +51,11 @@ func _ready() -> void:
 
 ## Smooth edges cost a lot of memory traffic on phones, so plain graphics use fewer samples.
 func _smooth_edges() -> void:
-	get_viewport().msaa_2d = Viewport.MSAA_4X if is_rich else Viewport.MSAA_2X
+	# The screens of phones are so fine that two samples smooth an edge as well as four do on a desk.
+	if OS.has_feature("mobile"):
+		get_viewport().msaa_2d = Viewport.MSAA_2X if is_rich else Viewport.MSAA_DISABLED
+	else:
+		get_viewport().msaa_2d = Viewport.MSAA_4X if is_rich else Viewport.MSAA_2X
 
 
 ## [param variation] changes the arrangement of the scenery, so levels in the same world look different. In the

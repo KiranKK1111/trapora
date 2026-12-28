@@ -22,6 +22,7 @@ var _is_reset_armed: bool = false
 @onready var _vibration: ToggleSwitch = %VibrationSwitch
 @onready var _shake: ToggleSwitch = %ShakeSwitch
 @onready var _rich: ToggleSwitch = %RichSwitch
+@onready var _speed: ToggleSwitch = %SpeedSwitch
 @onready var _stick: ToggleSwitch = %StickSwitch
 @onready var _left: ToggleSwitch = %LeftSwitch
 @onready var _reset: Button = %ResetButton
@@ -35,7 +36,7 @@ func _ready() -> void:
 	_rich.toggled.connect(func(_pressed: bool) -> void:
 		if not _is_loading:
 			_settings.is_graphics_decided = true)
-	for toggle: ToggleSwitch in [_vibration, _shake, _rich, _stick, _left]:
+	for toggle: ToggleSwitch in [_vibration, _shake, _rich, _speed, _stick, _left]:
 		toggle.toggled.connect(func(_pressed: bool) -> void: _store())
 	(%DoneButton as Button).pressed.connect(close)
 	_reset.pressed.connect(_on_reset_pressed)
@@ -52,6 +53,7 @@ func open(settings: GameSettings, can_reset: bool) -> void:
 	_vibration.button_pressed = settings.vibration
 	_shake.button_pressed = settings.screen_shake
 	_rich.button_pressed = settings.rich_graphics
+	_speed.button_pressed = settings.show_speed
 	_stick.button_pressed = settings.use_stick
 	_left.button_pressed = settings.left_handed
 	_is_loading = false
@@ -83,6 +85,7 @@ func _store() -> void:
 	_settings.vibration = _vibration.button_pressed
 	_settings.screen_shake = _shake.button_pressed
 	_settings.rich_graphics = _rich.button_pressed
+	_settings.show_speed = _speed.button_pressed
 	_settings.use_stick = _stick.button_pressed
 	_settings.left_handed = _left.button_pressed
 	changed.emit()

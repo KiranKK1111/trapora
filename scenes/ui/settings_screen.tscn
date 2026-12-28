@@ -101,6 +101,17 @@ text = "Beautiful light effects"
 unique_name_in_owner = true
 script = ExtResource("switch")
 
+[node name="Speed" type="HBoxContainer" parent="Content/Center/Card/Column/Halves/Left"]
+custom_minimum_size = Vector2(0, 76)
+
+[node name="Label" type="Label" parent="Content/Center/Card/Column/Halves/Left/Speed"]
+size_flags_horizontal = 3
+text = "Show speed"
+
+[node name="SpeedSwitch" type="BaseButton" parent="Content/Center/Card/Column/Halves/Left/Speed"]
+unique_name_in_owner = true
+script = ExtResource("switch")
+
 [node name="Right" type="VBoxContainer" parent="Content/Center/Card/Column/Halves"]
 custom_minimum_size = Vector2(650, 0)
 theme_override_constants/separation = 20

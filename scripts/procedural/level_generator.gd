@@ -7,7 +7,7 @@ extends LevelSource
 
 @warning_ignore_start("integer_division")
 ## Raise this whenever the same seed would give a different level than before.
-const VERSION: int = 9
+const VERSION: int = 10
 ## More threads than this get in the way of each other. While somebody plays, most of the processor belongs to the picture.
 const URGENT_THREADS: int = 4
 const QUIET_THREADS: int = 2
