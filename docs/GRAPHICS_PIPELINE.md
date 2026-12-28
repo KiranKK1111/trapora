@@ -97,6 +97,9 @@ tells the figure on screen where it is. The rules have ended by then: a scene is
 - One thing only hunts from behind: the crushing wheel of a factory engine (`DoomView`), a flywheel of cast iron with teeth of hardened steel, three
   to four times as tall as the hero. It rolls on the ground from `LevelAssembler._find_ground()`, sparks fly where its teeth strike, and it leaves
   the hero lying flat. The owner had the python, the shark and the walking oak removed on 2026-12-28: they did not look real enough.
+- What follows the hero on screen every drawn frame, such as the light, reads the place where the hero is drawn
+  (`PlayerView._get_drawn_place`), between two steps of the rules. The place of the rules trembles on screens faster than 60 Hz.
+- The great wheel rests on the highest ground under its rim (`DoomView.get_rest`). Do not move heavy things along a straight line over uneven ground.
 - Nothing spins that would not spin in nature: a hero who turns round is mirrored at once, the way into another world is a hole that breaks open
   in the ground (`VortexView`), and the light in lifts and exits breathes but does not turn.
 - A body that is knocked down falls onto the ground that is really below it (`Prey.get_floor`), or into the pit if there is none.

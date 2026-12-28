@@ -53,8 +53,8 @@ anchor_right = 1.0
 mouse_filter = 2
 theme = ExtResource("theme")
 theme_override_constants/margin_left = 40
-theme_override_constants/margin_top = 28
-theme_override_constants/margin_right = 32
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 68
 
 [node name="Column" type="VBoxContainer" parent="TopBar"]
 mouse_filter = 2

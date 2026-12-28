@@ -10,8 +10,10 @@ const NIGHT: float = 4000.0
 const NIGHT_BEGINS: float = 300.0
 const NIGHT_FULL: float = 540.0
 const DEFAULT_GROUND: float = 840.0
-## How quickly the wheel rises and sinks with the ground.
-const CLIMB_RATE: float = 7.0
+## The wheel is heavy: over a gap it drops with this, in pixels per second squared.
+const GRAVITY: float = 1900.0
+## Over a pit wider than itself it sinks this far, as a share of its radius, before the far edge lifts it out again.
+const SINK: float = 0.6
 const WHEEL_RADIUS: float = 150.0
 ## The rim, as shares of the radius: light from above lies on it however the wheel turns.
 const RIM_INSIDE: float = 0.625
@@ -24,7 +26,12 @@ const LIGHT_REACH: float = 380.0
 ## The height of the ground at every column of the level, or INF over a pit. Without it the ground is flat.
 var floors := PackedFloat32Array()
 
+## The height at which the lowest point of the wheel is.
 var _ground: float = DEFAULT_GROUND
+## The ground it stood on last with its whole weight.
+var _firm: float = DEFAULT_GROUND
+var _fall: float = 0.0
+var _is_resting: bool = true
 var _is_placed: bool = false
 var _is_shining: bool = false
 
@@ -64,14 +71,46 @@ func _shine(is_shown: bool) -> void:
 	_is_shining = is_shown
 
 
-## The wheel rolls on the ground below it. Over a pit it stays as high as it was.
+## The wheel rolls on whatever is below it, as a wheel does: it rests on the highest thing under its rim, so it dips
+## into a gap that is narrower than itself, rolls up over the corner of a step, and drops off an edge with its weight.
 func _follow_ground(delta: float) -> void:
 	if floors.is_empty():
 		return
-	var column: int = clampi(floori((model.rect.end.x - 150.0) / Playfield.CELL), 0, floors.size() - 1)
-	var wanted: float = floors[column] if is_finite(floors[column]) else _ground
-	_ground = wanted if not _is_placed else lerpf(_ground, wanted, 1.0 - exp(-delta * CLIMB_RATE))
+	var middle: float = model.rect.end.x - WHEEL_RADIUS * 0.97
+	var rest: float = get_rest(floors, middle, WHEEL_RADIUS)
+	var under: int = clampi(floori(middle / Playfield.CELL), 0, floors.size() - 1)
+	if is_finite(floors[under]):
+		_firm = floors[under]
+	elif not _is_placed:
+		_firm = rest if is_finite(rest) else DEFAULT_GROUND
+	var target: float = minf(rest, _firm + WHEEL_RADIUS * SINK)
+	if not _is_placed or target <= _ground:
+		# The ground carries it, or lifts it over a corner.
+		_ground = target
+		_fall = 0.0
+		_is_resting = true
+	else:
+		_fall += GRAVITY * delta
+		_ground = minf(_ground + _fall * delta, target)
+		_is_resting = _ground >= target
+		if _is_resting:
+			_fall = 0.0
 	_is_placed = true
+
+
+## Where the lowest point of a wheel is that rests on the ground: [param heights] has the height of the ground for
+## every column, or INF over a pit. INF if nothing is below the wheel at all.
+static func get_rest(heights: PackedFloat32Array, middle: float, radius: float) -> float:
+	var rest: float = INF
+	var first: int = maxi(floori((middle - radius) / Playfield.CELL), 0)
+	var last: int = mini(floori((middle + radius) / Playfield.CELL), heights.size() - 1)
+	for column: int in range(first, last + 1):
+		if is_finite(heights[column]):
+			# How far the nearest point of this piece of ground is from the middle of the wheel, sideways.
+			var away: float = maxf(maxf(column * Playfield.CELL - middle, middle - (column + 1) * Playfield.CELL), 0.0)
+			if away < radius:
+				rest = minf(rest, heights[column] - sqrt(radius * radius - away * away) + radius)
+	return rest
 
 
 func _get_wheel() -> Vector2:
@@ -81,8 +120,10 @@ func _get_wheel() -> Vector2:
 func _draw() -> void:
 	_draw_night(DoomModel.DEPTH - NIGHT_FULL, DoomModel.DEPTH - NIGHT_BEGINS)
 	var center: Vector2 = _get_wheel()
-	Sculpture.draw_shadow(self, Vector2(center.x, _ground), WHEEL_RADIUS * 0.8)
-	_draw_sparks(Vector2(center.x + 14.0, _ground - 3.0))
+	if _is_resting:
+		Sculpture.draw_shadow(self, Vector2(center.x, _ground), WHEEL_RADIUS * 0.8)
+	if _is_resting:
+		_draw_sparks(Vector2(center.x + 14.0, _ground - 3.0))
 	Sculpture.draw(self, &"engine_wheel", 0, Transform2D(((model as DoomModel).edge + lunge.x) / WHEEL_RADIUS, center), WHEEL_RADIUS)
 	# The light falls from above, however the wheel turns.
 	var batch := PolygonBatch.new()

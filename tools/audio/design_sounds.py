@@ -146,15 +146,21 @@ def step(kind, number):
 
 
 def jump(_number=0):
-    # No tone: cloth that is pulled through the air, and a sole that pushes off.
+    # A soft push from the ground and a breath of air. Nothing clicks and nothing hisses: the owner found the
+    # first version, cloth and a hard sole, neither smooth nor pleasant.
     rng = seed_of("jump")
-    size = int(0.3 * RATE)
+    size = int(0.34 * RATE)
     out = np.zeros((2, size))
-    for index, center in enumerate(np.geomspace(380, 1500, 6)):
-        band = noise(0.26, {center / 3: -40, center: 0, center * 2.4: -40}, rng)
-        put(out, band * swell(band.shape[1], 0.03 + index * 0.012, 0.04), index * 0.008, 1.0)
-    put(out, noise(0.05, {300: -30, 1500: 0, 5000: -12}, rng, 0.1) * swell(int(0.05 * RATE), 0.002, 0.01), 0.0, 1.6)
-    return write("sfx", "jump", finish(out, -27.0))
+    # The push: a low, round thump that glides down, with a slow beginning.
+    moments = np.arange(int(0.11 * RATE)) / RATE
+    pitch = 70 + 95 * np.exp(-moments * 10)
+    thump = np.sin(2 * np.pi * np.cumsum(pitch) / RATE) * swell(len(moments), 0.012, 0.032)
+    put(out, np.stack([thump, thump]), 0.0, 1.0)
+    # The air: four soft bands that open one after the other, none of them bright.
+    for index, center in enumerate(np.geomspace(450, 1300, 4)):
+        band = noise(0.26, {center / 3: -50, center: 0, center * 2.0: -44}, rng)
+        put(out, band * swell(band.shape[1], 0.05 + index * 0.02, 0.055), 0.012 + index * 0.014, 0.42)
+    return write("sfx", "jump", finish(out, -28.5))
 
 
 def land(number):

@@ -3,6 +3,20 @@
 ## Unreleased
 
 ### Changed
+- The great wheel rolls on what is below it, as a wheel does: it dips into gaps, rolls up over the corners of steps, drops off edges with its
+  weight, and sinks into pits that are wider than itself. Before, it moved along a straight line.
+- A softer jump sound: a low, round push and a breath of air, with nothing that clicks or hisses.
+- The moray lives in a crevice between rocks and its body sways. Before, it rose out of a flat oval like a stiff pole.
+- The pause button stands farther from the corner of the screen.
+
+### Fixed
+- On screens that show more than 60 pictures a second, the hero's light trembled against the hero while running. It is now where the hero
+  is drawn.
+- A hero whose speed wavers, as at a wall, no longer flips from side to side.
+
+## 0.3.1 (2026-12-28)
+
+### Changed
 - A hero who turns round is mirrored at once and no longer spins like a sheet of paper.
 - A hero who is hit staggers, goes limp, falls onto the ground that is really below, bounces once and lies still. Over a pit the body falls
   into it. Nothing flashes white any more.

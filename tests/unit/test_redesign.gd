@@ -194,7 +194,29 @@ func test_the_wheel_stands_on_the_ground_it_crosses() -> void:
 	doom._place()
 	for index: int in 60:
 		view.sync(0.016)
-	assert_almost_eq(view.get_wheel_center().y, 720.0 - DoomView.WHEEL_RADIUS, 4.0, "and over a pit it stays as high as it was")
+	var sunk: float = 720.0 + DoomView.WHEEL_RADIUS * DoomView.SINK
+	assert_almost_eq(view.get_wheel_center().y, sunk - DoomView.WHEEL_RADIUS, 4.0, "into a pit wider than itself it sinks, but not out of sight")
+
+
+func test_a_wheel_rolls_over_gaps_and_steps_as_a_wheel_does() -> void:
+	var radius: float = DoomView.WHEEL_RADIUS
+	# Flat ground with a gap of three columns, and later a step up of two rows.
+	var heights := PackedFloat32Array()
+	for column: int in 60:
+		heights.append(INF if column >= 20 and column < 23 else 840.0 if column < 40 else 720.0)
+	assert_almost_eq(DoomView.get_rest(heights, 600.0, radius), 840.0, 0.01, "flat ground carries it")
+	# In the middle of the gap it rests on both edges, 90 pixels to either side: it dips by 150 - 120.
+	assert_almost_eq(DoomView.get_rest(heights, 1290.0, radius), 870.0, 0.01, "a gap narrower than the wheel makes it dip")
+	var before: float = 840.0
+	var x: float = 2100.0
+	while x < 2500.0:
+		var rest: float = DoomView.get_rest(heights, x, radius)
+		assert_lte(rest, before + 0.01, "towards a step it only rises")
+		assert_lt(before - rest, 24.0, "and it rolls up over the corner, it does not jump")
+		before = rest
+		x += 4.0
+	assert_almost_eq(before, 720.0, 0.01, "then it is on top")
+	assert_eq(DoomView.get_rest(PackedFloat32Array([INF, INF, INF, INF, INF, INF, INF, INF]), 240.0, radius), INF, "nothing below")
 
 
 func test_the_camera_shows_hunter_and_hunted_together() -> void:

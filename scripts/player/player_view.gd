@@ -7,6 +7,9 @@ const SIZE: float = HeroAnimator.SIZE
 ## A stronger player looks bigger, but touches nothing more than before.
 const POWER_SIZE: float = 0.035
 const TURN_SPEED: float = 20.0
+const TURN_TIME: float = 0.05
+## Farther than this in one step of the rules is a new place, not a movement.
+const LEAP: float = 240.0
 const FADE_TIME: float = 0.3
 const TUMBLE_TIME: float = 0.42
 const BODY := Vector2(0.0, -40.0)
@@ -20,6 +23,11 @@ const WARNING_TIME: float = 2.5
 var _state := PlayerStateMachine.State.IDLE
 var _rig: HeroRig
 var _facing: float = 1.0
+var _turning_for: float = 0.0
+## Where the player was at the last two steps of the rules, to find the place between them.
+var _step_before := Vector2.INF
+var _step_now := Vector2.INF
+var _step_frame: int = -1
 ## Smoothly between -1 and 1, so the hero turns like a page.
 var _look: float = 1.0
 var _time: float = 0.0
@@ -56,16 +64,22 @@ func _process(delta: float) -> void:
 		_wisp.feet = _player.prey.at + Vector2(0.0, 40.0)
 		_show_prey(delta)
 		return
-	_wisp.feet = _player.global_position
-	WorldLight.hero_at = _player.global_position + BODY
+	var drawn: Vector2 = _get_drawn_place()
+	_wisp.feet = drawn
+	WorldLight.hero_at = drawn + BODY
 	_wisp.facing = _facing
 	_wisp.power = _player.perks.power
 	_wisp.is_blazing = _player.perks.is_rushing()
 	_wisp.tint = WorldLight.EMBER_CORE if _player.perks.has(PlayerPerks.Power.PHOENIX) else WorldLight.GOLD if _player.perks.has(PlayerPerks.Power.LEGEND) else Wisp.WARM
 	var speed: Vector2 = _player.velocity
 	_time += delta
-	if absf(speed.x) > TURN_SPEED:
+	# A turn needs a moment of going the other way. Without it a speed that wavers around nothing, as at a wall or on
+	# moving ground, would flip the figure back and forth.
+	var is_turning: bool = absf(speed.x) > TURN_SPEED and signf(speed.x) != _facing
+	_turning_for = _turning_for + delta if is_turning else 0.0
+	if _turning_for >= TURN_TIME:
 		_facing = signf(speed.x)
+		_turning_for = 0.0
 	# A turn is a step, not a spin: the figure is mirrored at once and never seen edge on, like a sheet of paper.
 	_look = _facing
 	_size = lerpf(_size, (1.0 + POWER_SIZE * _player.perks.power) * _player.joke_size, 1.0 - exp(-delta * 9.0))
@@ -189,3 +203,16 @@ func _restart_tween() -> Tween:
 		_tween.kill()
 	_tween = create_tween()
 	return _tween
+
+
+## Where the figure is drawn right now. The engine draws it between the last two steps of the rules, so that it moves
+## smoothly on screens that show more pictures than the rules have steps. Light and glow have to be there too, or
+## they tremble against the figure.
+func _get_drawn_place() -> Vector2:
+	var at: Vector2 = _player.global_position
+	var frame: int = Engine.get_physics_frames()
+	if frame != _step_frame:
+		_step_frame = frame
+		_step_before = _step_now if _step_now.is_finite() and _step_now.distance_to(at) < LEAP else at
+		_step_now = at
+	return _step_before.lerp(_step_now, Engine.get_physics_interpolation_fraction())
