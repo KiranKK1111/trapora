@@ -66,12 +66,13 @@ func _process(delta: float) -> void:
 	_time += delta
 	if absf(speed.x) > TURN_SPEED:
 		_facing = signf(speed.x)
-	_look = move_toward(_look, _facing, delta * 14.0)
+	# A turn is a step, not a spin: the figure is mirrored at once and never seen edge on, like a sheet of paper.
+	_look = _facing
 	_size = lerpf(_size, (1.0 + POWER_SIZE * _player.perks.power) * _player.joke_size, 1.0 - exp(-delta * 9.0))
 	_rig.animator.advance(speed.x * _facing, -speed.y, _player.is_on_floor(), _player.perks.is_rushing(),
 			_state == PlayerStateMachine.State.VICTORY, delta, _player.is_swimming())
 	_rig.update()
-	_hero.scale = Vector2(_look if absf(_look) > 0.12 else 0.12 * _facing, 1.0) * SIZE * _size
+	_hero.scale = Vector2(_look, 1.0) * SIZE * _size
 	_tumble = maxf(_tumble - delta, 0.0)
 	var spin: float = -TAU * _tumble / TUMBLE_TIME * _facing
 	_hero.rotation = spin

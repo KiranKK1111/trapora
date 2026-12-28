@@ -127,6 +127,29 @@ func test_swinging_log_only_hurts_where_it_is() -> void:
 	assert_false(swing.overlaps(Rect2(swing.rect.position - Vector2(80.0, 80.0), Vector2(40.0, 40.0))))
 
 
+func test_a_swinging_log_kills_as_far_as_its_spikes_can_be_seen() -> void:
+	var swing: PendulumModel = _create(PieceTypes.PENDULUM, Rect2i(20, 4, 1, 1), Vector2i(0, 5), 30)
+	var center: Vector2 = swing.rect.get_center()
+	var tips: float = PendulumView.HEIGHT * 0.45
+	assert_between(PendulumModel.REACH, tips - 5.0, tips, "the reach follows the picture")
+	assert_true(swing.overlaps(Rect2(center + Vector2(tips - 6.0, -5.0), Vector2(30.0, 10.0))), "a touch of the spikes kills")
+	assert_false(swing.overlaps(Rect2(center + Vector2(tips + 4.0, -5.0), Vector2(30.0, 10.0))), "the air beside them does not")
+
+
+func test_a_swinging_log_leaves_room_to_run_through_below() -> void:
+	# As the passages hang it: seven cells above the ground, on five cells of vine.
+	var ground: float = 14.0 * Playfield.CELL
+	var swing: PendulumModel = _create(PieceTypes.PENDULUM, Rect2i(20, 7, 1, 1), Vector2i(0, 5), 30)
+	var clear: int = 0
+	var steps: int = 180
+	for index: int in steps:
+		swing.step(_swimmer, 1.0 / 60.0)
+		if swing.rect.get_center().y + PendulumModel.REACH < ground - PlayerProbe.SIZE.y:
+			clear += 1
+	assert_gt(float(clear), steps * 0.6, "for most of its swing somebody can pass below it")
+	assert_lt(clear, steps, "but not always")
+
+
 func test_copies_behave_the_same() -> void:
 	for spec: PieceSpec in [PieceSpec.create(PieceTypes.JELLY, Rect2i(10, 8, 2, 6), Vector2i.ZERO, 40), PieceSpec.create(PieceTypes.PUFFER, Rect2i(10, 9, 6, 3), Vector2i.ZERO, 60),
 			PieceSpec.create(PieceTypes.HUNTER, Rect2i(8, 8, 20, 6), Vector2i(1, 0), 0, 0, &"", 60), PieceSpec.create(PieceTypes.EEL, Rect2i(12, 13, 1, 1), Vector2i(0, -5)),

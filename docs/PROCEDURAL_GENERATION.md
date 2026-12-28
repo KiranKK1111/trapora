@@ -10,7 +10,8 @@ complete level: if it fails, the version has to be raised.
 
 ## Pipeline
 
-1. The level number gives a difficulty from 0 to 100 and the number of laps.
+1. The level number gives a difficulty from 0 to 100 and the number of laps. Difficulty rises slowly, `6 + 70 (n - 1) / (n + 14)` plus a rhythm
+   of easier and harder levels: about 32 in mission 10, 60 in mission 50, never above 80. The owner found the steeper curve of 0.3.0 too hard.
 2. A plan decides which lap holds the star (never the first or the last), in which laps the ground opens (one in level 1, two later), where the alarm clock waits, and which of the eight endings the level has. Endings
    take turns, so eight levels in a row end differently.
 3. `LapBuilder` lays out a lap from left to right. The generator picks passages by weight, first level and kind.

@@ -235,7 +235,7 @@ func _build_swing(to: LapBuilder, random: SeededRandom) -> void:
 	to.climb(-1)
 	to.ground(4)
 	for index: int in 3:
-		to.piece(PieceTypes.PENDULUM, Rect2i(to.column + 1, to.row - 7, 1, 1), Vector2i(0, 6), random.between(28, 32), index * 33)
+		to.piece(PieceTypes.PENDULUM, Rect2i(to.column + 1, to.row - 7, 1, 1), Vector2i(0, 5), random.between(28, 32), index * 33)
 		to.glimmer_arc(to.column, 2, to.row - 1)
 		to.gap(2)
 		to.ground(4)

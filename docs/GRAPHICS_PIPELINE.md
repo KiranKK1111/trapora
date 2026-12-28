@@ -97,6 +97,10 @@ tells the figure on screen where it is. The rules have ended by then: a scene is
 - One thing only hunts from behind: the crushing wheel of a factory engine (`DoomView`), a flywheel of cast iron with teeth of hardened steel, three
   to four times as tall as the hero. It rolls on the ground from `LevelAssembler._find_ground()`, sparks fly where its teeth strike, and it leaves
   the hero lying flat. The owner had the python, the shark and the walking oak removed on 2026-12-28: they did not look real enough.
+- Nothing spins that would not spin in nature: a hero who turns round is mirrored at once, the way into another world is a hole that breaks open
+  in the ground (`VortexView`), and the light in lifts and exits breathes but does not turn.
+- A body that is knocked down falls onto the ground that is really below it (`Prey.get_floor`), or into the pit if there is none.
+- What can be touched (`light_play`) keeps more light and colour in the dusk than ground and scenery, so that no danger hides in it.
 - Animals are modelled after real ones. Teeth are small and lie behind the lips when a mouth is shut; fins have many fine rays and no stripes of
   their own; skins have the pattern of the species (a moray is dark with pale spots), never cobblestones.
 - Pictures are never drawn larger than their pixels allow at 1080p with the camera's zoom of 1.2. A script that walks every backdrop found 32

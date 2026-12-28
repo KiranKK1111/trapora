@@ -246,6 +246,15 @@ func _rush(axis: float) -> void:
 		probe.on_floor = false
 
 
+## The height of the ground below a place, or INF over a pit. For bodies that fall after the rules have ended.
+func get_floor_at(x: float, from_y: float) -> float:
+	var nearest: float = INF
+	for block: Rect2 in _get_blocks():
+		if block.position.y >= from_y - LANDING_TOLERANCE and x >= block.position.x and x <= block.end.x:
+			nearest = minf(nearest, block.position.y)
+	return nearest
+
+
 ## The height of the ground under the feet, or of the feet where there is none.
 func get_floor_below() -> float:
 	var nearest: float = INF

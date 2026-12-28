@@ -7,7 +7,7 @@ extends LevelSource
 
 @warning_ignore_start("integer_division")
 ## Raise this whenever the same seed would give a different level than before.
-const VERSION: int = 8
+const VERSION: int = 9
 ## More threads than this get in the way of each other. While somebody plays, most of the processor belongs to the picture.
 const URGENT_THREADS: int = 4
 const QUIET_THREADS: int = 2
@@ -235,7 +235,8 @@ func _run_parallel(job: Callable, count: int) -> void:
 
 ## From 0 to 100. Rises quickly at first, then ever more slowly, and moves in waves.
 static func get_difficulty(number: int) -> int:
-	var base: int = 8 + 84 * (number - 1) / (number + 7)
+	# Slowly: mission 10 is at about a third, mission 50 at three fifths, and it never passes four fifths.
+	var base: int = 6 + 70 * (number - 1) / (number + 14)
 	return clampi(base + RHYTHM[(number - 1) % RHYTHM.size()], 0, 100)
 
 

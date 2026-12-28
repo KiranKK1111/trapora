@@ -4,7 +4,7 @@ extends RefCounted
 ## from `shaders/include/light.gdshaderinc`.
 
 const PLAY: Shader = preload("res://shaders/play.gdshader")
-const REACH: float = 430.0
+const REACH: float = 540.0
 const LANTERN := Color(1.1, 1.02, 0.9, 1.0)
 ## The colour of danger in every world. Nothing harmless may have it. It is bright enough to shine in the dusk.
 const EMBER := Color(1.0, 0.33, 0.15)

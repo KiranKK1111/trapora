@@ -50,7 +50,9 @@ vec3 light_ground(vec3 own, vec2 at) {
 /// The colour of something on the playing plane at a place of the level.
 vec3 light_play(vec3 own, vec2 at) {
 	float grey = dot(own, vec3(0.3, 0.59, 0.11));
-	vec3 dim = mix(vec3(grey), own, dusk_tint.a) * dusk_tint.rgb;
+	// What can be touched keeps more of its light and colour in the dusk than the ground and the scenery, so that
+	// nothing dangerous hides in it.
+	vec3 dim = mix(vec3(grey), own, min(dusk_tint.a + 0.3, 1.0)) * min(dusk_tint.rgb * 1.75, vec3(1.0));
 	dim = mix(dim, own, glow_share(own) * 0.85);
 	return mix(dim, own * lantern_light.rgb, lantern_share(at)) + beast_glow(own, at);
 }

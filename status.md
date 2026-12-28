@@ -13,7 +13,10 @@ wheels, springs, hidden treasures, place swaps, a way back in time, and sudden o
 more realism everywhere, more sudden changes of world, and a world full of trees with unexpected traps. Then the owner asked whether level 100
 would feel regular. It would have, so six changes and ever more kinds of tricks were agreed, to be built before 0.2.0. All of that is published as 0.2.0.
 The owner played it and reported a still picture before the title, trees that look like cartoons, other unconvincing graphics, and an icon that could be prettier. Then the owner
-asked that whatever kills the hero does it believably: the tree squeezes, the fish eats. All of that is built, but not published yet.
+asked that whatever kills the hero does it believably: the tree squeezes, the fish eats. Then came a complete redesign of look, movement, effects
+and sound. On 2026-12-28 the owner had the giant creatures that hunt from behind removed, asked for a factory wheel with spikes, sharper
+backdrops and more natural creatures. **All of that is published as 0.3.0** (commit `7765c2f`, 2026-12-28): the pipeline passed, and the
+downloaded APK has version 0.3.0 (code 3000) and the same signing certificate as 0.1.0. It has not been installed on a phone.
 
 **Direction:** the owner replaced the single-screen levels of the specification. See `docs/GAMEPLAY_DESIGN.md`.
 
@@ -36,6 +39,8 @@ run on a phone, and nobody has heard any of the sound.** Everything below was do
 | 9 Performance | Slow devices skip the edge light and half of the particles, besides glow, rays and front shapes | Frame times on the PC, see Performance | Not measured on a phone. The new light costs about a third more time per frame on the PC |
 | 10 QA | 22 new tests; all tests pass; both Android builds | See Test results and Android below | A real phone; ears |
 | Hunters, changed on 2026-12-28 | The owner had the oak, the fish and the serpent removed; only the wheel hunts, redesigned as the crushing wheel of a factory engine with steel teeth, three to four times the hero, on the ground it crosses; the camera shows wheel and hero | Tests for size, ground and camera; pictures of its catch in play on the PC | Android |
+| Owner's notes on 0.3.0, 2026-12-28 | Turning without the paper spin; knocked-down bodies fall onto real ground or into the pit, no white flash; the way into another world is a broken hole, not a whirl; touchable things brighter in the dusk, lantern reach 540; difficulty curve flattened, generator version 9 | Three new tests for falling bodies; all tests; a picture of the hole on the PC | Turning, falling and the brighter hazards were **not looked at in motion**; whether levels now feel fair; Android |
+| Swinging logs, 2026-12-28 | The owner found that touching them did not always kill, and that they hang too long. Kill reach 34 to 44 px, as far as the spikes are drawn; vines of 5 cells instead of 6 | Two new tests (reach follows the picture; room below for most of the swing); the passage played by the route finder in the tests; pictures in play on the PC | Android; whether it now feels right |
 | Creatures, 2026-12-28 | The owner found water creatures and some land creatures ugly. Shark, pike, moray, puffer fish and clam remodelled in parts (teeth, jaws, fins, skin); small fish with fine fin rays and natural eyes; softer plumage for the owl | All creature sheets looked at before and after; the flooded cave in play on the PC | Android. Not changed: jellyfish, toad, frog, ladybird, moth, biting plant, and the furry snow creature with the scarf, which is an invented animal |
 | Sharp scenery, 2026-12-28 | 32 sheets of backdrop pictures were drawn 1.15 to 2 times larger than their pixels; rendered again at full size; finer glow and mist textures | Every backdrop of the 30 worlds measured by script before and after; four worlds looked at 1:1 on the PC | The backdrops of the other worlds behind rifts; a phone with more than 1080 lines still enlarges everything |
 
@@ -115,6 +120,11 @@ Later on 2026-12-28, emulator build with the remodelled creatures (phone APK 171
 level in mission 4 filmed: the hero reaches the water, and small fish, jellyfish and clams are shown in it. No errors in the log. Memory: 378 MB.
 Not checked there: swimming among them, a shark, pike, moray or puffer fish up close, any catch in the water, the owl.
 
+Evening of 2026-12-28, emulator build with the owner's five notes on 0.3.0 (329 tests passing, phone APK 171 MB): installed over the build
+before, mission 1 filmed for 12 s: running, jumping, collecting, a growing wheel, no crash. Memory: 365 MB. The first start after the update
+logged three messages about the header of cached shaders, because shaders changed; the second start logged none.
+Not checked there: a turn to the left, a hero knocked down, the hole into another world, any death beside a pit.
+
 Before the redesign:
 
 Checked with screenshots and a film on 2026-12-27 with this version: installing over the build before, continuing a saved game, and The Great Escape in
@@ -135,7 +145,7 @@ been installed on a phone. The recorded music makes it larger: about 90 MB of it
 
 ## Test results
 
-2026-12-28, after the hunters were removed, `tools/run_tests.ps1`: project check passed, 326 tests in 44 files, all passing. Before the redesign there were 304, the version before had 298, and on 2026-12-26 also with only four pool threads. In an earlier run one
+2026-12-28, after the owner's notes on 0.3.0, `tools/run_tests.ps1`: project check passed, 331 tests in 44 files, all passing. On a computer short of memory, set `TRAPORA_TEST_PLACES` to run fewer files at once. Before the redesign there were 304, the version before had 298, and on 2026-12-26 also with only four pool threads. In an earlier run one
 test process ended before it started, because Windows could not load a system library (0xc06d007f) while other programs were
 starting. Forty repetitions of that file passed.
 

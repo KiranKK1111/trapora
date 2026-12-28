@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### Changed
+- A hero who turns round is mirrored at once and no longer spins like a sheet of paper.
+- A hero who is hit staggers, goes limp, falls onto the ground that is really below, bounces once and lies still. Over a pit the body falls
+  into it. Nothing flashes white any more.
+- The way into another world is a hole that breaks open in the ground, with cracks, falling stones and dust. The purple whirl is gone, and the
+  lights in lifts and exits no longer turn.
+- Traps, creatures and everything else that can be touched keep more light and colour in the dusk, and the hero's light reaches farther.
+- Levels get harder more slowly: mission 10 is at about a third of full difficulty, mission 50 at three fifths. Levels differ from those of
+  0.3.0, so a saved level starts at its beginning.
+
+- Swinging spiked logs hang on shorter vines. They no longer sweep the ground, and for most of their swing there is room to run through below.
+
+### Fixed
+- A hero who was hit beside or above a pit no longer lies in the air over it.
+- A swinging spiked log kills as far as its spikes can be seen. Before, only its middle did, and the outer spikes could be touched.
+
+## 0.3.0 (2026-12-28)
+
 A complete redesign of how the game looks, moves and sounds. See `docs/REDESIGN.md`.
 
 ### Added

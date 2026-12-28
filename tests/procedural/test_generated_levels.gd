@@ -3,7 +3,7 @@ extends GutTest
 
 const RUN_SEED: int = 20261223
 ## Changes whenever the same seed gives a different level. Then raise LevelGenerator.VERSION and update this.
-const PINNED_LEVEL: int = 3707524718
+const PINNED_LEVEL: int = 1102975896
 
 var _config: PlayerMotionConfig = LevelFixtures.motion()
 ## The first three levels, made one after the other.

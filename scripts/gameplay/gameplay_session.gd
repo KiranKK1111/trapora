@@ -439,6 +439,7 @@ func _apply_events() -> void:
 		if _simulation.cause != LevelSimulation.CAUSE_FALL:
 			_player.prey = Prey.new(_simulation.probe.feet, _simulation.probe.in_water)
 			_player.prey.floor_y = _simulation.get_floor_below()
+			_player.prey.find_floor = _simulation.get_floor_at
 			_level.start_catch(_simulation.get_killer(), _player.prey, _run.world)
 		_player.die(_simulation.cause)
 		return

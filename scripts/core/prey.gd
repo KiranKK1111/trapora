@@ -16,6 +16,8 @@ var layer: int = 3
 var in_water: bool = false
 ## The height of the ground below.
 var floor_y: float
+## Asks the level for the ground below a place: (x, from_y) -> y, or INF over a pit. Without it the ground is flat.
+var find_floor := Callable()
 ## What can be heard and seen since the last look.
 var events: Array[StringName] = []
 
@@ -24,3 +26,8 @@ func _init(feet: Vector2 = Vector2.ZERO, is_wet: bool = false) -> void:
 	at = feet - Vector2(0.0, PlayerProbe.SIZE.y * 0.5)
 	floor_y = feet.y
 	in_water = is_wet
+
+
+## The height of the ground below a place, or INF where there is none.
+func get_floor(x: float, from_y: float) -> float:
+	return find_floor.call(x, from_y) as float if find_floor.is_valid() else floor_y

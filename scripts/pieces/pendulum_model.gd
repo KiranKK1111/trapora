@@ -4,6 +4,9 @@ extends PieceModel
 
 const AMPLITUDE: float = 1.08
 const RADIUS: float = 40.0
+## How far from its middle it kills: as far as its spikes are drawn, less a little that forgives a graze of the very tips.
+## Must follow [constant PendulumView.HEIGHT], of which the tips reach 0.45.
+const REACH: float = 44.0
 
 var time: float
 
@@ -11,7 +14,7 @@ var time: float
 ## The cell is where the vine is tied, travel.y its length in cells, and the period one swing there and back.
 func _init(p_spec: PieceSpec) -> void:
 	super(p_spec)
-	var swing: float = sin(AMPLITUDE) * get_length() + RADIUS
+	var swing: float = sin(AMPLITUDE) * get_length() + REACH
 	_from_x = get_pivot().x - swing
 	_to_x = get_pivot().x + swing
 
@@ -53,7 +56,7 @@ func get_length() -> float:
 
 func overlaps(player: Rect2) -> bool:
 	var center: Vector2 = rect.get_center()
-	return center.distance_to(center.clamp(player.position, player.end)) < RADIUS - 6.0
+	return center.distance_to(center.clamp(player.position, player.end)) < REACH
 
 
 func touch(_player: PlayerProbe) -> Contact:

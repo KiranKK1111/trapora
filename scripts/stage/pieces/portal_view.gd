@@ -1,6 +1,6 @@
 class_name PortalView
 extends PieceView
-## The door of a lift between two places: a ring of old stones with a slowly turning whirl in it.
+## The door of a lift between two places: a ring of old stones with a still, breathing light in it.
 
 const OPENING := Vector2(27.0, 47.0)
 
@@ -23,19 +23,8 @@ func _draw() -> void:
 	var batch := PolygonBatch.new()
 	batch.add(OrganicShape.ellipse(middle, OPENING + Vector2.ONE * 3.0, 0.0, 36), _theme.accent.darkened(0.62))
 	batch.draw_on(self)
-	# Light is drawn into the middle along bent arms.
-	batch = PolygonBatch.new()
-	batch.transform = Transform2D(0.0, OPENING, 0.0, middle)
-	for arm: int in 7:
-		var points := PackedVector2Array()
-		for step: int in 13:
-			var share: float = step / 12.0
-			points.append(Vector2.from_angle(TAU * arm / 7.0 - _time * 2.4 + share * 3.4) * (1.0 - share))
-		for step: int in 12:
-			var share: float = step / 12.0
-			for width: float in [0.3, 0.12]:
-				batch.add_line(points[step], points[step + 1], Color(_theme.accent.lerp(Color.WHITE, share * 0.7 + (0.25 if width < 0.2 else 0.0)), 0.3 * sin(PI * minf(share + 0.15, 1.0)) + 0.1), width * (1.0 - share * 0.6))
-	batch.draw_on(self)
+	# A still light fills the ring. It breathes slowly, and nothing in it turns.
+	_draw_soft(middle, OPENING * (1.15 + 0.05 * sin(_time * 1.7)), Color(_theme.accent, 0.55))
 	_draw_soft(middle, OPENING * 0.75, Color(_theme.accent.lerp(Color.WHITE, 0.75), 0.95))
 	batch = PolygonBatch.new()
 	batch.add(OrganicShape.ellipse(middle, OPENING * (0.4 + _flash), 0.0, 24), Color(1.0, 1.0, 1.0, 0.8 * _flash))

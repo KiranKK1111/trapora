@@ -12,7 +12,8 @@ $hidden = if ($env:OS -eq 'Windows_NT') { @{ WindowStyle = 'Hidden' } } else { @
 $files = @(Get-ChildItem (Join-Path $ProjectRoot 'tests') -Recurse -Filter 'test_*.gd' |
     Sort-Object { if ($_.Directory.Name -eq 'procedural') { 0 } else { 1 } }, Name)
 # More at the same time than there are processors would only make all of them slower.
-$places = [Math]::Max([Environment]::ProcessorCount, 2)
+# On a computer that is short of memory, set TRAPORA_TEST_PLACES to run fewer test files at the same time.
+$places = if ($env:TRAPORA_TEST_PLACES) { [Math]::Max([int]$env:TRAPORA_TEST_PLACES, 1) } else { [Math]::Max([Environment]::ProcessorCount, 2) }
 $limit = [TimeSpan]::FromSeconds(300)
 $failed = $false
 $total = 0

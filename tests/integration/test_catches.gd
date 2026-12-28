@@ -58,7 +58,7 @@ func test_thorns_need_no_piece() -> void:
 	var scene: CatchScene = CatchScenes.create(null)
 	add_child_autofree(scene)
 	scene.setup(prey, null, WORLD)
-	for index: int in 75:
+	for index: int in 80:
 		scene.advance(DELTA)
 	assert_true(scene.is_over())
 	assert_almost_eq(prey.at.y, 840.0 - FlingScene.LYING, 0.5, "The body lies on the ground")
@@ -103,3 +103,42 @@ func test_the_hero_is_free_again_with_the_next_try() -> void:
 	assert_true(was_caught)
 	assert_ne(session.phase, GameplaySession.Phase.DEAD)
 	assert_null(player.prey)
+
+
+func _knock_down(find_floor: Callable) -> Array:
+	var prey := Prey.new(Vector2(500.0, 600.0), false)
+	prey.find_floor = find_floor
+	var scene := FlingScene.new()
+	add_child_autofree(scene)
+	scene.setup(prey, null, WORLD)
+	var heard: Array[StringName] = []
+	var steps: int = 0
+	while not scene.is_over() and steps < 300:
+		scene.advance(DELTA)
+		heard.append_array(prey.events)
+		prey.events.clear()
+		steps += 1
+	return [prey, heard]
+
+
+func test_a_body_that_is_knocked_down_lies_on_the_ground_below_it() -> void:
+	var result: Array = _knock_down(func(_x: float, _from: float) -> float: return 600.0)
+	var prey: Prey = result[0]
+	assert_almost_eq(prey.at.y, 600.0 - FlingScene.LYING, 1.0, "it lies on the ground")
+	assert_almost_eq(absf(prey.turn), PI * 0.5, 0.1, "flat")
+	assert_true((result[1] as Array).has(&"thud"), "it can be heard")
+
+
+func test_a_body_that_is_hit_over_a_pit_falls_into_it() -> void:
+	var result: Array = _knock_down(func(_x: float, _from: float) -> float: return INF)
+	var prey: Prey = result[0]
+	assert_gt(prey.at.y, 900.0, "nothing holds it up")
+	assert_false((result[1] as Array).has(&"thud"), "and nothing is heard")
+
+
+func test_a_body_that_is_thrown_over_an_edge_falls_past_it() -> void:
+	# Ground on the right of 480 only. Without a killer the body is thrown to the left, over the edge.
+	var result: Array = _knock_down(func(x: float, _from: float) -> float: return 600.0 if x >= 480.0 else INF)
+	var prey: Prey = result[0]
+	assert_lt(prey.at.x, 480.0)
+	assert_gt(prey.at.y, 700.0, "it does not lie in the air above the pit")

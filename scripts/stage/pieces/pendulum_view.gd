@@ -2,6 +2,7 @@ class_name PendulumView
 extends PictureView
 ## A spiked log on two vines.
 
+## The spikes reach 0.45 of this from the middle. [constant PendulumModel.REACH] follows it.
 const HEIGHT: float = 104.0
 
 

@@ -46,6 +46,8 @@ The same model runs in the game and in the route finder.
 ## In the water
 
 - `PlayerProbe.in_water` tells whether the player swims. A swimmer is slower than a runner and cannot stop at once, so leave more time.
+- Something kills exactly as far as it can be seen to reach. Keep the reach of a model and the size of its picture next to each other, with a
+  test, as `PendulumModel.REACH` and `PendulumView.HEIGHT` are.
 - Something that hunts must be slower than `PlayerMotionConfig.swim_speed` or lose its aim, as the shark does.
 - New dangers go into `SeaBuilder`, one per section, always with a way over or under them.
 
