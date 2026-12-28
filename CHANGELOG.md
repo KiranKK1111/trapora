@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+- A beetle that turns round is mirrored at once. It was squeezed thin on the way, like a sheet of paper that turns, as the hero was before 0.3.1.
+
+## 0.3.3 (2026-12-28)
+
 ### Changed
 - Wherever the great wheel hunts, the ground is now such that a wheel can really roll over it: gaps it bridges, steps it rolls up, drops it
   falls down. Islands over a void and low ceilings are gone from those levels, so the wheel never hangs in the air or passes through rock.
