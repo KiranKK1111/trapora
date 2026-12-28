@@ -8,7 +8,7 @@ signal closed
 const FADE_TIME: float = 0.18
 const POP_TIME: float = 0.25
 const TILE := Vector2(180.0, 196.0)
-const SHADOW := Color(0.1, 0.08, 0.2, 0.9)
+const SHADOW := Color(0.01, 0.012, 0.03, 0.92)
 
 var _heroes: Array[HeroDefinition] = []
 var _tiles: Array[Button] = []

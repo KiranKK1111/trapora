@@ -8,6 +8,8 @@ uniform vec4 water : source_color;
 uniform float range = 260.0;
 uniform float shape = 1.714;
 
+#include "res://shaders/include/grade.gdshaderinc"
+
 varying vec4 own;
 varying float beat;
 
@@ -28,5 +30,5 @@ void fragment() {
 	// The tail is on the left and swings most.
 	at.y += sin(at.x * 4.5 + beat) * 0.075 * pow(1.0 - at.x, 1.6);
 	vec4 t = texture(TEXTURE, (cell + clamp(at, 0.004, 0.996)) / grid);
-	COLOR = vec4(mix(water.rgb, t.rgb, own.a), t.a);
+	COLOR = vec4(grade_scene(mix(water.rgb, t.rgb, own.a), 0.0), t.a);
 }

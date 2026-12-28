@@ -4,6 +4,7 @@ extends Node2D
 
 signal spawned
 signal hero_changed
+signal air_changed
 signal state_changed(state: PlayerStateMachine.State)
 signal jumped
 signal landed(impact_speed: float)
@@ -19,6 +20,13 @@ var velocity: Vector2 = Vector2.ZERO
 	set(value):
 		hero = value
 		hero_changed.emit()
+## The light of the world the hero is in.
+var air := Color.WHITE:
+	set(value):
+		air = value
+		air_changed.emit()
+## Set while something has got hold of the hero, otherwise null.
+var prey: Prey
 ## What food currently does, for the view.
 var perks := PlayerPerks.new()
 ## During the star rush: whether light carries the player instead of ground.
@@ -37,6 +45,7 @@ func _ready() -> void:
 
 
 func spawn_at(feet: Vector2) -> void:
+	prey = null
 	position = feet
 	velocity = Vector2.ZERO
 	_on_floor = true

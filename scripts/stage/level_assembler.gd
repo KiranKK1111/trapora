@@ -26,7 +26,7 @@ func build(level: LevelDefinition, models: Array[PieceModel]) -> LevelRuntime:
 		runtime.add_child(ExitDoor.new(level.exit, _theme))
 	for model: PieceModel in models:
 		if PieceViews.is_behind_ground(model.spec.type):
-			runtime.add_piece(PieceViews.create(model, _theme))
+			runtime.add_piece(_create_view(model, level))
 	var fronts: Array[Node2D] = []
 	for cells: Rect2i in level.waters:
 		var water := WaterBody.new(LevelDefinition.get_wet_area(cells), _theme, cells.position.x, _find_floors(cells, level))
@@ -39,7 +39,7 @@ func build(level: LevelDefinition, models: Array[PieceModel]) -> LevelRuntime:
 		runtime.add_child(SpikeStrip.new(cells, _theme))
 	for model: PieceModel in models:
 		if not PieceViews.is_behind_ground(model.spec.type):
-			runtime.add_piece(PieceViews.create(model, _theme))
+			runtime.add_piece(_create_view(model, level))
 	runtime.add_glimmers(GlimmerField.new(level.glimmers))
 	for front: Node2D in fronts:
 		runtime.add_child(front)
@@ -82,6 +82,27 @@ static func _is_sunken(platform: PlatformSpec, level: LevelDefinition) -> bool:
 
 
 ## The upper edge of the ground below the surface, for every column.
+## The great hunters need to know the ground they cross.
+func _create_view(model: PieceModel, level: LevelDefinition) -> PieceView:
+	var view: PieceView = PieceViews.create(model, _theme)
+	if view is DoomView:
+		(view as DoomView).floors = _find_ground(level)
+	return view
+
+
+## The top of the ground at every column, or INF where there is none.
+func _find_ground(level: LevelDefinition) -> PackedFloat32Array:
+	var ground := PackedFloat32Array()
+	ground.resize(level.columns)
+	ground.fill(INF)
+	for platform: PlatformSpec in level.platforms:
+		if platform.cells.end.y < Playfield.ROWS:
+			continue
+		for column: int in range(maxi(platform.cells.position.x, 0), mini(platform.cells.end.x, level.columns)):
+			ground[column] = minf(ground[column], float(platform.cells.position.y * Playfield.CELL))
+	return ground
+
+
 func _find_floors(water: Rect2i, level: LevelDefinition) -> PackedFloat32Array:
 	var floors := PackedFloat32Array()
 	floors.resize(water.size.x)

@@ -1,16 +1,17 @@
 class_name SpeechBubbles
 extends Node2D
-## Short remarks in bubbles: one for whoever is teasing the player, and one above the hero's head.
+## Short remarks on small dark plates: one for whoever is teasing the player, and one above the hero's head.
 
 const STAY: float = 1.25
 const LONG_STAY: float = 1.9
 const FADE: float = 0.18
-const FONT_SIZE: int = 32
-const PADDING := Vector2(22.0, 12.0)
-const PAPER := Color("fffaf0")
-const THOUGHT_PAPER := Color("e8f0ff")
-const INK := Color("35234a")
-const TAIL: float = 18.0
+const FONT_SIZE: int = 25
+const PADDING := Vector2(16.0, 9.0)
+## A dark plate with a line of light below it. It stays out of the way of the picture.
+const PLATE := Color(0.03, 0.035, 0.06, 0.72)
+const LINE := Color(1.0, 0.86, 0.6, 0.8)
+const INK := Color(0.97, 0.94, 0.87)
+const TAIL: float = 16.0
 
 @export var font: Font
 
@@ -79,22 +80,18 @@ func _draw() -> void:
 
 
 func _draw_bubble(bubble: Bubble, is_thought: bool) -> void:
-	var grown: float = minf(bubble.age / FADE, 1.0)
-	var alpha: float = clampf((bubble.stay + FADE - bubble.age) / FADE, 0.0, 1.0)
+	var shown: float = smoothstep(0.0, 1.0, minf(bubble.age / FADE, 1.0))
+	var alpha: float = clampf((bubble.stay + FADE - bubble.age) / FADE, 0.0, 1.0) * shown
 	var size: Vector2 = font.get_string_size(bubble.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE) + PADDING * 2.0
-	draw_set_transform(bubble.at, 0.0, Vector2.ONE * (grown + 0.28 * sin(grown * PI)))
+	# It rises into place and does not bounce.
+	draw_set_transform(bubble.at + Vector2(0.0, 8.0 * (1.0 - shown)))
 	var box := Rect2(Vector2(-size.x * 0.5, -size.y - TAIL), size)
-	var paper: Color = THOUGHT_PAPER if is_thought else PAPER
-	for layer: int in 2:
-		var color := Color(INK if layer == 0 else paper, alpha)
-		var extra: float = 4.0 if layer == 0 else 0.0
-		var style := StyleBoxFlat.new()
-		style.bg_color = color
-		style.set_corner_radius_all(roundi(size.y * 0.5))
-		draw_style_box(style, box.grow(extra))
-		if is_thought:
-			draw_circle(Vector2(-8.0, -8.0), 7.0 + extra, color, true, -1.0, true)
-			draw_circle(Vector2(0.0, 6.0), 4.0 + extra, color, true, -1.0, true)
-		else:
-			draw_colored_polygon(PackedVector2Array([Vector2(-13.0 - extra, -TAIL - 2.0), Vector2(13.0 + extra, -TAIL - 2.0), Vector2(0.0, extra * 1.6)]), color)
+	var plate := StyleBoxFlat.new()
+	plate.bg_color = Color(PLATE, PLATE.a * alpha)
+	plate.set_corner_radius_all(5)
+	plate.border_color = Color(LINE, LINE.a * alpha)
+	plate.border_width_bottom = 2
+	draw_style_box(plate, box)
+	if not is_thought:
+		draw_colored_polygon(PackedVector2Array([Vector2(-7.0, -TAIL), Vector2(7.0, -TAIL), Vector2(0.0, -TAIL + 8.0)]), Color(LINE, LINE.a * alpha))
 	draw_string(font, box.position + Vector2(PADDING.x, PADDING.y + font.get_ascent(FONT_SIZE)), bubble.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE, Color(INK, alpha))

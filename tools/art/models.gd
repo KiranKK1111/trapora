@@ -8,33 +8,32 @@ const LEAF := Color(1.0, 1.0, 0.0, 0.25)
 
 ## Picture -> what to model, how many variants, and how it is seen. The height is that of the visible part.
 const PICTURES: Dictionary[String, Dictionary] = {
-	"oaks": {model = "oak", count = 3, cell = Vector2i(576, 640), height = 6.4},
-	"pines": {model = "pine", fits = "all", count = 3, cell = Vector2i(384, 768), height = 7.68},
-	"palms": {model = "palm", count = 2, cell = Vector2i(640, 640), height = 6.4},
-	"willows": {model = "willow", count = 2, cell = Vector2i(704, 640), height = 6.4},
-	"acacias": {model = "acacia", count = 2, cell = Vector2i(832, 576), height = 5.76},
+	"oaks": {model = "oak", count = 3, cell = Vector2i(808, 896), height = 6.4},
+	"pines": {model = "pine", fits = "all", count = 3, cell = Vector2i(480, 960), height = 7.68},
+	"palms": {model = "palm", count = 2, cell = Vector2i(960, 960), height = 6.4},
+	"willows": {model = "willow", count = 2, cell = Vector2i(984, 896), height = 6.4},
+	"acacias": {model = "acacia", count = 2, cell = Vector2i(1332, 920), height = 5.76},
 	"blossoms": {model = "blossom", count = 2, cell = Vector2i(704, 640), height = 6.4},
-	"bamboo": {model = "bamboo", fits = "sides", count = 2, cell = Vector2i(320, 1024), height = 10.24},
-	"cacti": {model = "cactus", count = 3, cell = Vector2i(320, 448), height = 4.48},
+	"bamboo": {model = "bamboo", fits = "sides", count = 2, cell = Vector2i(544, 1740), height = 10.24},
+	"cacti": {model = "cactus", count = 3, cell = Vector2i(368, 516), height = 4.48},
 	"deadwood": {model = "deadwood", count = 2, cell = Vector2i(576, 640), height = 6.4},
-	"trunks": {model = "trunk", count = 2, cell = Vector2i(576, 1280), height = 12.8},
-	"toadstools": {model = "toadstool", count = 3, cell = Vector2i(448, 576), height = 5.76, tilt = -0.12, gloss = 0.5, roughness = 0.45},
-	"spires": {model = "spire", count = 3, cell = Vector2i(448, 704), height = 7.04, gloss = 0.2, roughness = 0.85},
+	"trunks": {model = "trunk", count = 2, cell = Vector2i(920, 2048), height = 12.8},
+	"toadstools": {model = "toadstool", count = 3, cell = Vector2i(604, 776), height = 5.76, tilt = -0.12, gloss = 0.5, roughness = 0.45},
+	"spires": {model = "spire", count = 3, cell = Vector2i(628, 984), height = 7.04, gloss = 0.2, roughness = 0.85},
 	"crystals": {model = "crystal", fits = "all", count = 3, cell = Vector2i(448, 576), height = 5.76, gloss = 0.9, roughness = 0.12, shine_through = 0.8},
-	"mountains": {model = "mountain", count = 1, cell = Vector2i(2048, 512), height = 5.12, roughness = 0.95, gloss = 0.1, tilt = 0.1},
-	"hills": {model = "hills", count = 1, cell = Vector2i(2048, 384), height = 3.84, roughness = 0.95, gloss = 0.05, tilt = 0.12},
-	"dunes": {model = "dunes", count = 1, cell = Vector2i(2048, 384), height = 3.84, roughness = 0.95, gloss = 0.05, tilt = 0.12},
-	"turf": {model = "turf", count = 2, columns = 1, cell = Vector2i(512, 96), height = 0.96, gloss = 0.1},
+	"mountains": {model = "mountain", count = 1, cell = Vector2i(2764, 692), height = 5.12, roughness = 0.95, gloss = 0.1, tilt = 0.1},
+	"hills": {model = "hills", count = 1, cell = Vector2i(2356, 440), height = 3.84, roughness = 0.95, gloss = 0.05, tilt = 0.12},
+	"dunes": {model = "dunes", count = 1, cell = Vector2i(2356, 440), height = 3.84, roughness = 0.95, gloss = 0.05, tilt = 0.12},
+	"turf": {model = "turf", count = 2, columns = 1, cell = Vector2i(640, 120), height = 0.96, gloss = 0.1},
 	"springcap": {model = "toadstool", first = 3, count = 1, cell = Vector2i(448, 256), height = 2.56, tilt = -0.1, gloss = 0.55, roughness = 0.35},
 	"timber": {model = "timber", count = 1, cell = Vector2i(192, 400), height = 4.0},
 	"log": {model = "log", count = 1, cell = Vector2i(160, 160), height = 1.6, middle = 0.0},
-	"islands": {model = "island", count = 2, cell = Vector2i(640, 640), height = 6.4, tilt = 0.1},
+	"islands": {model = "island", count = 2, cell = Vector2i(768, 768), height = 6.4, tilt = 0.1},
 	"planets": {model = "planet", count = 3, cell = Vector2i(512, 512), height = 5.12, middle = 0.0, ambient = 0.12},
 	"asteroids": {model = "asteroid", count = 2, cell = Vector2i(512, 384), height = 3.84, middle = 0.0, gloss = 0.4},
-	"ogre": {model = "ogre", count = 2, cell = Vector2i(1024, 960), height = 9.6, tinted = false, gloss = 0.15, roughness = 0.9, ambient = 0.3},
-	"clouds": {model = "cloud", count = 3, cell = Vector2i(640, 320), height = 3.2, middle = 0.5, ambient = 0.75, roughness = 1.0, gloss = 0.0},
+	"clouds": {model = "cloud", count = 3, cell = Vector2i(928, 464), height = 3.2, middle = 0.5, ambient = 0.75, roughness = 1.0, gloss = 0.0},
 	"plants": {model = "plant", fits = "all", count = 24, columns = 8, cell = Vector2i(256, 256), height = 2.56, middle = 0.47},
-	"fish": {model = "fish", count = 8, columns = 2, cell = Vector2i(384, 224), height = 2.24, middle = 0.0, tinted = false, gloss = 0.5, roughness = 0.42},
+	"fish": {model = "fish", count = 8, columns = 2, cell = Vector2i(384, 224), height = 2.24, middle = 0.0, tinted = false, gloss = 0.32, roughness = 0.5},
 	"beasts": {model = "beast", count = 7, columns = 2, cell = Vector2i(640, 320), height = 3.2, middle = 0.0, tinted = false, gloss = 0.6, roughness = 0.38},
 	"corals": {model = "coral", fits = "all", count = 8, columns = 4, cell = Vector2i(448, 448), height = 4.48, tinted = false, gloss = 0.35, roughness = 0.6},
 	"angler": {model = "angler", count = 2, cell = Vector2i(960, 960), height = 9.6, middle = 0.0, tinted = false, gloss = 0.7, roughness = 0.4, ambient = 0.3},
@@ -158,7 +157,7 @@ func fish(kit: Kit, index: int) -> void:
 		_fin(kit, func(u: float, v: float) -> Vector3:
 			var t: float = lerpf(from, to, u)
 			var r: float = half.call(t)
-			var rise: float = back * pow(sin(clampf(u, 0.0, 1.0) * PI * 0.92 + 0.12), 0.6) * (1.0 + 0.1 * sin(u * 40.0) * v)
+			var rise: float = back * pow(sin(clampf(u, 0.0, 1.0) * PI * 0.92 + 0.12), 0.6) * (1.0 + 0.03 * sin(u * 40.0) * v)
 			return Vector3(long * (0.95 - t * 1.75) - v * 0.17, side * (high * r * 0.93 + v * rise) + 0.03 * sin(t * 3.0), 0.0), index, kit, 0.8)
 	# The fin at the side and the one below.
 	_fin(kit, func(u: float, v: float) -> Vector3:
@@ -166,7 +165,7 @@ func fish(kit: Kit, index: int) -> void:
 		return Vector3(long * 0.38, -high * 0.16, thick * 0.98) + Vector3(cos(a) * v * 0.42, -sin(a) * v * 0.36 - 0.1 * v, 0.1 * v), index, kit, 0.7)
 	_fin(kit, func(u: float, v: float) -> Vector3:
 		return Vector3(long * (0.3 - u * 0.16) - v * 0.2, -high * 0.82 - v * 0.26 * (1.0 - u * 0.4), thick * 0.2), index, kit, 0.7)
-	_fish_eye(kit, Vector3(long * 0.7, high * 0.14, thick * [0.72, 0.62, 0.7, 0.74, 0.74, 0.72, 0.72, 0.7][index]), [0.1, 0.085, 0.09, 0.075, 0.075, 0.085, 0.075, 0.08][index],
+	_fish_eye(kit, Vector3(long * 0.7, high * 0.14, thick * [0.72, 0.62, 0.7, 0.74, 0.74, 0.72, 0.72, 0.7][index]), [0.082, 0.072, 0.076, 0.065, 0.065, 0.072, 0.065, 0.068][index],
 			[Color("ff9a2a"), Color("f5e27a"), Color("fff3b0"), Color("e8f4ff"), Color("e8c46a"), Color("f0a83a"), Color("f2d08a"), Color("ff6a3a")][index])
 
 
@@ -224,9 +223,10 @@ func _fin(kit: Kit, place: Callable, index: int, _source: Kit, strength: float) 
 		inner = Color("ffcf1f")
 		outer = Color("ffe67a")
 	kit.surface(90, 14, place, func(u: float, v: float, _at: Vector3) -> Color:
-		var ray: float = 0.5 + 0.5 * cos(u * TAU * 15.0)
-		var color: Color = inner.lerp(outer, smoothstep(0.62, 0.98, v))
-		return color.lightened(0.16 * ray * ray).darkened(0.18 * (1.0 - ray)).srgb_to_linear())
+		# Fine rays, as a fin has them: many, and hardly darker than the skin between them.
+		var ray: float = 0.5 + 0.5 * cos(u * TAU * 34.0)
+		var color: Color = inner.lerp(outer, smoothstep(0.5, 0.98, v))
+		return color.lightened(0.06 * ray * ray).darkened(0.08 * (1.0 - ray) + 0.1 * (1.0 - v)).srgb_to_linear())
 
 
 func _fish_eye(kit: Kit, at: Vector3, size: float, iris: Color) -> void:
@@ -234,9 +234,9 @@ func _fish_eye(kit: Kit, at: Vector3, size: float, iris: Color) -> void:
 		return at + Vector3(cos(u * TAU) * sin(v * PI), -cos(v * PI), sin(u * TAU) * sin(v * PI) * 0.7) * size,
 		func(_u: float, _v: float, here: Vector3) -> Color:
 			var away: float = Vector2(here.x - at.x - size * 0.06, here.y - at.y).length() / size
-			var color: Color = Color("120d14") if away < 0.52 else iris if away < 0.8 else Color("241c22")
-			if Vector2(here.x - at.x - size * 0.3, here.y - at.y - size * 0.34).length() / size < 0.2:
-				color = Color.WHITE
+			# A round dark pupil in a ring of colour that darkens outwards. The light on it comes from the gloss alone.
+			var ring: Color = iris.darkened(0.25 + 0.45 * smoothstep(0.5, 0.82, away))
+			var color: Color = Color("0c0a0e") if away < 0.44 else ring if away < 0.82 else Color("1a1518")
 			return color.srgb_to_linear())
 
 

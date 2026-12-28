@@ -103,6 +103,11 @@ func is_dead() -> bool:
 	return cause != &""
 
 
+## The piece that killed the player, or null for a fall and for thorns that are part of the level.
+func get_killer() -> PieceModel:
+	return pieces.killer if cause == CAUSE_PIECE else null
+
+
 func copy_state(from: LevelSimulation) -> void:
 	probe.feet = from.probe.feet
 	probe.velocity = from.probe.velocity
@@ -239,6 +244,15 @@ func _rush(axis: float) -> void:
 	if axis != 0.0 and _is_at_wall(signf(axis)):
 		probe.velocity.y = minf(probe.velocity.y, -CLIMB_SPEED)
 		probe.on_floor = false
+
+
+## The height of the ground under the feet, or of the feet where there is none.
+func get_floor_below() -> float:
+	var nearest: float = INF
+	for block: Rect2 in _get_blocks():
+		if block.position.y >= probe.feet.y - LANDING_TOLERANCE and _overlaps_x(block):
+			nearest = minf(nearest, block.position.y)
+	return nearest if nearest < INF else probe.feet.y
 
 
 func _has_ground_below() -> bool:

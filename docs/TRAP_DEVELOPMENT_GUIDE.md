@@ -64,7 +64,9 @@ rounds and rejects it if one of them cannot be passed.
 4. Add a rule test in `tests/unit/test_foes_and_tricks.gd` `test_slapstick.gd`, `test_wheels_and_warps.gd`, `test_sea_and_forest.gd` or `test_strange_places.gd`. Tests there and in `test_presentation.gd` also check resetting,
    copying and drawing of every piece in `PieceTypes`.
 5. Use it in a passage (see `PROCEDURAL_GENERATION.md`).
-6. For a sound or effect, set `event` in the model and assign the event name in `scenes/gameplay/gameplay.tscn`.
+6. If it can defeat the hero, choose how in `CatchScenes` (see `GRAPHICS_PIPELINE.md`). Without a choice the hero is thrown through the air.
+   `test_catches.gd` plays the scene of every piece.
+7. For a sound or effect, set `event` in the model and assign the event name in `scenes/gameplay/gameplay.tscn`.
 
 ## Rules for fairness
 

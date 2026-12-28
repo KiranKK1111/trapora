@@ -47,21 +47,28 @@ static func create(on: HeroRig.Bone, from: Vector2, size: float, width: Vector3,
 
 
 func add_to(mesh: HeroMesh) -> void:
+	var line_leans := PackedVector2Array()
+	var leans := PackedVector2Array()
 	var lines := PackedColorArray()
 	var colors := PackedColorArray()
 	for node: int in NODES:
 		var color: Color = start.lerp(end, float(node) / (NODES - 1))
 		var line: Color = HeroMesh.ink(color)
 		lines.append_array([line, line])
+		line_leans.append_array([Vector2(0.8, 0.0), Vector2(-0.8, 0.0)])
+		for across: float in ACROSS:
+			leans.append(Vector2(-across * 0.7, 0.0))
 		for light: float in LIGHT:
 			colors.append(color.lightened(light) if light > 0.0 else HeroMesh.dim(color, -light * 2.2))
-	edge = mesh.add_strip(2, lines)
-	fill = mesh.add_strip(ACROSS.size(), colors)
+	edge = mesh.add_strip(2, lines, line_leans)
+	fill = mesh.add_strip(ACROSS.size(), colors, leans)
 
 
 func hang(mesh: HeroMesh, on: Transform2D, animator: HeroAnimator) -> void:
 	var point: Vector2 = on * at
-	var step: float = length / (NODES - 1)
+	# A small head has short hair: the ribbon is as large as what it hangs from.
+	var size: float = on.x.length()
+	var step: float = length * size / (NODES - 1)
 	var wind: float = animator.cloth * sway
 	var ripple: float = 0.08 + 0.2 * clampf(absf(wind), 0.0, 1.0)
 	var middle: float = 2.0 * widths.y - (widths.x + widths.z) * 0.5
@@ -74,7 +81,7 @@ func hang(mesh: HeroMesh, on: Transform2D, animator: HeroAnimator) -> void:
 		var angle: float = PI * 0.5 + rest_angle + wind * (0.75 + 0.45 * share) + curl * share \
 				+ ripple * sin(animator.time * 9.0 - share * 4.5 + phase) * share + waves * sin(share * 11.0 + phase)
 		var direction := Vector2.from_angle(angle)
-		var width: float = lerpf(lerpf(widths.x, middle, share), lerpf(middle, widths.z, share), share)
+		var width: float = lerpf(lerpf(widths.x, middle, share), lerpf(middle, widths.z, share), share) * size
 		var side: Vector2 = direction.orthogonal()
 		var beyond: Vector2 = direction * (HeroMesh.OUTLINE_WIDTH if node == NODES - 1 else 0.0)
 		var border: float = 0.15 if is_fine and node == NODES - 1 else HeroMesh.OUTLINE_WIDTH

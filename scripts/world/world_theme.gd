@@ -7,6 +7,21 @@ enum Ground { EARTH, BRICKS, PLANKS, COMBS, PIXELS }
 ## What hangs into the picture along the upper edge of the screen.
 enum Frame { LEAVES, SPIKES, DRIPS, GEARS, FLAGS }
 
+const AIR_FOLDER: String = "res://assets/audio/ambience/%s.ogg"
+## What is heard in the worlds of each kind, when nothing else happens.
+const AIRS: Dictionary[DecorPainter.Kind, StringName] = {
+	DecorPainter.Kind.FOREST: &"forest", DecorPainter.Kind.SNOW: &"wind", DecorPainter.Kind.MEADOW: &"wind", DecorPainter.Kind.CAVE: &"cave",
+	DecorPainter.Kind.EMBER: &"fire", DecorPainter.Kind.CANDY: &"wind", DecorPainter.Kind.CLOCKWORK: &"machines", DecorPainter.Kind.COSMIC: &"void",
+	DecorPainter.Kind.DESERT: &"wind", DecorPainter.Kind.REEF: &"deep", DecorPainter.Kind.BLOSSOM: &"forest", DecorPainter.Kind.ROYAL: &"wind",
+	DecorPainter.Kind.FAIR: &"wind", DecorPainter.Kind.HARBOR: &"sea", DecorPainter.Kind.NEON: &"machines", DecorPainter.Kind.AUTUMN: &"forest",
+	DecorPainter.Kind.JUNGLE: &"rain", DecorPainter.Kind.TOYS: &"night", DecorPainter.Kind.BAMBOO: &"forest", DecorPainter.Kind.HONEY: &"forest",
+	DecorPainter.Kind.HAUNTED: &"night", DecorPainter.Kind.PRISM: &"cave", DecorPainter.Kind.SAVANNA: &"night", DecorPainter.Kind.LANTERNS: &"night",
+	DecorPainter.Kind.PIXELS: &"void", DecorPainter.Kind.SWAMP: &"night", DecorPainter.Kind.CIRCUS: &"night", DecorPainter.Kind.LIBRARY: &"cave",
+	DecorPainter.Kind.STORM: &"rain", DecorPainter.Kind.FALLS: &"sea", DecorPainter.Kind.POND: &"forest",
+}
+## Ground on which steps sound like sand.
+const LOOSE: Array[DecorPainter.Kind] = [DecorPainter.Kind.SNOW, DecorPainter.Kind.DESERT, DecorPainter.Kind.REEF, DecorPainter.Kind.HARBOR, DecorPainter.Kind.CANDY]
+
 @export var id: StringName
 @export var title: String
 ## Scenery behind the level. It fills the screen and has no effect on play.
@@ -51,3 +66,20 @@ enum Frame { LEAVES, SPIKES, DRIPS, GEARS, FLAGS }
 @export var door_frame_edge: Color
 @export var door_core: Color
 @export var door_rim: Color
+
+
+## The air of this world as a loop, or of [param weather] when it rains there.
+func load_air(is_raining: bool = false) -> AudioStream:
+	var air: AudioStreamOggVorbis = load(AIR_FOLDER % (&"rain" if is_raining else AIRS[decor]))
+	air.loop = true
+	return air
+
+
+## What steps sound like here: &"soft", &"stone", &"wood" or &"sand".
+func get_surface() -> StringName:
+	match ground:
+		Ground.BRICKS, Ground.COMBS, Ground.PIXELS:
+			return &"stone"
+		Ground.PLANKS:
+			return &"wood"
+	return &"sand" if decor in LOOSE else &"soft"

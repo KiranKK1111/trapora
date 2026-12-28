@@ -5,6 +5,9 @@ extends Node
 ## What to do in each world behind the rifts.
 const FINALE_MUSIC := RiftBuilder.Kind.THRONE
 const RIFT_ORDERS: Array[String] = ["Run for your life!", "Get off the floor!", "Do not look back!", "Wait until he is dizzy!", "The trees are awake!", "Follow the light!"]
+## Frames that nobody sees while the first pictures are prepared, and seconds until the title is in full view.
+const WELCOME_FRAMES: int = 4
+const WELCOME_TIME: float = 0.75
 
 ## Levels take turns through these. They are named by their files, because having all of them loaded would fill the memory.
 @export_file("*.tres") var worlds: Array[String]
@@ -64,7 +67,6 @@ func _ready() -> void:
 	_hud.touch_controls.setup(pad, controls)
 	_player.hero = _find_hero(_save.hero)
 	_heroes_screen.setup(heroes)
-	_hud.power_meter.colors = PlayerView.POWER_COLORS
 	_setup_feedback()
 	_connect_session()
 	_connect_interface()
@@ -73,15 +75,31 @@ func _ready() -> void:
 	_frame_watch.judged.connect(_on_speed_judged)
 	_lifecycle.interrupted.connect(_on_interrupted)
 	_lifecycle.back_pressed.connect(_on_back_pressed)
+	_transition.close()
 	_open_title()
+	_welcome()
 	# The graphics chip prepares every effect when it is first seen. That happens now, not in the middle of a jump.
 	(_session.get_node(^"%EffectPlayer") as EffectPlayer).warm_up(_camera.position)
+
+
+## The first thing to see is the title with the walking hero. Everything stays dark, in the colour the system showed
+## before, until the first pictures are ready. Then a circle opens around the hero.
+func _welcome() -> void:
+	Sculpture.prepare()
+	for frame: int in WELCOME_FRAMES:
+		await get_tree().process_frame
+	if _is_starting:
+		return # Somebody could not wait. The level opens the circle.
+	if _title.visible:
+		_title.open()
+	_transition.reveal(_get_player_on_screen(), WELCOME_TIME)
 
 
 func _exit_tree() -> void:
 	level_source.finish()
 	_library.finish()
 	_rift_library.finish()
+	Sculpture.finish()
 	save_store.finish()
 
 
@@ -125,6 +143,7 @@ func _apply_settings() -> void:
 
 func _apply_graphics() -> void:
 	(_session.get_node(^"%WorldStage") as WorldStage).is_rich = _save.settings.rich_graphics
+	(_session.get_node(^"EffectPlayer") as EffectPlayer).is_rich = _save.settings.rich_graphics
 
 
 func _setup_feedback() -> void:
@@ -141,12 +160,16 @@ func _connect_session() -> void:
 	_session.level_started.connect(_on_level_started)
 	_session.level_leaving.connect(func() -> void: _transition.cover(_get_player_on_screen()))
 	_session.arrived.connect(func() -> void: _transition.reveal(_get_player_on_screen()))
+	_session.player_retried.connect(func() -> void: _transition.blink(_get_player_on_screen()))
 	_session.lap_reached.connect(_on_lap_reached)
 	_session.rift_entered.connect(_on_rift_entered)
 	_session.finale_called.connect(func() -> void: _hud.announce("Not so fast!"))
 	_session.finale_entered.connect(_on_finale_entered)
 	_session.rift_escaped.connect(func(_stats: AttemptStats) -> void: _hud.announce("You escaped!"))
-	_session.rift_left.connect(func() -> void: _sounds.play_music(_session.get_world(_session.level_number).music))
+	_session.rift_left.connect(func() -> void:
+		_sounds.play_music(_session.get_world(_session.level_number).music)
+		_sounds.play_air(_session.get_world(_session.level_number).load_air()))
+	_session.pause_changed.connect(_sounds.set_muffled)
 	_session.player_rewound.connect(_on_player_rewound)
 	_session.piece_event.connect(_on_piece_event)
 	_session.dived_in.connect(_on_dived_in)
@@ -241,6 +264,8 @@ func _return_to_title() -> void:
 func _open_title() -> void:
 	_session.start_stroll(TitleLevel.create(_save.run_seed), _save.level)
 	_sounds.play_music(title_music)
+	_sounds.play_air(_session.get_world(_save.level).load_air())
+	_sounds.set_muffled(false)
 	_hud.hide()
 	_title.open()
 	if _save.is_fresh():
@@ -297,6 +322,8 @@ func _on_level_started(number: int, definition: LevelDefinition, stats: AttemptS
 	_show_glimmers(stats)
 	_hud.power_meter.show_power(stats.power, false)
 	_sounds.play_music(_session.get_world(number).music)
+	_sounds.play_air(_session.get_world(number).load_air(definition.mood == LevelDefinition.Mood.STORM))
+	_sounds.set_muffled(false)
 	_store_attempt(true)
 	if not _save.settings.is_graphics_decided:
 		_frame_watch.start()
@@ -316,6 +343,7 @@ func _on_player_retried() -> void:
 func _on_rift_entered(kind: int, world: WorldTheme) -> void:
 	_hud.show_rift(world.title, RIFT_ORDERS[kind])
 	_sounds.play_music(world.music)
+	_sounds.play_air(world.load_air())
 
 
 func _on_finale_entered(arena: LevelDefinition) -> void:

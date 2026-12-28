@@ -2,12 +2,13 @@ class_name TouchControls
 extends Control
 ## Draws the on-screen controls and passes touches to a [TouchTracker].
 
-const COLOR := Color("fff4de")
-const BACKING := Color("0f0e22")
+const COLOR := Color(0.95, 0.92, 0.86)
+const GOLD := Color(1.0, 0.8, 0.36)
+const BACKING := Color(0.02, 0.025, 0.05)
 const PRESSED_BOOST: float = 1.6
 const PRESSED_SCALE: float = 0.93
 const KNOB_SCALE: float = 0.45
-const ARROW_SCALE: float = 0.36
+const ARROW_SCALE: float = 0.42
 
 var _configuration: ControlConfiguration
 var _tracker: TouchTracker
@@ -71,19 +72,18 @@ func _draw() -> void:
 func _draw_button(center: Vector2, direction: Vector2, pressed: bool) -> void:
 	var radius: float = _tracker.layout.radius * (PRESSED_SCALE if pressed else 1.0)
 	_draw_disc(center, radius, pressed)
+	# An open arrow of two thin strokes.
 	var tip: Vector2 = direction * radius * ARROW_SCALE
-	var side: Vector2 = tip.orthogonal() * 0.95
-	var arrow := PackedVector2Array([center - tip * 0.45 + side, center + tip * 0.62, center - tip * 0.45 - side])
-	var color := Color(COLOR, minf(_configuration.opacity * (PRESSED_BOOST if pressed else 1.25), 1.0))
-	# One outline, because overlapping strokes would show through each other.
-	var stroke: Array[PackedVector2Array] = Geometry2D.offset_polyline(arrow, radius * 0.07, Geometry2D.JOIN_ROUND, Geometry2D.END_ROUND)
-	draw_colored_polygon(stroke[0], color)
+	var side: Vector2 = tip.orthogonal() * 0.9
+	var color := Color(GOLD if pressed else COLOR, minf(_configuration.opacity * (PRESSED_BOOST if pressed else 1.3), 1.0))
+	var arrow := PackedVector2Array([center - tip * 0.3 + side, center + tip * 0.5, center - tip * 0.3 - side])
+	draw_polyline(arrow, color, maxf(radius * 0.045, 2.5), true)
 
 
 func _draw_disc(center: Vector2, radius: float, pressed: bool) -> void:
 	var strength: float = _configuration.opacity * (PRESSED_BOOST if pressed else 1.0)
-	draw_circle(center, radius, Color(COLOR if pressed else BACKING, minf(strength * (0.25 if pressed else 0.7), 1.0)))
-	draw_circle(center, radius, Color(COLOR, minf(strength * 0.5, 1.0)), false, 4.0, true)
+	draw_circle(center, radius, Color(COLOR if pressed else BACKING, minf(strength * (0.14 if pressed else 0.4), 1.0)), true, -1.0, true)
+	draw_circle(center, radius, Color(GOLD if pressed else COLOR, minf(strength * (0.9 if pressed else 0.55), 1.0)), false, 2.0, true)
 
 
 func _can_play() -> bool:

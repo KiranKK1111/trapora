@@ -9,7 +9,7 @@ const ALLOWED: Dictionary[String, Array] = {
 	"android": ["core"],
 	"world": ["core", "audio"],
 	"audio": ["core"],
-	"effects": ["core"],
+	"effects": ["core", "world"],
 	"persistence": ["core"],
 	"level": ["core"],
 	"pieces": ["core", "level"],

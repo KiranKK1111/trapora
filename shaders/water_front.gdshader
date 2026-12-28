@@ -5,6 +5,8 @@ render_mode unshaded;
 uniform vec4 shallow : source_color;
 uniform vec4 deep : source_color;
 
+#include "res://shaders/include/grade.gdshaderinc"
+
 varying vec2 at;
 varying float world_x;
 
@@ -32,5 +34,5 @@ void fragment() {
 	float foam = max(crest * 0.9, second * (0.5 + 0.5 * sin(world_x * 0.05 + TIME)));
 	vec3 bright = mix(shallow.rgb, vec3(1.0), 0.75);
 	float alpha = clamp(veil + light + foam, 0.0, 1.0);
-	COLOR = vec4(mix(color, bright, clamp((light + foam) / alpha, 0.0, 1.0)), alpha * smoothstep(-2.5, 0.5, down));
+	COLOR = vec4(grade_scene(mix(color, bright, clamp((light + foam) / alpha, 0.0, 1.0)), 0.0), alpha * smoothstep(-2.5, 0.5, down));
 }

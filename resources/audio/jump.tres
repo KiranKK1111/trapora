@@ -6,5 +6,7 @@
 [resource]
 script = ExtResource("1")
 variations = Array[AudioStream]([ExtResource("s0")])
-volume_db = -5.0
+channel = 0
+volume_db = 0.0
 pitch_variation = 0.07
+volume_variation = 1.5

@@ -10,23 +10,31 @@ var _to: float
 var _theme: WorldTheme
 var _seed: int
 var _clear: Array[Vector2]
-var _pictures: SpriteBatch
+var _plants: SpriteBatch
+var _props: SpriteBatch
 var _shapes := PolygonBatch.new()
 
 
 ## [param clear] lists stretches, each from x to y, that stay empty because of the thorns in them.
 func _init(from: float, to: float, theme: WorldTheme, decor_seed: int, clear: Array[Vector2]) -> void:
+	material = WorldLight.get_paint()
 	_from = from
 	_to = to
 	_theme = theme
 	_seed = decor_seed
 	_clear = clear
 	show_behind_parent = true
-	_pictures = SpriteBatch.new(&"plants")
-	_pictures.material = PlatformSkin.get_paint(theme, &"plants", DecorPainter.create_paint)
-	_pictures.show_behind_parent = true
-	add_child(_pictures)
+	_plants = _add_batch(&"plants", DecorPainter.create_paint)
+	_props = _add_batch(&"props", DecorPainter.create_prop_paint)
 	_plant()
+
+
+func _add_batch(sheet: StringName, create: Callable) -> SpriteBatch:
+	var batch := SpriteBatch.new(sheet)
+	batch.material = PlatformSkin.get_paint(_theme, sheet, create)
+	batch.show_behind_parent = true
+	add_child(batch)
+	return batch
 
 
 func _draw() -> void:
@@ -47,7 +55,7 @@ func _plant() -> void:
 		if choice == last:
 			choice = (choice + 1) % DecorPainter.VARIETY
 		last = choice
-		DecorPainter.add(_shapes, _pictures, _theme, choice, x, rng.randf_range(0.7, 1.12), rng)
+		DecorPainter.add(_shapes, _plants, _props, _theme, choice, x, rng.randf_range(0.7, 1.12), rng)
 		x += SPACING * rng.randf_range(0.6, 1.7)
 
 

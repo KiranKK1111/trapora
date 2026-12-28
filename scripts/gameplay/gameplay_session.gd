@@ -19,6 +19,8 @@ signal dived_in
 signal thunder_struck(at: Vector2)
 signal player_died(stats: AttemptStats)
 signal player_retried
+## Something heard and seen while the hero is being caught. Not every catch has an end: the player can start again earlier.
+signal catch_event(event: StringName, at: Vector2)
 signal level_completed(stats: AttemptStats)
 ## The ground has opened, and another world pulls the player in.
 signal rift_opened
@@ -229,7 +231,7 @@ func _physics_process(delta: float) -> void:
 			_advance(intent, delta)
 			_apply_events()
 		Phase.DEAD:
-			if _phase_time >= RETRY_DELAY or (intent.jump_pressed and _phase_time >= EARLY_RETRY_DELAY):
+			if _show_catch(delta) or (intent.jump_pressed and _phase_time >= EARLY_RETRY_DELAY):
 				_retry()
 		Phase.COMPLETE:
 			_advance(PlayerIntent.new(), delta)
@@ -252,6 +254,19 @@ func _physics_process(delta: float) -> void:
 		Phase.CALLED:
 			_level.sync(_camera.position.x, delta)
 			_close_picture_after(CALL_TIME, _enter_finale)
+
+
+## Returns whether it is over.
+func _show_catch(delta: float) -> bool:
+	_level.sync(_camera.position.x, delta)
+	var is_over: bool = _level.advance_catch(delta)
+	var prey: Prey = _player.prey
+	if prey != null:
+		_camera.watch(_level.get_catch_focus(), delta)
+		for event: StringName in prey.events:
+			catch_event.emit(event, prey.at)
+		prey.events.clear()
+	return is_over and _phase_time >= RETRY_DELAY
 
 
 ## Waits, closes the picture, and then does [param next] unseen.
@@ -280,6 +295,7 @@ func _advance(intent: PlayerIntent, delta: float) -> void:
 			_camera.snap_to(_player.position)
 			player_risen.emit(_player.position)
 	_player.follow(_simulation.probe, _simulation.motor.jumped, _simulation.landing_speed, delta)
+	_camera.is_chased = _simulation.pieces.hunter != null and _simulation.pieces.hunter.is_awake
 	_camera.follow(_player.position, _player.velocity.x, delta)
 	_player.is_on_light = _simulation.is_on_light
 	if phase != Phase.STROLLING:
@@ -420,6 +436,10 @@ func _apply_events() -> void:
 		piece_event.emit(&"rewind", _player.position)
 		return
 	if _simulation.is_dead():
+		if _simulation.cause != LevelSimulation.CAUSE_FALL:
+			_player.prey = Prey.new(_simulation.probe.feet, _simulation.probe.in_water)
+			_player.prey.floor_y = _simulation.get_floor_below()
+			_level.start_catch(_simulation.get_killer(), _player.prey, _run.world)
 		_player.die(_simulation.cause)
 		return
 	_tracker.update(_simulation.probe)
@@ -524,6 +544,7 @@ func _open(run: LevelRun) -> void:
 	_stage.show_world(run.world, run.variation, weather)
 	_level_host.modulate = WeatherLayer.GROUND_TINTS[weather]
 	_level_host.add_child(run.runtime)
+	_player.air = run.world.cover_highlight
 	_camera.set_level_width(run.definition.columns * Playfield.CELL)
 
 

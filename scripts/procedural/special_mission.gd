@@ -92,15 +92,15 @@ static func random_order(passages: Array[Passage], random: SeededRandom) -> Arra
 
 
 ## Fills a lap from the cursor on.
-static func lay_out(kind: Kind, to: LapBuilder, lap: int, random: SeededRandom, difficulty: int) -> void:
+static func lay_out(kind: Kind, to: LapBuilder, random: SeededRandom, difficulty: int) -> void:
 	if kind == Kind.CHASE:
-		_lay_out_chase(to, lap, random, difficulty)
+		_lay_out_chase(to, random, difficulty)
 	else:
 		_lay_out_flood(to, random, difficulty)
 
 
-## Something enormous comes from behind, in every lap somebody else.
-static func _lay_out_chase(to: LapBuilder, lap: int, random: SeededRandom, difficulty: int) -> void:
+## The great wheel of an engine comes rolling from behind, in every lap.
+static func _lay_out_chase(to: LapBuilder, random: SeededRandom, difficulty: int) -> void:
 	to.ground(CHASE_START)
 	var ways: Array[Passage] = [GapsPassage.new(), ThornBedsPassage.new(), HillsPassage.new(), IslandsPassage.new(), LowCavePassage.new()]
 	var last: int = -1
@@ -126,8 +126,7 @@ static func _lay_out_chase(to: LapBuilder, lap: int, random: SeededRandom, diffi
 				to.ground(4)
 	to.climb(-Playfield.ROWS)
 	to.ground(8)
-	var variant: StringName = [DoomModel.WHEEL, DoomModel.MAW, DoomModel.OAK][lap % 3]
-	to.piece(PieceTypes.DOOM, Rect2i(5, 0, 1, Playfield.ROWS), Vector2i(to.column - 6, 0), 290 + difficulty * 3 / 10, 0, variant, CHASE_WAKES)
+	to.piece(PieceTypes.DOOM, Rect2i(5, 0, 1, Playfield.ROWS), Vector2i(to.column - 6, 0), 290 + difficulty * 3 / 10, 0, DoomModel.WHEEL, CHASE_WAKES)
 
 
 ## Low ground that burns whenever the fire comes, and perches to wait on.

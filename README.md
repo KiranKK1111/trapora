@@ -8,6 +8,8 @@ Pick a hero. Run, jump and fight your way to the door at the end of each mission
 It sounds easy, but the ground may fall away, the fruit may bite, and a hole may drop you into another world.
 You have as many tries as you need.
 
+**You carry the only light.** A small flame floats beside your hero. Near it you see everything in its true colours. Further away lies the dusk, and what waits in it.
+
 ## Get the game
 
 You need a phone or tablet with Android 7 or newer.
@@ -40,10 +42,11 @@ There are 20 heroes, and four secret ones you can win. All of them run and jump 
 - **Jump on creatures** to squash them. Touching them from the side hurts.
 - **Dive in!** Your hero can swim. Tap or hold jump to swim up, or let go and walk along the bottom.
 - **Light the lanterns.** If you lose, you go on from the last lantern, not from the start.
+- **Glowing red means danger.** Thorns, fire and hot iron glow red in every world. Warm gold is always good.
 - **Collect the sparkles** for points and power. Each mission can earn you up to 3 stars.
 - **Keep going!** After a mission the next one starts by itself. Each one is different, and new tricks keep joining in.
 
-![The hero swims through a blue sea, between corals, jellyfish and clownfish](docs/images/swim.jpg)
+![The hero swims through a dark sea full of small lights, fish and corals](docs/images/swim.jpg)
 
 **Watch out in the water.** Sharks and pikes take aim, eels hide in holes, and puffer fish blow themselves up. A giant clam may hold a pearl for you. Be quick, it bites!
 
@@ -60,23 +63,23 @@ Every berry, cupcake or honey pot gives you the next power. You keep the ones be
 | 5 | Golden Legend | Creatures lose when they touch you |
 | 6 | Phoenix | You come back when you fall into a pit. **Secret:** win it in mission 50. |
 
-A hit costs you one power.
+A hit costs you one power. Every power you have is a small light that circles your flame.
 
-![A hero races along with a rainbow trail](docs/images/star_rush.jpg)
+![A hero races through the desert, and the light beside them blazes](docs/images/star_rush.jpg)
 
 **Find the star!** There is one in every mission. For 12 seconds you are super fast, nothing can hurt you, and you run right across the pits.
 
 ## Trust nothing
 
-| ![A yellow door shoots out a boxing glove and shouts: Knock, knock!](docs/images/trick_glove.jpg) | ![A blue, furry creature with a red nose is about to sneeze at the hero](docs/images/trick_sneeze.jpg) |
+| ![A door shoots out a boxing glove and says: Pow!](docs/images/trick_glove.jpg) | ![A big woolly creature with a scarf sneezes at the hero](docs/images/trick_sneeze.jpg) |
 |---|---|
 | **Some doors punch.** | **Bless you!** One sneeze blows you across the pit. |
-| ![A block of ground stands up on two legs and says: Five more minutes...](docs/images/trick_giant.jpg) | ![The whole picture stands on its head, with a sign: This side up](docs/images/trick_upside_down.jpg) |
+| ![A block of ground opens its eyes and says: All aboard!](docs/images/trick_giant.jpg) | ![The whole picture stands on its head, with a sign: This side up](docs/images/trick_upside_down.jpg) |
 | **Sleeping giants** look like normal ground. | **The game itself** plays tricks on you. |
-| ![A tall tree falls across the way](docs/images/trick_tree.jpg) | ![A card says Level complete, but the door says: Wrong door!](docs/images/trick_victory.jpg) |
+| ![A blossoming tree falls across a pit with a loud creak](docs/images/trick_tree.jpg) | ![A card with three stars says Just kidding, and the door says: Nope!](docs/images/trick_victory.jpg) |
 | **Trees fall.** Sometimes that helps you. Sometimes not. | **You won!** Or did you? |
-| ![A big wheel with an angry face rolls after the hero](docs/images/trick_wheel.jpg) | ![A magician with a tall purple hat waits on the other side of a pit](docs/images/trick_magician.jpg) |
-| **Cute little wheels** grow and grow. Run! | **The magician** swaps places with you. |
+| ![A wooden wheel with iron spikes rolls after the hero](docs/images/trick_wheel.jpg) | ![A magician in the dusk on the other side of a pit says: Watch closely!](docs/images/trick_magician.jpg) |
+| **Little wheels** grow and grow. Run! | **The magician** swaps places with you. |
 
 Signs may lie, doors may run away, grumpy clouds throw lightning, springs may throw you the wrong way, and an angry alarm clock sends you one lantern back.
 There is good news too: treasure is hidden in every mission. Try jumping where nothing seems to be.
@@ -90,11 +93,11 @@ Think you know one now? If you lose, it may go differently next time.
 
 **Every fifth mission is special.** The light goes out, the fire rises, the ground shakes, or something huge chases you from start to end.
 
-![A fox hero jumps through a snowy forest at night. Only a circle around the hero is lit, and eyes are watching](docs/images/mission_dark.jpg)
+![The hero swims through dark water. Only a circle around the hero is lit, and eyes are watching](docs/images/mission_dark.jpg)
 
 **Every 25th mission ends with a boss.** Four of them take turns. Win, and you get something special: a secret hero, a new power or a treasure.
 
-| ![A big purple owl with a crown flies above the hero](docs/images/boss_owl.jpg) | ![An angry teapot with teeth, its lid open](docs/images/boss_kettle.jpg) | ![A jester in red and blue with a wide grin](docs/images/boss_jester.jpg) |
+| ![A big brown owl asks the hero: Hoo are you?](docs/images/boss_owl.jpg) | ![An angry copper kettle with teeth boils over](docs/images/boss_kettle.jpg) | ![A jester in front of a circus tent says: Now you are me!](docs/images/boss_jester.jpg) |
 |---|---|---|
 | **The Midnight Owl** gets her beak stuck. | **Old Clank** boils over. | **The Trickster** is hard to find. |
 
@@ -102,13 +105,15 @@ Think you know one now? If you lose, it may go differently next time.
 
 Suddenly the ground opens and swallows you, sometimes twice in one mission. Then you are somewhere else, and you have to fight your way back.
 
-| ![A monster as tall as the sky hunts the hero through a dark world](docs/images/rift_hollow.jpg) | ![The hero stands on a rock above a sea of fire](docs/images/rift_furnace.jpg) |
+| ![A great iron wheel with steel teeth rolls after the hero over small islands](docs/images/rift_hollow.jpg) | ![The hero stands on a rock above a sea of fire](docs/images/rift_furnace.jpg) |
 |---|---|
-| **The Hollow Below:** something huge is hungry. | **Furnace Heart:** the fire rises. Get off the floor! |
-| ![A huge oak with sharp teeth walks after the hero through a dark forest](docs/images/rift_forest.jpg) | ![A deep-sea monster with enormous teeth hunts the swimming hero](docs/images/rift_sunken.jpg) |
-| **The Old Wood:** the trees are awake, and they are angry. | **The Sunken Deep:** swim! Something with a lamp is behind you. |
-| ![A giant wheel rolls after the hero through a city of machines](docs/images/rift_grinder.jpg) | ![A green king with a crown is dizzy and sees stars](docs/images/rift_throne.jpg) |
+| **The Hollow Below:** the wheel of an engine rolls after you. Run! | **Furnace Heart:** the fire rises. Get off the floor! |
+| ![The hero runs through a dark forest where trees fall and logs swing](docs/images/rift_forest.jpg) | ![The hero swims through a flooded cave past jellyfish and rocks](docs/images/rift_sunken.jpg) |
+| **The Old Wood:** trees fall, logs swing, and the ground is not always there. | **The Sunken Deep:** swim through the flooded cave, past everything that lives there. |
+| ![A heavy factory wheel with steel teeth and warning stripes rolls after the hero through a city of machines](docs/images/rift_grinder.jpg) | ![A huge toad with a crown says: Who moved the wall?](docs/images/rift_throne.jpg) |
 | **The Grinding Works:** do not look back. | **The Grump's Throne:** jump on the king when he is dizzy. Three times! |
+
+If something catches you, you see it happen: the wheel rolls over you, fish snap, toads use their tongues. Tap the screen to try again at once.
 
 Get out alive, and you come back stronger, to the same place.
 
@@ -144,10 +149,11 @@ Keys: arrows to move, Space to jump, Escape to pause.
 |---|---|
 | See what works and what is planned | [status.md](status.md) |
 | Understand how the game works | [Gameplay](docs/GAMEPLAY_DESIGN.md) and [architecture](docs/ARCHITECTURE.md) |
+| Understand the look, the light and the sound | [The redesign](docs/REDESIGN.md) and [graphics and audio](docs/GRAPHICS_PIPELINE.md) |
 | Add a trap | [Trap guide](docs/TRAP_DEVELOPMENT_GUIDE.md) |
 | Build the app or publish a version | [Android](docs/ANDROID_DESIGN.md) and [releases](docs/RELEASE_GUIDE.md) |
 | Find everything else | [All documents](docs) |
 
 ## Licence
 
-TRAPORA is free to use and share under the [MIT licence](LICENSE). It uses the [Fredoka](assets/fonts/OFL.txt) font (Open Font License), music recorded with the [MuseScore_General](assets/audio/music/LICENSE.md) instruments (MIT) and, for tests only, [GUT](https://github.com/bitwes/Gut) (MIT).
+TRAPORA is free to use and share under the [MIT licence](LICENSE). It uses the fonts [Cinzel](assets/fonts/OFL-Cinzel.txt) and [Inter](assets/fonts/OFL-Inter.txt) (Open Font License), music recorded with the [MuseScore_General](assets/audio/music/LICENSE.md) instruments (MIT) and, for tests only, [GUT](https://github.com/bitwes/Gut) (MIT).

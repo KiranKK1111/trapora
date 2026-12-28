@@ -3,9 +3,18 @@ extends Node2D
 ## Plays [EffectDefinition] bursts. Emitters are created on first use and then reused.
 
 const COPIES: int = 3
+const LEAN_SHARE: float = 0.5
 const WARM_UP_TIME: float = 1.5
 const REACH := Rect2(-400.0, -400.0, 800.0, 800.0)
 const DOT: Texture2D = preload("res://resources/effects/soft_dot.tres")
+
+## Slow devices get half of the particles of every burst.
+var is_rich: bool = true:
+	set(value):
+		is_rich = value
+		for copies: Array in _emitters.values():
+			for emitter: GPUParticles2D in copies:
+				emitter.amount_ratio = 1.0 if value else LEAN_SHARE
 
 var _emitters: Dictionary[EffectDefinition, Array] = {}
 var _next: Dictionary[EffectDefinition, int] = {}
@@ -53,6 +62,9 @@ func _create_emitter(effect: EffectDefinition) -> GPUParticles2D:
 	emitter.texture = DOT
 	emitter.modulate = effect.color
 	emitter.visibility_rect = REACH
+	emitter.amount_ratio = 1.0 if is_rich else LEAN_SHARE
+	# Dust and splinters are things of the level: the lantern lights them, and the dusk dims them.
+	emitter.material = WorldLight.get_paint()
 	if effect.glowing:
 		var additive := CanvasItemMaterial.new()
 		additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD

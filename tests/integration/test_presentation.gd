@@ -13,7 +13,8 @@ func test_every_sound_cue_has_playable_variations() -> void:
 		var cue: SoundCue = load(CUES.path_join(file))
 		assert_gt(cue.variations.size(), 0, file)
 		for stream: AudioStream in cue.variations:
-			assert_between(stream.get_length(), 0.04, 2.0, file)
+			# Long enough for the echo of a hall to die away, short enough that a new try does not start under the old one.
+			assert_between(stream.get_length(), 0.04, 3.1, file)
 		checked += 1
 	assert_gt(checked, 5)
 

@@ -1,11 +1,8 @@
 class_name DoomModel
 extends PieceModel
-## Something enormous that comes from the left and never stops. The only way is forward.
+## The great wheel of an engine, which comes rolling from the left and never stops. The only way is forward.
 
-const MAW := &"maw"
 const WHEEL := &"wheel"
-const ANGLER := &"angler"
-const OAK := &"oak"
 ## It never falls back farther than this, so nobody ever feels safe.
 const LAG: float = 470.0
 ## At first it is farther away, and comes into the picture from the side.
@@ -16,6 +13,8 @@ const DEPTH: float = 2200.0
 const INSET: float = 26.0
 ## It gives up this far before the end.
 const END_MARGIN: float = 480.0
+## It does not run past somebody who still has powers left, but stays on top of them.
+const HOLD: float = 90.0
 
 var is_awake: bool
 ## The front, in pixels.
@@ -43,7 +42,8 @@ func step(player: PlayerProbe, delta: float) -> void:
 		edge = maxf(edge - RETREAT_SPEED * delta, _from_x - END_MARGIN)
 	else:
 		_lag = move_toward(_lag, LAG, LAG_RATE * delta)
-		edge = minf(maxf(edge + spec.period * delta, player.feet.x - _lag), maxf(_to_x - END_MARGIN, edge))
+		var ahead: float = minf(edge + spec.period * delta, maxf(edge, player.feet.x + HOLD))
+		edge = minf(maxf(ahead, player.feet.x - _lag), maxf(_to_x - END_MARGIN, edge))
 	_place()
 
 

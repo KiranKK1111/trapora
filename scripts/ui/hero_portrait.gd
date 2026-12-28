@@ -10,6 +10,8 @@ var _rig: HeroRig
 
 
 func show_hero(hero: HeroDefinition) -> void:
+	if material == null:
+		material = HeroMesh.create_paint()
 	_rig = HeroRig.new(hero)
 	_rig.animator.advance(0.0, 0.0, true, false, false, 0.3)
 	_rig.update()
@@ -28,6 +30,7 @@ func _draw() -> void:
 	if _rig == null:
 		return
 	var grown: float = size.y / height
+	# The shadow has no lean, so the light leaves it alone.
 	draw_set_transform(Vector2(size.x * 0.5, size.y * 0.94), 0.0, Vector2.ONE * grown)
 	draw_colored_polygon(OrganicShape.ellipse(Vector2.ZERO, Vector2(21.0, 3.6)), Color(0.02, 0.02, 0.08, 0.35))
 	_rig.draw_on(self)

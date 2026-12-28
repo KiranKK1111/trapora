@@ -40,7 +40,7 @@ func _place_pictures() -> void:
 			var batch: SpriteBatch = _add_pictures(&"trunks", paint, 480.0)
 			var x: float = _rng.randf_range(100.0, 300.0)
 			while x < WIDTH - 200.0:
-				batch.add(_rng.randi_range(0, 1), Vector2(x, FOOT + 20.0), _rng.randf_range(1850.0, 2150.0), _flip())
+				batch.add(_rng.randi_range(0, 1), Vector2(x, FOOT + 20.0), _rng.randf_range(1700.0, 1900.0), _flip())
 				x += _rng.randf_range(560.0, 1050.0)
 
 

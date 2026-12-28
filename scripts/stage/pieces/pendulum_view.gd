@@ -6,8 +6,8 @@ const HEIGHT: float = 104.0
 
 
 func _init(p_model: PieceModel, theme: WorldTheme) -> void:
-	super(p_model, theme, &"log", SpriteBatch.create_paint({&"wood": Color("a07a52").lerp(theme.body_top, 0.25), &"leaf": theme.cover,
-			&"accent": theme.thorn_tip.lerp(Color.WHITE, 0.25), &"glow": 0.4, &"shade": Color(theme.body_bottom, 0.4)}))
+	super(p_model, theme, &"log", SpriteBatch.create_paint({&"play": 1.0, &"wood": Color("a07a52").lerp(theme.body_top, 0.25), &"leaf": theme.cover,
+			&"accent": Color("b8b2aa").lerp(theme.thorn_tip, 0.08), &"glow": 0.0, &"shade": Color(theme.body_bottom, 0.4)}))
 	add_child(Vines.new(self))
 
 
@@ -33,14 +33,19 @@ class Vines extends Node2D:
 		var center: Vector2 = log.rect.size * 0.5
 		var pivot: Vector2 = log.get_pivot() - log.rect.position
 		var batch := PolygonBatch.new()
+		# Two ropes, twisted.
 		for side: float in [-1.0, 1.0]:
 			var line := PackedVector2Array()
 			for step: int in 9:
 				var share: float = step / 8.0
 				line.append(pivot.lerp(center, share) + Vector2(side * (4.0 + 9.0 * sin(share * PI)), 0.0))
-			batch.add_polyline(line, Color("3f5a2c"), 7.0)
-			batch.add_polyline(line, Color("7f9a4a"), 3.0)
-			for leaf: int in range(1, 8):
-				batch.add(OrganicShape.ellipse(line[leaf] + Vector2(side * 9.0, 2.0), Vector2(10.0, 5.0), side * 0.6, 10), Color("5f8a3a"))
-		batch.add(OrganicShape.ellipse(pivot, Vector2(16.0, 12.0), 0.0, 14), Color("4a3626"))
+			batch.add_polyline(line, Color("3a2a1a"), 7.5)
+			batch.add_polyline(line, Color("a8875a"), 5.0)
+			var way: Vector2 = (line[8] - line[0]).normalized()
+			var length: float = line[0].distance_to(line[8])
+			for twist: int in int(length / 9.0):
+				var at: Vector2 = pivot.lerp(center, (twist + 0.5) * 9.0 / length)
+				at += Vector2(side * (4.0 + 9.0 * sin((twist + 0.5) * 9.0 / length * PI)), 0.0)
+				batch.add_line(at - way * 3.5 + way.orthogonal() * 2.4, at + way * 3.5 - way.orthogonal() * 2.4, Color("5e4428"), 1.6)
+		batch.add(OrganicShape.ellipse(pivot, Vector2(16.0, 12.0), 0.0, 14), Color("3a2a1c"))
 		batch.draw_on(self)

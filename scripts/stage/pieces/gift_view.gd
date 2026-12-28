@@ -2,6 +2,7 @@ class_name GiftView
 extends PieceView
 ## A wrapped box. From outside nobody can tell what is in it.
 
+const UNIT: float = 32.0
 const BUMP_TIME: float = 0.2
 const RISE_TIME: float = 0.8
 
@@ -26,26 +27,12 @@ func _draw() -> void:
 	if gift.is_open:
 		_draw_content(gift, middle)
 	var bump: float = sin(clampf(_open_for / BUMP_TIME, 0.0, 1.0) * PI) * 13.0
-	draw_set_transform(middle + Vector2(0.0, sin(_time * 2.4) * 2.0 * float(not gift.is_open) - bump), 0.0, Vector2.ONE)
-	var paper: Color = _theme.stone if gift.is_open else _theme.mushroom
-	var box := PackedVector2Array([Vector2(-24.0, -30.0), Vector2(24.0, -30.0), Vector2(30.0, -24.0), Vector2(30.0, 24.0), Vector2(24.0, 30.0),
-			Vector2(-24.0, 30.0), Vector2(-30.0, 24.0), Vector2(-30.0, -24.0)])
-	draw_polygon(box, OrganicShape.vertical_gradient(box, paper.lightened(0.25), paper.darkened(0.25), -30.0, 30.0))
-	var closed: PackedVector2Array = box.duplicate()
-	closed.append(box[0])
-	draw_polyline(closed, FoodPainter.OUTLINE, 3.0, true)
-	if not gift.is_open:
-		var ribbon := Color("ffd36b")
-		draw_rect(Rect2(-6.0, -28.5, 12.0, 57.0), ribbon)
-		draw_rect(Rect2(-28.5, -6.0, 57.0, 12.0), ribbon)
-		for side: float in [-1.0, 1.0]:
-			var loop: PackedVector2Array = OrganicShape.ellipse(Vector2(side * 12.0, -35.0), Vector2(12.0, 6.5), side * -0.35, 16)
-			draw_colored_polygon(loop, ribbon.lightened(0.2))
-			loop.append(loop[0])
-			draw_polyline(loop, FoodPainter.OUTLINE, 2.4, true)
-		draw_circle(Vector2(0.0, -32.0), 6.0, ribbon, true, -1.0, true)
-		draw_line(Vector2(-22.0, -26.0), Vector2(-9.0, -26.0), Color(1.0, 1.0, 1.0, 0.6), 3.0, true)
-	draw_set_transform(Vector2.ZERO)
+	var place := Transform2D(0.0, middle + Vector2(0.0, sin(_time * 2.4) * 2.0 * float(not gift.is_open) - bump))
+	if gift.is_open:
+		Sculpture.draw(self, &"gift", 2, place, UNIT, _theme.stone.lerp(Color("b08a60"), 0.6))
+		return
+	Sculpture.draw(self, &"gift", 0, place, UNIT, _theme.mushroom.lightened(0.12))
+	Sculpture.draw(self, &"gift", 1, place, UNIT)
 
 
 func _draw_content(gift: GiftModel, middle: Vector2) -> void:

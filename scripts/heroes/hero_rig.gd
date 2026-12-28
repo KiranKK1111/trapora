@@ -7,12 +7,14 @@ enum Bone {
 	EYES_OPEN, EYES_WIDE, EYES_CLOSED, EYES_HAPPY, MOUTH_SMILE, MOUTH_OPEN, TAIL, WING_FAR, WING_NEAR, TOTAL,
 }
 
-const THIGH: float = 12.4
-const SHIN: float = 12.4
-const UPPER_ARM: float = 10.0
-const FOREARM: float = 9.5
+const THIGH: float = 17.0
+const SHIN: float = 17.0
+const UPPER_ARM: float = 11.5
+const FOREARM: float = 11.0
+## The clothes of the body are drawn for a shorter one, and stretched to reach from the hips to the shoulders.
+const TORSO_STRETCH: float = 1.135
 const SKIRT_NODES: int = 11
-const HEAD_SIZE: float = 0.95
+const HEAD_SIZE: float = 0.56
 const HIDDEN := Transform2D(Vector2.ZERO, Vector2.ZERO, Vector2.ZERO)
 
 var hero: HeroDefinition
@@ -43,7 +45,7 @@ func update() -> void:
 	var pose: HeroPose = animator.pose
 	var spine: Vector2 = pose.shoulder - pose.hip
 	var lean: float = spine.angle() + PI * 0.5
-	_bones[Bone.TORSO] = Transform2D(lean, pose.hip)
+	_bones[Bone.TORSO] = Transform2D(lean, Vector2(1.0, TORSO_STRETCH), 0.0, pose.hip)
 	_bones[Bone.HEAD] = Transform2D(pose.head_tilt + lean * 0.25, Vector2.ONE * HEAD_SIZE, 0.0, pose.head)
 	_bones[Bone.EARS] = _bones[Bone.HEAD] * Transform2D(-0.45 * clampf(animator.cloth, -0.4, 1.4), Vector2(-3.0, -11.0))
 	_bones[Bone.TAIL] = _bones[Bone.TORSO] * Transform2D(0.16 * sin(animator.time * 5.0) + animator.cloth * 0.25, Vector2(-6.0, -3.0))
@@ -98,7 +100,7 @@ func _show_face() -> void:
 	var head: Transform2D = _bones[Bone.HEAD]
 	var is_happy: bool = animator.mood == HeroAnimator.Mood.HAPPY
 	var is_startled: bool = animator.mood == HeroAnimator.Mood.STARTLED
-	var is_closed: bool = animator.is_blinking and not is_happy
+	var is_closed: bool = (animator.is_blinking or animator.mood == HeroAnimator.Mood.HURT) and not is_happy
 	_bones[Bone.EYES_HAPPY] = head if is_happy else HIDDEN
 	_bones[Bone.EYES_CLOSED] = head if is_closed else HIDDEN
 	_bones[Bone.EYES_WIDE] = head if is_startled and not is_closed else HIDDEN
@@ -113,8 +115,8 @@ func _drape_skirt() -> void:
 	var is_long: bool = hero.wears_long_skirt()
 	var is_narrow: bool = hero.outfit == HeroDefinition.Outfit.KIMONO
 	var knees: Array[Vector2] = [_bones[Bone.SHIN_FAR].origin, _bones[Bone.SHIN_NEAR].origin]
-	var flare: float = 8.0 if is_narrow else 11.5 if is_long else 7.6
-	var drop: float = 18.0 if is_narrow else 15.0 if is_long else 7.5
+	var flare: float = 7.0 if is_narrow else 11.0 if is_long else 7.6
+	var drop: float = 27.0 if is_narrow else 24.0 if is_long else 11.0
 	var pull: float = 1.0 if is_long else 0.75
 	var left: float = minf(minf(knees[0].x, knees[1].x) * pull - flare * 0.6, animator.pose.hip.x - flare) - maxf(animator.cloth, 0.0) * 4.0
 	var right: float = maxf(maxf(knees[0].x, knees[1].x) * pull + flare * 0.55, animator.pose.hip.x + flare)
@@ -148,17 +150,22 @@ func _add_skirt() -> void:
 	var edge := PackedColorArray()
 	var fill := PackedColorArray()
 	var trim := PackedColorArray()
+	var leans := PackedVector2Array()
+	var trim_leans := PackedVector2Array()
 	for node: int in SKIRT_NODES:
 		var fold: float = 0.0 if node % 2 == 0 else 0.62
 		var light: float = 0.5 - 0.5 * node / (SKIRT_NODES - 1)
+		var side: float = 1.7 * node / (SKIRT_NODES - 1) - 0.85
+		trim_leans.append_array([Vector2(side, 0.0), Vector2(side, 0.15)])
 		for column: float in [0.35, 0.75, 1.0]:
+			leans.append(Vector2(side * column, 0.0))
 			edge.append(HeroMesh.ink(hero.top))
 			fill.append(HeroMesh.dim(hero.top.lightened(0.1), clampf(fold * column + light * 0.4 + (0.3 if column < 0.5 else 0.0), 0.0, 1.0)))
 		var shine: Color = HeroMesh.dim(hero.trim, fold * 0.6 + light * 0.4)
 		trim.append_array([shine, shine])
-	_skirt_edge = _mesh.add_strip(3, edge)
-	_skirt = _mesh.add_strip(3, fill)
-	_skirt_trim = _mesh.add_strip(2, trim)
+	_skirt_edge = _mesh.add_strip(3, edge, leans)
+	_skirt = _mesh.add_strip(3, fill, leans)
+	_skirt_trim = _mesh.add_strip(2, trim, trim_leans)
 
 
 ## Everything from back to front.

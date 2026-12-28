@@ -1,10 +1,9 @@
 shader_type canvas_item;
 render_mode unshaded;
-// Fills the letters with a gradient and lets a band of light pass over them now and then.
+// The letters of the name: warm white, a little gold at the foot, and a band of light that passes now and then.
 
-uniform vec4 upper : source_color = vec4(1.0, 0.99, 0.9, 1.0);
-uniform vec4 lower : source_color = vec4(1.0, 0.72, 0.36, 1.0);
-uniform float letter_height = 150.0;
+uniform vec4 lower : source_color = vec4(1.0, 0.8, 0.36, 1.0);
+uniform float letter_height = 120.0;
 
 varying float height;
 
@@ -13,8 +12,8 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 color = mix(lower.rgb, upper.rgb, smoothstep(0.08, 0.72, height));
-	float band = fract(TIME * 0.16) * 3.0 - 0.7;
-	float shine = 1.0 - smoothstep(0.0, 0.07, abs(SCREEN_UV.x + SCREEN_UV.y * 0.35 - band));
-	COLOR = vec4(color + shine * 0.55, COLOR.a);
+	vec3 color = mix(lower.rgb, COLOR.rgb, smoothstep(-0.1, 0.5, height));
+	float band = fract(TIME * 0.11) * 3.4 - 0.9;
+	float shine = 1.0 - smoothstep(0.0, 0.05, abs(SCREEN_UV.x + SCREEN_UV.y * 0.35 - band));
+	COLOR = vec4(color + shine * 0.3, COLOR.a);
 }

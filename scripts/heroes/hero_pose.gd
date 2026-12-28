@@ -3,9 +3,10 @@ extends RefCounted
 ## Where every joint of a hero is at one moment, facing right, with the origin between the feet.
 ## Index 0 is the arm or leg farther from the viewer.
 
-const HIP_Y: float = -28.0
-const SHOULDER_Y: float = -46.5
-const HEAD_Y: float = -63.5
+## The proportions of a grown person: legs half of the height, and a head an eighth of it.
+const HIP_Y: float = -36.5
+const SHOULDER_Y: float = -57.5
+const HEAD_Y: float = -69.0
 
 var hip := Vector2(0.0, HIP_Y)
 var shoulder := Vector2(0.0, SHOULDER_Y)
@@ -14,7 +15,7 @@ var head_tilt: float = 0.0
 ## The ankles, and how far the toes point down.
 var feet: Array[Vector2] = [Vector2(-4.0, -4.0), Vector2(5.0, -4.0)]
 var toes: Array[float] = [0.0, 0.0]
-var hands: Array[Vector2] = [Vector2(-8.0, -27.0), Vector2(9.0, -27.0)]
+var hands: Array[Vector2] = [Vector2(6.0, -33.0), Vector2(-6.0, -33.0)]
 
 
 func blend(from: HeroPose, to: HeroPose, weight: float) -> void:

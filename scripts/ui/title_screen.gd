@@ -10,7 +10,6 @@ signal logo_letter_fell
 const FADE_TIME: float = 0.4
 ## The rest follows once the letters have landed.
 const LETTERS_TIME: float = 0.95
-const POP_TIME: float = 0.5
 
 @onready var _content: Control = %Content
 @onready var _logo: LogoView = %Logo
@@ -50,15 +49,12 @@ func open() -> void:
 	_time = -LETTERS_TIME
 
 
-## The button bounces in, and then breathes to invite a tap.
+## The frame of the button breathes, to invite a tap. Nothing bounces.
 func _process(delta: float) -> void:
 	if not visible:
 		return
 	_time += delta
-	var share: float = clampf(_time / POP_TIME, 0.0, 1.0)
-	var grown: float = Tween.interpolate_value(0.3, 0.7, share, 1.0, Tween.TRANS_BACK, Tween.EASE_OUT)
-	_play_button.pivot_offset = _play_button.size * 0.5
-	_play_button.scale = Vector2.ONE * (grown + 0.025 * sin(maxf(_time - POP_TIME, 0.0) * 3.4))
+	_play_button.self_modulate.a = 0.82 + 0.18 * sin(maxf(_time, 0.0) * 2.2)
 
 
 ## Offers to continue where the player stopped. Laps count from 0.

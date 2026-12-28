@@ -1,13 +1,12 @@
 class_name StarRow
 extends Control
-## Up to three stars that pop in one after another.
+## Up to three stars that light up one after another.
 
 const COUNT: int = 3
-const RADIUS: float = 44.0
-const SPACING: float = 118.0
-const FULL := Color("ffc861")
-const EDGE := Color("b8692a")
-const EMPTY := Color(1.0, 1.0, 1.0, 0.13)
+const RADIUS: float = 30.0
+const SPACING: float = 86.0
+const FULL := Color(1.0, 0.8, 0.36)
+const EMPTY := Color(0.95, 0.92, 0.86, 0.3)
 const POP_TIME: float = 0.4
 const POP_DELAY: float = 0.32
 
@@ -31,20 +30,22 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	for index: int in COUNT:
-		var at := Vector2(size.x * 0.5 + (index - 1) * SPACING, size.y * 0.5 - (8.0 if index == 1 else 0.0))
-		_draw_star(at, RADIUS, EMPTY, Color.TRANSPARENT, 0.0)
+		var at := Vector2(size.x * 0.5 + (index - 1) * SPACING, size.y * 0.5 - (6.0 if index == 1 else 0.0))
+		_draw_star(at, RADIUS, EMPTY, false)
 		var share: float = clampf((_time - 0.25 - index * POP_DELAY) / POP_TIME, 0.0, 1.0)
 		if index < _stars and share > 0.0:
-			var grown: float = Tween.interpolate_value(0.0, 1.0, share, 1.0, Tween.TRANS_BACK, Tween.EASE_OUT)
-			_draw_star(at, RADIUS * grown * (1.0 + 0.03 * sin(_time * 3.0 + index)), FULL, EDGE, (1.0 - share) * 1.6)
+			var eased: float = 1.0 - pow(1.0 - share, 3.0)
+			draw_circle(at, RADIUS * 1.5, Color(FULL, 0.12 * eased), true, -1.0, true)
+			_draw_star(at, RADIUS * lerpf(1.35, 1.0, eased), Color(FULL, eased), true)
 
 
-func _draw_star(at: Vector2, radius: float, color: Color, edge: Color, turn: float) -> void:
+## A star with five sharp points: a line while it is not won, and a light when it is.
+func _draw_star(at: Vector2, radius: float, color: Color, is_full: bool) -> void:
 	var outline := PackedVector2Array()
-	for index: int in 30:
-		var angle: float = TAU * index / 30.0
-		outline.append(at + Vector2.from_angle(angle - PI * 0.5 + turn) * radius * (0.78 + 0.22 * cos(angle * 5.0)))
-	draw_colored_polygon(outline, color)
-	if edge.a > 0.0:
+	for index: int in 10:
+		outline.append(at + Vector2.from_angle(TAU * index / 10.0 - PI * 0.5) * radius * (1.0 if index % 2 == 0 else 0.44))
+	if is_full:
+		draw_colored_polygon(outline, color)
+	else:
 		outline.append(outline[0])
-		draw_polyline(outline, edge, 5.0, true)
+		draw_polyline(outline, color, 1.5, true)

@@ -4,6 +4,7 @@ extends CanvasLayer
 ## that nobody has won. It lies above the level and below the display, so the buttons always stay where they are.
 
 const PICTURE: Shader = preload("res://shaders/prank.gdshader")
+const GLOW: Texture2D = preload("res://resources/effects/soft_dot.tres")
 const TURN_TIME: float = 0.32
 const DARK_TIME: float = 0.18
 const DARKNESS: float = 0.97
@@ -13,9 +14,12 @@ const RADIUS: float = 0.24
 const DUSK_RADIUS: float = 0.42
 const CARD_TIME: float = 1.05
 const CARD_STAY: float = 1.0
-const CARD_SIZE := Vector2(620.0, 190.0)
+const CARD_SIZE := Vector2(660.0, 200.0)
 const EYES: int = 7
-const OUTLINE := Color("2a1d3d")
+const PLATE := Color(0.03, 0.035, 0.06, 0.86)
+const INK := Color(0.95, 0.92, 0.86)
+const GOLD := Color(1.0, 0.8, 0.36)
+const HEADING: Font = preload("res://assets/fonts/Cinzel.ttf")
 
 @export var font: Font
 
@@ -136,45 +140,54 @@ func _draw_eyes() -> void:
 		for side: float in [-1.0, 1.0]:
 			var eye: Vector2 = place * size + Vector2(side * 21.0 * scale_by, 0.0)
 			_eyes.draw_set_transform(eye, 0.0, Vector2(1.0, maxf(blink, 0.06)) * scale_by)
-			_eyes.draw_circle(Vector2.ZERO, 14.0, Color("fff3b0"), true, -1.0, true)
-			_eyes.draw_circle((_spot * size - eye).normalized() * 5.0, 6.5, OUTLINE, true, -1.0, true)
+			# Eyes of wild animals: they only throw the light back, with a slit in the middle.
+			_eyes.draw_texture_rect(GLOW, Rect2(-34.0, -30.0, 68.0, 60.0), false, Color(1.0, 0.7, 0.2, 0.28))
+			_eyes.draw_texture_rect(GLOW, Rect2(-19.0, -16.0, 38.0, 32.0), false, Color(1.0, 0.82, 0.35))
+			_eyes.draw_texture_rect(GLOW, Rect2(-9.0, -9.0, 18.0, 18.0), false, Color(1.0, 0.97, 0.8))
+			_eyes.draw_set_transform(eye + (_spot * size - eye).normalized() * 2.5, 0.0, Vector2(0.24, maxf(blink, 0.06)) * scale_by)
+			_eyes.draw_circle(Vector2.ZERO, 9.0, Color(0.03, 0.01, 0.02), true, -1.0, true)
 	_eyes.draw_set_transform(Vector2.ZERO)
 
 
+## The card looks exactly like the real result, until its words change and its stars drop off.
 func _draw_card() -> void:
 	var is_joke: bool = _card_time > CARD_TIME
 	var age: float = _card_time - CARD_TIME if is_joke else _card_time
-	var grown: float = minf(age / 0.16, 1.0)
-	grown = 1.0 + 0.25 * sin(grown * PI) if is_joke else grown * (1.0 + 0.3 * sin(grown * PI))
+	var shown: float = 1.0 if is_joke else smoothstep(0.0, 1.0, minf(age / 0.25, 1.0))
 	var leave: float = clampf((age - CARD_STAY) / 0.3, 0.0, 1.0) if is_joke else 0.0
-	var tilt: float = -0.09 + 0.05 * sin(_time * 24.0) * maxf(1.0 - age * 2.0, 0.0) if is_joke else 0.0
-	var middle := Vector2(_card.size.x * 0.5, 285.0 - 420.0 * leave * leave)
-	_card.draw_set_transform(middle, tilt, Vector2.ONE * maxf(grown, 0.01))
+	# The moment of the joke goes through the card like a blow.
+	var jolt: float = 9.0 * sin(age * 70.0) * maxf(1.0 - age * 5.0, 0.0) if is_joke else 0.0
+	var alpha: float = shown * (1.0 - leave)
+	var middle := Vector2(_card.size.x * 0.5 + jolt, 285.0 + 14.0 * (1.0 - shown) - 40.0 * leave)
+	_card.draw_set_transform(middle)
 	var half: Vector2 = CARD_SIZE * 0.5
-	_card.draw_style_box(_create_box(OUTLINE), Rect2(-half - Vector2(7.0, 7.0), CARD_SIZE + Vector2(14.0, 14.0)))
-	_card.draw_style_box(_create_box(Color("ff7a9a") if is_joke else Color("fff3d6")), Rect2(-half, CARD_SIZE))
-	var text: String = "JUST KIDDING!" if is_joke else "LEVEL COMPLETE!"
-	_card.draw_string(font, Vector2(-half.x, 58.0), text, HORIZONTAL_ALIGNMENT_CENTER, CARD_SIZE.x, 62, Color.WHITE if is_joke else Color("5a3a7a"))
+	var plate: StyleBoxFlat = _create_box(Color(PLATE, PLATE.a * alpha))
+	plate.border_color = Color(INK, 0.14 * alpha)
+	plate.set_border_width_all(1)
+	_card.draw_style_box(plate, Rect2(-half, CARD_SIZE))
+	var text: String = "JUST KIDDING" if is_joke else "MISSION COMPLETE"
+	_card.draw_string(HEADING, Vector2(-half.x, 62.0), text, HORIZONTAL_ALIGNMENT_CENTER, CARD_SIZE.x, 46, Color(INK, alpha))
 	for index: int in 3:
-		var at := Vector2((index - 1) * 96.0, -52.0 - (12.0 if index == 1 else 0.0))
+		var at := Vector2((index - 1) * 86.0, -36.0 - (6.0 if index == 1 else 0.0))
+		var light: float = alpha
 		if is_joke:
-			# The stars fall off, one after the other.
+			# The stars fall off, one after the other, and go out.
 			var falling: float = maxf(age - index * 0.09, 0.0)
-			at += Vector2((index - 1) * 160.0 * falling, 1500.0 * falling * falling - 420.0 * falling)
-		_draw_star(at, 45.0, OUTLINE)
-		_draw_star(at, 37.0, Color("ffce3a"))
+			at += Vector2((index - 1) * 60.0 * falling, 1500.0 * falling * falling - 180.0 * falling)
+			light = alpha * maxf(1.0 - falling * 1.6, 0.0)
+		_draw_star(at, 30.0, Color(GOLD, light))
 	_card.draw_set_transform(Vector2.ZERO)
 
 
 func _draw_star(at: Vector2, radius: float, color: Color) -> void:
 	var outline := PackedVector2Array()
 	for index: int in 10:
-		outline.append(at + Vector2.from_angle(-PI * 0.5 + PI * index / 5.0) * radius * (1.0 if index % 2 == 0 else 0.52))
+		outline.append(at + Vector2.from_angle(-PI * 0.5 + PI * index / 5.0) * radius * (1.0 if index % 2 == 0 else 0.44))
 	_card.draw_colored_polygon(outline, color)
 
 
 func _create_box(color: Color) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = color
-	box.set_corner_radius_all(38)
+	box.set_corner_radius_all(6)
 	return box

@@ -5,7 +5,8 @@ extends RefCounted
 ## Shapes, colours and triangles are prepared once. A frame only moves points, and everything is one draw call,
 ## so a detailed hero costs a phone hardly more than a simple one.
 
-const OUTLINE_WIDTH: float = 1.15
+const PAINT: Shader = preload("res://shaders/hero.gdshader")
+const OUTLINE_WIDTH: float = 0.42
 ## Where the light comes from. Every part has a soft shadow on the other side.
 const SHADOW := Vector2(1.5, -1.9)
 const GLEAM := Vector2(-0.8, 0.9)
@@ -18,11 +19,22 @@ var _indices := PackedInt32Array()
 var _count: int = 0
 var _strips: Array[PackedVector2Array] = []
 var _points := PackedVector2Array()
+## How far every point leans away from the viewer, for the light. See [member PAINT].
+var _leans: Array[PackedVector2Array] = []
+var _turned_leans := PackedVector2Array()
+
+
+## The light on a hero, in the colour of a world.
+static func create_paint(air: Color = Color(1.0, 1.0, 1.0, 0.0)) -> ShaderMaterial:
+	var paint := ShaderMaterial.new()
+	paint.shader = PAINT
+	paint.set_shader_parameter(&"air", air)
+	return paint
 
 
 ## The colour of the line around a part: a deep tone of its own colour looks softer than black.
 static func ink(color: Color) -> Color:
-	return Color(color.darkened(0.64).lerp(Color("35204d"), 0.42), 1.0)
+	return Color(color.darkened(0.62).lerp(Color("35204d"), 0.3), 1.0)
 
 
 ## The colour of a part where the light does not reach.
@@ -89,50 +101,42 @@ func add(bone: int, shape: PackedVector2Array, color: Color, outline: float = OU
 
 func add_shaded(bone: int, shape: PackedVector2Array, color: Color, depth: float = 1.0) -> void:
 	add_plain(bone, shape, color.lightened(0.07), color.darkened(0.05))
-	add_crescent(bone, shape, SHADOW * depth, dim(color, 0.72))
-	add_crescent(bone, shape, GLEAM * depth, Color(color.lightened(0.42), 0.7))
+	add_crescent(bone, shape, SHADOW * depth, dim(color, 0.3))
+	add_crescent(bone, shape, GLEAM * depth, Color(color.lightened(0.42), 0.22))
 
 
 ## The rim of a shape that a moved copy of it does not cover.
 func add_crescent(bone: int, shape: PackedVector2Array, by: Vector2, color: Color) -> void:
 	for rim: PackedVector2Array in Geometry2D.clip_polygons(shape, Transform2D(0.0, by) * shape):
 		if not Geometry2D.is_polygon_clockwise(rim):
-			_try_plain(bone, rim, color)
+			_try_plain(bone, rim, color, _measure(shape))
 
 
 ## Fills only what lies within another shape, such as the shadow of hair on a face.
 func add_within(bone: int, shape: PackedVector2Array, within: PackedVector2Array, color: Color) -> void:
 	for piece: PackedVector2Array in Geometry2D.intersect_polygons(shape, within):
-		_try_plain(bone, piece, color)
+		_try_plain(bone, piece, color, _measure(within))
 
 
 ## Several shapes that grow together, such as hair: one line around all of them, and one light over all of them.
 func add_mass(bone: int, shapes: Array[PackedVector2Array], color: Color, outline: float = OUTLINE_WIDTH) -> void:
-	var from: float = INF
-	var to: float = -INF
+	var frame: Rect2 = _measure(shapes[0])
 	for shape: PackedVector2Array in shapes:
 		add_edge(bone, shape, color, outline)
-		for point: Vector2 in shape:
-			from = minf(from, point.y)
-			to = maxf(to, point.y)
+		frame = frame.merge(_measure(shape))
 	for shape: PackedVector2Array in shapes:
-		_fill(bone, shape, color.lightened(0.12), dim(color, 0.42), from, to)
+		_fill(bone, shape, color.lightened(0.12), dim(color, 0.42), frame)
 
 
 func add_edge(bone: int, shape: PackedVector2Array, color: Color, width: float = OUTLINE_WIDTH) -> void:
 	var line: Color = ink(color)
 	for grown: PackedVector2Array in Geometry2D.offset_polygon(shape, width, Geometry2D.JOIN_ROUND):
 		if not Geometry2D.is_polygon_clockwise(grown):
-			_try_plain(bone, grown, line)
+			_try_plain(bone, grown, line, _measure(shape))
 
 
 func add_plain(bone: int, shape: PackedVector2Array, top: Color, bottom: Color) -> void:
-	var from: float = INF
-	var to: float = -INF
-	for point: Vector2 in shape:
-		from = minf(from, point.y)
-		to = maxf(to, point.y)
-	_fill(bone, shape, top, bottom, from, to)
+	_fill(bone, shape, top, bottom, _measure(shape))
 
 
 ## A very thin shape, which may be too thin to have an area.
@@ -140,8 +144,8 @@ func add_sliver(bone: int, shape: PackedVector2Array, color: Color) -> void:
 	_try_plain(bone, shape, color)
 
 
-## Reserves a strip of [param columns] points side by side, with a colour for every point. Returns its number for [method bend].
-func add_strip(columns: int, colors: PackedColorArray) -> int:
+## Reserves a strip of [param columns] points side by side, with a colour and a lean for every point. Returns its number for [method bend].
+func add_strip(columns: int, colors: PackedColorArray, leans: PackedVector2Array) -> int:
 	var triangles := PackedInt32Array()
 	@warning_ignore("integer_division")
 	var nodes: int = colors.size() / columns
@@ -152,7 +156,7 @@ func add_strip(columns: int, colors: PackedColorArray) -> int:
 	var shape := PackedVector2Array()
 	shape.resize(colors.size())
 	_strips.append(shape)
-	_append(-_strips.size(), shape, colors, triangles)
+	_append(-_strips.size(), shape, colors, triangles, leans)
 	return _strips.size() - 1
 
 
@@ -162,17 +166,21 @@ func bend(strip: int, points: PackedVector2Array) -> void:
 
 func pose(bones: Array[Transform2D]) -> void:
 	_points.clear()
+	_turned_leans.clear()
 	for index: int in _parts.size():
 		var bone: int = _bones[index]
 		if bone >= 0:
-			_points.append_array(bones[bone] * _parts[index])
+			var place: Transform2D = bones[bone]
+			_points.append_array(place * _parts[index])
+			_turned_leans.append_array(Transform2D(place.x.normalized(), place.y.normalized(), Vector2.ZERO) * _leans[index])
 		else:
 			_points.append_array(_strips[-bone - 1])
+			_turned_leans.append_array(_leans[index])
 
 
 func draw_on(canvas: CanvasItem) -> void:
 	if _points.size() == _count and _count > 0:
-		RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), _indices, _points, _colors)
+		RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), _indices, _points, _colors, _turned_leans)
 
 
 func get_point_count() -> int:
@@ -183,34 +191,55 @@ static func _bulge(start: float, middle: float, end: float, share: float) -> flo
 	return lerpf(start, middle, share * 2.0) if share < 0.5 else lerpf(middle, end, share * 2.0 - 1.0)
 
 
+static func _measure(shape: PackedVector2Array) -> Rect2:
+	var frame := Rect2(shape[0], Vector2.ZERO)
+	for point: Vector2 in shape:
+		frame = frame.expand(point)
+	return frame
+
+
+## Every part is round like an egg. One that is much longer than wide is round like a pipe.
+static func _lean(shape: PackedVector2Array, frame: Rect2) -> PackedVector2Array:
+	var leans := PackedVector2Array()
+	leans.resize(shape.size())
+	if not frame.has_area():
+		return leans
+	var half: Vector2 = frame.size * 0.5
+	var share := Vector2(minf(half.y / half.x, 1.0), minf(half.x / half.y, 1.0))
+	for index: int in shape.size():
+		leans[index] = (shape[index] - frame.get_center()) / half * share
+	return leans
+
+
 ## A tightly bent strand can cross itself. Growing it by a hair's breadth sorts that out.
-func _fill(bone: int, shape: PackedVector2Array, top: Color, bottom: Color, from: float, to: float) -> void:
+func _fill(bone: int, shape: PackedVector2Array, top: Color, bottom: Color, frame: Rect2) -> void:
 	var triangles: PackedInt32Array = Geometry2D.triangulate_polygon(shape)
 	if not triangles.is_empty():
-		_append(bone, shape, OrganicShape.vertical_gradient(shape, top, bottom, from, to), triangles)
+		_append(bone, shape, OrganicShape.vertical_gradient(shape, top, bottom, frame.position.y, frame.end.y), triangles, _lean(shape, frame))
 		return
 	for piece: PackedVector2Array in Geometry2D.offset_polygon(shape, 0.03, Geometry2D.JOIN_ROUND):
 		var clean: PackedInt32Array = Geometry2D.triangulate_polygon(piece)
 		if not clean.is_empty() and not Geometry2D.is_polygon_clockwise(piece):
-			_append(bone, piece, OrganicShape.vertical_gradient(piece, top, bottom, from, to), clean)
+			_append(bone, piece, OrganicShape.vertical_gradient(piece, top, bottom, frame.position.y, frame.end.y), clean, _lean(piece, frame))
 
 
 ## Cutting shapes can leave slivers that have no area. Nobody misses them.
-func _try_plain(bone: int, shape: PackedVector2Array, color: Color) -> void:
+func _try_plain(bone: int, shape: PackedVector2Array, color: Color, frame := Rect2()) -> void:
 	var triangles: PackedInt32Array = Geometry2D.triangulate_polygon(shape)
 	if triangles.is_empty():
 		return
 	var colors := PackedColorArray()
 	colors.resize(shape.size())
 	colors.fill(color)
-	_append(bone, shape, colors, triangles)
+	_append(bone, shape, colors, triangles, _lean(shape, frame))
 
 
-func _append(bone: int, shape: PackedVector2Array, colors: PackedColorArray, triangles: PackedInt32Array) -> void:
+func _append(bone: int, shape: PackedVector2Array, colors: PackedColorArray, triangles: PackedInt32Array, leans: PackedVector2Array) -> void:
 	assert(not triangles.is_empty(), "A part of a hero crosses itself")
 	for index: int in triangles:
 		_indices.append(_count + index)
 	_parts.append(shape)
 	_bones.append(bone)
+	_leans.append(leans)
 	_colors.append_array(colors)
 	_count += shape.size()

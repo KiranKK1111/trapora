@@ -151,6 +151,19 @@ func test_progress_continues_after_closing_the_game() -> void:
 	assert_eq(_session.get_attempt().deaths, 4)
 
 
+func test_app_opens_on_the_title_out_of_the_dark() -> void:
+	_main.free()
+	_main = _create_main()
+	add_child_autofree(_main)
+	var cover: ColorRect = _main.get_node("%ScreenTransition/%Cover")
+	assert_true(cover.visible, "Nothing half finished is shown")
+	assert_false(ProjectSettings.get_setting("application/boot_splash/show_image") as bool, "No picture comes before the title")
+	assert_eq((cover.material as ShaderMaterial).get_shader_parameter(&"cover_color") as Color, ProjectSettings.get_setting("application/boot_splash/bg_color") as Color)
+	await wait_seconds(Main.WELCOME_TIME + 0.3)
+	assert_false(cover.visible)
+	assert_true((_main.get_node("TitleScreen") as TitleScreen).visible)
+
+
 func test_finished_level_is_saved_as_the_next_one() -> void:
 	_session.get_attempt().collected = [0, 1, 2]
 	_session.level_completed.emit(_session.get_attempt())

@@ -20,6 +20,9 @@ complete level: if it fails, the version has to be raised.
    is water, in worlds with lakes some of it. The kind of water (`Water.DRY`, `LAKES`, `SEA`) belongs to the world and is part of the level code.
    Two laps show the trick of the world (`WorldTrickPassage`), at night and in a storm two more a danger of the weather.
    Every fifth level is laid out by the rules of `SpecialMission` instead; every 25th gets the arena of a ruler as its `finale`.
+   Every lap follows a `LapArc`, one of four shapes written by hand: a slow climb, two peaks with a valley, a long calm before an ambush, or
+   trouble from the first step. Along the arc the passages get between half and a little more than the difficulty of the level, tricks are dealt
+   only where the arc is high, and after a peak the player finds open ground and something to collect. The last lap of a level always climbs to its end.
 4. `LevelStructureValidator` checks the lap: bounds, overlaps, safe start.
 5. `RouteFinder` plays each lap twice: once as a newcomer meets it, once with the tricks of
    somebody who has died in it. If one of them has no way through, the lap is laid out again from the next seed, up to 6 times.
@@ -50,7 +53,12 @@ What it does not prove: that a lap is fun, or that its difficulty feels right. P
 The likely moves, running and a full jump, are tried first at every place. The others follow only when the search gets stuck. That made it three times as fast
 without losing a level.
 
-## Measured on the development PC, 2026-12-26
+## Measured on the development PC, 2026-12-27
+
+48 levels of generator version 8, with the arcs, from fresh seeds, levels 1 to 60: none invalid, one lap laid out again, no simple laps needed. The proven routes take
+84 to 215 s, 162 s on average. Creating a level alone takes 1.4 s on average and 3.5 s at most, with four of them at the same time.
+
+## Measured on the development PC, 2026-12-26, before the arcs
 
 64 levels of generator version 7 from a fresh seed, 1 to 56 and eight more up to 501: none invalid, one lap laid out again, no simple laps needed. The proven routes
 take 86 to 256 s: 86 to 160 s in special missions, 121 to 256 s in all others, with the visits to other worlds. Creating a level alone takes 0.2 to 2.5 s on the PC with four threads. While

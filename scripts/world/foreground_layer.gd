@@ -56,7 +56,14 @@ func _draw_drips(x: float) -> void:
 
 
 func _draw_gears(x: float) -> void:
-	DecorPainter.add_gear(_batch, Vector2(x, -36.0), _rng.randf_range(70.0, 112.0), 11, _rng.randf(), color, color.lightened(0.08))
+	var center := Vector2(x, -36.0)
+	var radius: float = _rng.randf_range(70.0, 112.0)
+	var turn: float = _rng.randf()
+	for tooth: int in 11:
+		var way := Vector2.from_angle(turn + TAU * tooth / 11.0)
+		var side: Vector2 = way.orthogonal() * radius * 0.17
+		_batch.add(PackedVector2Array([center + way * radius * 0.8 + side * 1.35, center + way * radius * 1.2 + side, center + way * radius * 1.2 - side, center + way * radius * 0.8 - side * 1.35]), color)
+	_batch.add(OrganicShape.ellipse(center, Vector2.ONE * radius, 0.0, 28), color)
 
 
 func _draw_spikes(x: float) -> void:

@@ -19,6 +19,8 @@ var is_rich: bool = true:
 		_glow.environment = _environment if value else null
 		if is_inside_tree():
 			_smooth_edges()
+		if _backdrop != null:
+			_grade()
 
 var _backdrop: Node
 var _front: Node2D
@@ -67,8 +69,24 @@ func show_world(theme: WorldTheme, variation: int, weather: WeatherLayer.Kind = 
 	if weather != WeatherLayer.Kind.CLEAR:
 		_add_weather(weather)
 	_front = _create_front(theme, variation)
+	_grade()
 	_front.visible = is_rich
 	add_child(_front)
+
+
+## Reads the mood of the world from its sky, and gives it to everything that is drawn.
+func _grade() -> void:
+	var sky: CanvasItem = _backdrop.find_child("Sky", true, false) as CanvasItem
+	var paint: ShaderMaterial = sky.material as ShaderMaterial if sky != null else null
+	var top: Color = paint.get_shader_parameter(&"top_color") if paint != null else Color("1b1840")
+	var horizon: Color = paint.get_shader_parameter(&"horizon_color") if paint != null else Color("c9b6d8")
+	var shadow := Color.from_hsv(top.h, clampf(top.s * 1.15, 0.35, 0.8), minf(top.v, 0.5) * 0.3)
+	var light := Color.from_hsv(horizon.h, clampf(horizon.s * 1.1, 0.12, 0.6), clampf(horizon.v, 0.8, 1.0))
+	var air := Color.from_hsv(horizon.h, horizon.s * 0.8, clampf(horizon.v * 0.86, 0.4, 0.8))
+	WorldLight.set_grade(shadow, light, air, 0.55, 0.55, 0.5)
+	var dusk := Color.from_hsv(top.h, minf(top.s, 0.5) * 0.8, 1.0) * 0.3
+	# The light on edges costs a second look at every picture, so plain graphics leave it out.
+	WorldLight.set_dusk(dusk, 0.4, Color(light, 0.42 if is_rich else 0.0), Vector2(0.5, -0.86))
 
 
 func _add_weather(weather: WeatherLayer.Kind) -> void:

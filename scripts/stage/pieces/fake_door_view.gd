@@ -1,6 +1,6 @@
 class_name FakeDoorView
 extends PieceView
-## The exit or a lantern, down to the last detail. Until it cannot stop laughing.
+## The exit or a lantern, down to the last detail. Until something in it cannot stop laughing.
 
 const LEAVE_TIME: float = 0.35
 
@@ -29,4 +29,4 @@ func sync(delta: float) -> void:
 func _draw() -> void:
 	var time: float = (model as FakeDoorModel).time
 	if time >= 0.0 and time < FakeDoorModel.LAUGH_TIME:
-		DoorFace.draw(self, _door.position + (LapLantern.LAMP if _is_lantern else Vector2(0.0, -52.0)), Vector2.LEFT, absf(sin(time * 17.0)))
+		DoorFace.draw(self, _door.position + (LapLantern.LAMP if _is_lantern else Vector2(0.0, -48.0)), Vector2(14.0, 17.0) if _is_lantern else Vector2(24.0, 42.0), Vector2.LEFT, absf(sin(time * 17.0)))

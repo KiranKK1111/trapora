@@ -12,17 +12,29 @@ const HAZE_FULL_Y: float = 860.0
 const BASE_Y: float = 880.0
 ## Tall screens show more above and below the level.
 const ABOVE_SCREEN: float = -900.0
+const SCENE: Shader = preload("res://shaders/scenery.gdshader")
 
 @export var color: Color
 ## Colour near the ground, where mist gathers.
 @export var haze: Color
 @export var layer_seed: int = 1
 
+## How far behind the level the layer lies: 0 just behind it, 1 at the sky. It follows from how slowly the layer moves.
+var depth: float = 0.0
+
 var _rng := RandomNumberGenerator.new()
 var _batch: PolygonBatch
 
 
 func _ready() -> void:
+	var frame: Parallax2D = get_parent() as Parallax2D
+	if frame != null:
+		depth = clampf(1.0 - frame.scroll_scale.x, 0.0, 1.0)
+	if material == null:
+		var paint := ShaderMaterial.new()
+		paint.shader = SCENE
+		paint.set_shader_parameter(&"depth", depth)
+		material = paint
 	_rng.seed = layer_seed
 	_place_pictures()
 
@@ -48,7 +60,7 @@ func _place_pictures() -> void:
 func _add_pictures(sheet: StringName, settings: Dictionary[StringName, Variant], haze_from: float) -> SpriteBatch:
 	var paint: Dictionary[StringName, Variant] = {
 		&"wood": color.lightened(0.18), &"leaf": color.lightened(0.18), &"accent": haze, &"haze": haze,
-		&"haze_from": haze_from, &"haze_to": HAZE_FULL_Y + 60.0, &"shade": Color(color.darkened(0.45), 0.5),
+		&"haze_from": haze_from, &"haze_to": HAZE_FULL_Y + 60.0, &"shade": Color(color.darkened(0.45), 0.5), &"depth": depth,
 	}
 	paint.merge(settings, true)
 	var batch := SpriteBatch.new(sheet)

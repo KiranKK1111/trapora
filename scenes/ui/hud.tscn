@@ -17,7 +17,7 @@
 
 [sub_resource type="Gradient" id="shade"]
 offsets = PackedFloat32Array(0, 0.55, 1)
-colors = PackedColorArray(0.05, 0.05, 0.16, 0.5, 0.05, 0.05, 0.16, 0.24, 0.05, 0.05, 0.16, 0)
+colors = PackedColorArray(0.01, 0.012, 0.03, 0.62, 0.01, 0.012, 0.03, 0.26, 0.01, 0.012, 0.03, 0)
 
 [sub_resource type="GradientTexture2D" id="shade_texture"]
 gradient = SubResource("shade")
@@ -61,15 +61,13 @@ mouse_filter = 2
 theme_override_constants/separation = 2
 
 [node name="Row" type="HBoxContainer" parent="TopBar/Column"]
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 72)
 mouse_filter = 2
 theme_override_constants/separation = 16
 
 [node name="LevelLabel" type="Label" parent="TopBar/Column/Row"]
 unique_name_in_owner = true
-theme_override_colors/font_outline_color = Color(0.09, 0.08, 0.2, 0.7)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 26
 
 [node name="LapBar" type="Control" parent="TopBar/Column/Row"]
 unique_name_in_owner = true
@@ -79,18 +77,14 @@ script = ExtResource("lap_bar")
 [node name="LevelTitle" type="Label" parent="TopBar/Column/Row"]
 unique_name_in_owner = true
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1, 0.8, 0.45, 1)
-theme_override_colors/font_outline_color = Color(0.09, 0.08, 0.2, 0.7)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 44
+theme_override_colors/font_color = Color(1, 0.8, 0.36, 1)
+theme_override_font_sizes/font_size = 26
 
 [node name="ScoreLabel" type="Label" parent="TopBar/Column/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(170, 0)
-theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
-theme_override_colors/font_outline_color = Color(0.09, 0.08, 0.2, 0.7)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 48
+custom_minimum_size = Vector2(120, 0)
+theme_override_colors/font_color = Color(1, 0.8, 0.36, 1)
+theme_override_font_sizes/font_size = 30
 horizontal_alignment = 2
 
 [node name="Gap" type="Control" parent="TopBar/Column/Row"]
@@ -98,7 +92,7 @@ custom_minimum_size = Vector2(22, 0)
 mouse_filter = 2
 
 [node name="Glimmer" type="TextureRect" parent="TopBar/Column/Row"]
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 texture = ExtResource("glimmer")
 expand_mode = 1
@@ -106,13 +100,11 @@ stretch_mode = 5
 
 [node name="GlimmerLabel" type="Label" parent="TopBar/Column/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(150, 0)
-theme_override_colors/font_outline_color = Color(0.09, 0.08, 0.2, 0.7)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 44
+custom_minimum_size = Vector2(104, 0)
+theme_override_font_sizes/font_size = 26
 
 [node name="Ghost" type="TextureRect" parent="TopBar/Column/Row"]
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 texture = ExtResource("ghost")
 expand_mode = 1
@@ -120,14 +112,12 @@ stretch_mode = 5
 
 [node name="DeathsLabel" type="Label" parent="TopBar/Column/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(60, 0)
-theme_override_colors/font_outline_color = Color(0.09, 0.08, 0.2, 0.7)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 44
+custom_minimum_size = Vector2(44, 0)
+theme_override_font_sizes/font_size = 26
 
 [node name="PauseButton" type="Button" parent="TopBar/Column/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(96, 96)
+custom_minimum_size = Vector2(72, 72)
 focus_mode = 0
 theme_type_variation = &"RoundButton"
 icon = ExtResource("pause")
@@ -145,10 +135,8 @@ script = ExtResource("power")
 [node name="PowerName" type="Label" parent="TopBar/Column/PowerRow"]
 unique_name_in_owner = true
 modulate = Color(1, 1, 1, 0)
-theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
-theme_override_colors/font_outline_color = Color(0.09, 0.08, 0.2, 0.8)
-theme_override_constants/outline_size = 12
-theme_override_font_sizes/font_size = 40
+theme_override_colors/font_color = Color(1, 0.8, 0.36, 1)
+theme_override_font_sizes/font_size = 24
 
 [node name="Banner" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
@@ -158,22 +146,18 @@ anchor_right = 1.0
 offset_top = 215.0
 mouse_filter = 2
 theme = ExtResource("theme")
-theme_override_constants/separation = -6
+theme_override_constants/separation = 6
 
 [node name="WorldName" type="Label" parent="Banner"]
 unique_name_in_owner = true
 theme_type_variation = &"Heading"
-theme_override_colors/font_outline_color = Color(0.09, 0.08, 0.2, 0.75)
-theme_override_constants/outline_size = 22
-theme_override_font_sizes/font_size = 128
+theme_override_font_sizes/font_size = 92
 horizontal_alignment = 1
 
 [node name="BannerLine" type="Label" parent="Banner"]
 unique_name_in_owner = true
-theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
-theme_override_colors/font_outline_color = Color(0.09, 0.08, 0.2, 0.75)
-theme_override_constants/outline_size = 14
-theme_override_font_sizes/font_size = 52
+theme_override_colors/font_color = Color(1, 0.8, 0.36, 1)
+theme_override_font_sizes/font_size = 26
 horizontal_alignment = 1
 
 [node name="ErrorLabel" type="Label" parent="."]
@@ -210,8 +194,8 @@ script = ExtResource("stars")
 
 [node name="ResultScore" type="Label" parent="ResultCard/Column"]
 unique_name_in_owner = true
-theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
-theme_override_font_sizes/font_size = 84
+theme_override_colors/font_color = Color(1, 0.8, 0.36, 1)
+theme_override_font_sizes/font_size = 64
 horizontal_alignment = 1
 
 [node name="Facts" type="HBoxContainer" parent="ResultCard/Column"]
@@ -219,7 +203,7 @@ theme_override_constants/separation = 14
 alignment = 1
 
 [node name="Clock" type="TextureRect" parent="ResultCard/Column/Facts"]
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 texture = ExtResource("clock")
 expand_mode = 1
@@ -227,13 +211,13 @@ stretch_mode = 5
 
 [node name="ResultTime" type="Label" parent="ResultCard/Column/Facts"]
 unique_name_in_owner = true
-theme_override_font_sizes/font_size = 46
+theme_override_font_sizes/font_size = 28
 
 [node name="Gap" type="Control" parent="ResultCard/Column/Facts"]
 custom_minimum_size = Vector2(40, 0)
 
 [node name="Glimmer" type="TextureRect" parent="ResultCard/Column/Facts"]
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 texture = ExtResource("glimmer")
 expand_mode = 1
@@ -241,13 +225,13 @@ stretch_mode = 5
 
 [node name="ResultGlimmers" type="Label" parent="ResultCard/Column/Facts"]
 unique_name_in_owner = true
-theme_override_font_sizes/font_size = 46
+theme_override_font_sizes/font_size = 28
 
 [node name="SecondGap" type="Control" parent="ResultCard/Column/Facts"]
 custom_minimum_size = Vector2(40, 0)
 
 [node name="Ghost" type="TextureRect" parent="ResultCard/Column/Facts"]
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 texture = ExtResource("ghost")
 expand_mode = 1
@@ -255,18 +239,18 @@ stretch_mode = 5
 
 [node name="ResultDeaths" type="Label" parent="ResultCard/Column/Facts"]
 unique_name_in_owner = true
-theme_override_font_sizes/font_size = 46
+theme_override_font_sizes/font_size = 28
 
 [node name="ResultReward" type="Label" parent="ResultCard/Column"]
 unique_name_in_owner = true
 visible = false
-theme_override_colors/font_color = Color(1, 0.62, 0.78, 1)
-theme_override_font_sizes/font_size = 48
+theme_override_colors/font_color = Color(1, 0.8, 0.36, 1)
+theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
 
 [node name="NextLabel" type="Label" parent="ResultCard/Column"]
 unique_name_in_owner = true
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 
 [node name="NextBar" type="ProgressBar" parent="ResultCard/Column"]
@@ -291,7 +275,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 theme = ExtResource("theme")
-color = Color(0.05, 0.04, 0.13, 0.72)
+color = Color(0.01, 0.012, 0.03, 0.68)
 
 [node name="Center" type="CenterContainer" parent="PauseOverlay"]
 anchors_preset = 15
@@ -308,7 +292,7 @@ horizontal_alignment = 1
 
 [node name="ResumeButton" type="Button" parent="PauseOverlay/Center/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(460, 124)
+custom_minimum_size = Vector2(380, 84)
 focus_mode = 0
 theme_type_variation = &"PrimaryButton"
 text = "Resume"
@@ -316,21 +300,21 @@ icon = ExtResource("play")
 
 [node name="RestartButton" type="Button" parent="PauseOverlay/Center/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(460, 108)
+custom_minimum_size = Vector2(380, 72)
 focus_mode = 0
 text = "Restart level"
 icon = ExtResource("replay")
 
 [node name="SettingsButton" type="Button" parent="PauseOverlay/Center/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(460, 108)
+custom_minimum_size = Vector2(380, 72)
 focus_mode = 0
 text = "Settings"
 icon = ExtResource("settings")
 
 [node name="MenuButton" type="Button" parent="PauseOverlay/Center/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(460, 108)
+custom_minimum_size = Vector2(380, 72)
 focus_mode = 0
 text = "Main menu"
 icon = ExtResource("home")

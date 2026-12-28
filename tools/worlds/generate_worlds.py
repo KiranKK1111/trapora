@@ -256,7 +256,7 @@ WORLDS = {
     "thunderpeak": dict(
         title="Thunderpeak", song="storm", decor="storm", ground=BRICKS, frame=SPIKES,
         sky=("0e1530", "2f4066", "8a9ab8", "dff0ff", (640, 330), 50), sky_more=dict(halo=.55),
-        layers=[(.05, mountains("4a5a80", "8292b0", 380, 230, "dcecff/.5")), (.1, clouds("3a4668/.95", "6a7898/.8", 220, 400, 190, 420), -16), (.2, spires("33405f", "6a7a9a", "8fd8ff/.8", 560, 420)), (.33, clouds("25304c/.9", "4f5f80/.7", 620, 760, 170, 430), -22), (.48, spires("18203a", "44527a", "b8a0ff/.8", 480, 620))],
+        layers=[(.05, mountains("4a5a80", "8292b0", 380, 230, "dcecff/.5")), (.1, clouds("3a4668/.95", "6a7898/.8", 220, 400, 190, 420), -16), (.2, spires("33405f", "6a7a9a", "8fd8ff/.8", 560, 420)), (.33, clouds("5c6e8f/.5", "8fa1bf/.6", 480, 600, 170, 430), -22), (.48, spires("18203a", "44527a", "b8a0ff/.8", 480, 620))],
         air=("rain", "c8e0ff/.5"), mist="a8b8d8", depths="0a1024",
         accent="8fe4ff", light="b0d0ff/.4", body=("414a66", "161a2c"), stone="69748f", cover=("3f6f8a", "a0d8e8"), roots="2c3348",
         thorn=("520a1c", "ff4a4a"), mushroom="ffd23f", door=("232a44", "8fa8e0", "ffffff", "8fe4ff")),

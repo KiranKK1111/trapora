@@ -1,9 +1,9 @@
 class_name BuoyView
 extends PieceView
-## A cheerful balloon with a board on its back, or a hole full of sand that has time.
+## A balloon with a board on its back, or a hole full of sand that has time.
 
-const EDGE := FoodPainter.OUTLINE
-const COLORS: Array[Color] = [Color("ff6f8f"), Color("ffb03a"), Color("5fc8ff"), Color("8fdc6a"), Color("b98aff")]
+const STRING := Color("c8b48c")
+const COLORS: Array[Color] = [Color("e04a5e"), Color("e8952a"), Color("3f9ad8"), Color("5fae4a"), Color("8f62d8")]
 
 var _color: Color
 var _wear: float = 0.0
@@ -21,43 +21,28 @@ func _draw() -> void:
 		if model.spec.cells.end.y >= Playfield.ROWS:
 			_add_sand(batch, buoy)
 		else:
-			_add_cloud(batch, buoy)
+			_draw_cushion(buoy)
 	elif buoy.state == BuoyModel.State.GONE:
 		_add_shreds(batch, buoy)
 	else:
-		_add_balloon(batch, buoy)
+		_draw_balloon(buoy)
 	batch.draw_on(self)
 
 
-func _add_balloon(batch: PolygonBatch, buoy: BuoyModel) -> void:
+func _draw_balloon(buoy: BuoyModel) -> void:
 	var width: float = model.rect.size.x
-	var middle := Vector2(width * 0.5, 0.0)
 	_wear = clampf(buoy.shift / (absf(model.spec.travel.y) * Playfield.CELL), 0.0, 1.0)
 	var swell: float = 1.0 + 0.16 * _wear + (0.02 * sin(_time * 40.0) if _wear > 0.6 else 0.0)
-	var radii := Vector2(width * 0.5, 40.0) * swell
-	var body: Vector2 = middle + Vector2(0.0, 7.0 + radii.y * 0.92)
-	var color: Color = _color.lerp(Color("ff3a3a"), _wear * 0.6)
-	# A tail of string with a tag, and a knot.
-	var knot: Vector2 = body + Vector2(0.0, radii.y)
+	var radii := Vector2(width * 0.5, 42.0) * swell
+	var body := Vector2(width * 0.5, 7.0 + radii.y * 0.92)
+	var knot: Vector2 = body + Vector2(0.0, radii.y * 1.1)
 	var line := PackedVector2Array()
 	for index: int in 9:
 		line.append(knot + Vector2(sin(_time * 2.6 + index * 0.7) * index * 1.3, index * 9.0))
-	batch.add_polyline(line, EDGE, 3.0)
-	batch.add(PackedVector2Array([knot + Vector2(-9.0, 11.0), knot + Vector2(0.0, -5.0), knot + Vector2(9.0, 11.0)]), EDGE)
-	batch.add(OrganicShape.ellipse(body, radii + Vector2(4.0, 4.0), 0.0, 36), EDGE)
-	batch.add(OrganicShape.ellipse(body, radii, 0.0, 36), color)
-	batch.add(OrganicShape.ellipse(body + Vector2(0.0, radii.y * 0.36), radii * Vector2(0.86, 0.56), 0.0, 30), color.darkened(0.13))
-	batch.add(OrganicShape.ellipse(body + Vector2(0.0, -4.0), radii * Vector2(0.88, 0.76), 0.0, 32), color)
-	batch.add(OrganicShape.ellipse(body + Vector2(-radii.x * 0.5, -radii.y * 0.38), Vector2(15.0, 8.0), -0.5, 16), Color(1.0, 1.0, 1.0, 0.75))
-	# It gets nervous the higher it goes.
-	for side: float in [-1.0, 1.0]:
-		var eye: Vector2 = body + Vector2(side * 14.0, -3.0)
-		batch.add(OrganicShape.ellipse(eye, Vector2(7.0, 8.0 + 3.0 * _wear), 0.0, 16), Color.WHITE)
-		batch.add(OrganicShape.ellipse(eye + Vector2(0.0, 2.0 - 6.0 * _wear), Vector2(3.4, 4.2 - _wear), 0.0, 12), EDGE)
-	batch.add(OrganicShape.ellipse(body + Vector2(0.0, 14.0), Vector2(6.0, 2.5 + 6.0 * _wear), 0.0, 14), EDGE)
-	batch.add_line(Vector2(2.0, 3.0), Vector2(width - 2.0, 3.0), EDGE, 13.0)
-	batch.add_line(Vector2(5.0, 3.0), Vector2(width - 5.0, 3.0), Color("d99b5c"), 8.0)
-	batch.add_line(Vector2(5.0, 0.8), Vector2(width - 5.0, 0.8), Color("f2c48a"), 2.6)
+	draw_polyline(line, STRING, 2.0, true)
+	# Stretched rubber gets thin: it turns red, lets light through and swells.
+	Sculpture.draw(self, &"balloon", 0, Transform2D(0.02 * sin(_time * 2.0), radii / 0.92, 0.0, body), 1.0, _color.lerp(Color("ff3a30"), _wear * 0.7).lightened(0.1 + 0.15 * _wear))
+	Sculpture.draw(self, &"bench", 0, Transform2D(0.0, Vector2(width / 2.36, 36.0), 0.0, Vector2(width * 0.5, 3.0)), 1.0)
 
 
 func _add_shreds(batch: PolygonBatch, buoy: BuoyModel) -> void:
@@ -91,14 +76,8 @@ func _add_sand(batch: PolygonBatch, buoy: BuoyModel) -> void:
 
 
 ## High above the ground there is no sand, only a cloud that cannot carry much.
-func _add_cloud(batch: PolygonBatch, buoy: BuoyModel) -> void:
+func _draw_cushion(buoy: BuoyModel) -> void:
 	var width: float = model.rect.size.x
 	var press: float = clampf(buoy.shift / 60.0, 0.0, 1.0)
-	var puffs: int = roundi(width / 34.0)
-	for layer: Vector3 in [Vector3(4.0, 0.0, 0.0), Vector3(0.0, 0.0, 1.0), Vector3(-8.0, -5.0, 2.0)]:
-		var color: Color = [EDGE, Color("c9d6f2"), Color.WHITE][int(layer.z)]
-		for index: int in puffs:
-			var share: float = (index + 0.5) / puffs
-			var radius: float = 24.0 + 7.0 * (index * 3 % 2) + 2.0 * sin(_time * 1.8 + index) + layer.x
-			batch.add(OrganicShape.ellipse(Vector2(width * share, 25.0 + layer.y), Vector2(radius * (1.0 + 0.12 * press), radius * (1.0 - 0.2 * press)), 0.0, 22), color)
-	batch.add(OrganicShape.ellipse(Vector2(width * 0.5, 34.0), Vector2(width * 0.4, 10.0), 0.0, 22), Color("dfe8fb"))
+	_draw_puffs(Vector2(width * 0.5, 26.0 + 2.0 * sin(_time * 1.8)), Vector2(width * 0.66 * (1.0 + 0.08 * press), 34.0 * (1.0 - 0.25 * press)),
+			Color("a9b6d2").lerp(_theme.light, 0.3), Color.WHITE, 0.9)

@@ -17,7 +17,8 @@ func _init(p_model: PieceModel, theme: WorldTheme, sheet: StringName, paint: Sha
 	_picture = load(SpriteBatch.FOLDER % sheet)
 	_grid = SpriteBatch.SHEETS[sheet]
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	material = paint
+	if paint != null:
+		material = paint
 
 
 ## A material that bends the picture like a swimming body.

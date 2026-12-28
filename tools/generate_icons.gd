@@ -1,26 +1,17 @@
 extends SceneTree
-## Renders the launcher icons from the SVG sources in assets/icons.
+## Puts the icon for old launchers together. Its two layers come from tools/art/sculpt.gd, pictures icon_front and icon_back.
 
-const FOLDER: String = "res://assets/icons"
+const FOLDER: String = "res://assets/icons/"
 const LEGACY_SIZE: int = 192
 ## Android masks adaptive icons. The legacy icon shows about the same middle part.
-const LEGACY_CROP := Rect2i(48, 48, 336, 336)
+const LEGACY_CROP := Rect2i(66, 66, 300, 300)
 
 
 func _initialize() -> void:
-	var background: Image = _render("icon_background")
-	var foreground: Image = _render("icon_foreground")
-	background.save_png(FOLDER + "/adaptive_background.png")
-	foreground.save_png(FOLDER + "/adaptive_foreground.png")
-	background.blend_rect(foreground, Rect2i(Vector2i.ZERO, foreground.get_size()), Vector2i.ZERO)
-	var icon: Image = background.get_region(LEGACY_CROP)
+	var icon: Image = Image.load_from_file(ProjectSettings.globalize_path(FOLDER + "adaptive_background.png"))
+	var front: Image = Image.load_from_file(ProjectSettings.globalize_path(FOLDER + "adaptive_foreground.png"))
+	icon.blend_rect(front, Rect2i(Vector2i.ZERO, front.get_size()), Vector2i.ZERO)
+	icon = icon.get_region(LEGACY_CROP)
 	icon.resize(LEGACY_SIZE, LEGACY_SIZE, Image.INTERPOLATE_LANCZOS)
-	icon.save_png(FOLDER + "/icon.png")
+	icon.save_png(ProjectSettings.globalize_path(FOLDER + "icon.png"))
 	quit()
-
-
-func _render(file: String) -> Image:
-	var image := Image.new()
-	image.load_svg_from_string(FileAccess.get_file_as_string("%s/%s.svg" % [FOLDER, file]))
-	image.convert(Image.FORMAT_RGBA8)
-	return image

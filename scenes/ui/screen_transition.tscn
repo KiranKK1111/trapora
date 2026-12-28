@@ -6,7 +6,7 @@
 
 [sub_resource type="ShaderMaterial" id="iris"]
 shader = ExtResource("2")
-shader_parameter/cover_color = Color(0.06, 0.055, 0.14, 1)
+shader_parameter/cover_color = Color(0.008, 0.01, 0.025, 1)
 
 [node name="ScreenTransition" type="CanvasLayer"]
 process_mode = 3

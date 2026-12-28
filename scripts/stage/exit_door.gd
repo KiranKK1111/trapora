@@ -1,9 +1,8 @@
 class_name ExitDoor
 extends Node2D
-## The destination: a glowing doorway in a tree stump. The origin is the middle of the doorstep.
+## The destination: a glowing doorway between two trees that grew together. The origin is the middle of the doorstep.
 
 const OPENING := Vector2(50.0, 92.0)
-const FRAME: float = 13.0
 const LIGHT_TEXTURE: Texture2D = preload("res://resources/effects/soft_dot.tres")
 const MOTES: PackedScene = preload("res://scenes/worlds/door_motes.tscn")
 const PORTAL: Shader = preload("res://shaders/portal.gdshader")
@@ -19,6 +18,8 @@ func _init(cell: Vector2i, theme: WorldTheme) -> void:
 	position = Playfield.floor_point(cell)
 	add_child(_create_portal())
 	add_child(_create_light())
+	add_child(Sculpture.create(&"arches", 0, OPENING.x, get_bark(theme)))
+	add_child(Sculpture.create(&"arches", 1, OPENING.x, theme.cover.lerp(theme.cover_highlight, 0.55)))
 	add_child(MOTES.instantiate())
 
 
@@ -30,20 +31,9 @@ func _ready() -> void:
 	pulse.tween_property(halo, ^"modulate:a", 0.38, PULSE_TIME)
 
 
-func _draw() -> void:
-	var outer: PackedVector2Array = _arch(OPENING + Vector2(FRAME * 2.0, FRAME))
-	# Roots spread from the foot of the frame.
-	for side: float in [-1.0, 1.0]:
-		var foot := Vector2(side * (OPENING.x * 0.5 + FRAME * 0.5), -18.0)
-		draw_colored_polygon(OrganicShape.tapered(foot, foot + Vector2(side * 4.0, 12.0), foot + Vector2(side * 24.0, 18.0), 15.0, 4.0, 6), _theme.door_frame)
-	draw_colored_polygon(outer, _theme.door_frame)
-	var edge: PackedVector2Array = _arch(OPENING + Vector2(5.0, 2.5))
-	draw_polyline(edge, _theme.door_frame_edge, 5.0, true)
-	# Two leaves on top make the outline easy to recognise.
-	for side: float in [-1.0, 1.0]:
-		var stem := Vector2(0.0, -OPENING.y - FRAME + 2.0)
-		draw_colored_polygon(OrganicShape.ellipse(stem + Vector2(side * 13.0, -7.0), Vector2(14.0, 6.0), side * -0.45, 16),
-				_theme.cover_highlight if side > 0.0 else _theme.cover)
+## Bark in the colours of a world, light enough to stand out from the ground.
+static func get_bark(theme: WorldTheme) -> Color:
+	return theme.door_frame.lerp(theme.door_frame_edge, 0.45).lightened(0.18)
 
 
 func _create_portal() -> Polygon2D:

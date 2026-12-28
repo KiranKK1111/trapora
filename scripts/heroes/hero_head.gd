@@ -94,16 +94,16 @@ func _add_features() -> void:
 	for index: int in 2:
 		# The far eye is narrower, which turns the face towards the walking direction.
 		var at := Vector2(0.6 + index * 9.6, 2.0)
-		var wide: float = 4.1 - index * 0.8
-		_add_eye(HeroRig.Bone.EYES_OPEN, at, wide, 5.7, index * 2.0 - 1.0)
-		_add_eye(HeroRig.Bone.EYES_WIDE, at, wide + 0.3, 6.5, index * 2.0 - 1.0)
+		var wide: float = 3.1 - index * 0.6
+		_add_eye(HeroRig.Bone.EYES_OPEN, at, wide, 3.9, index * 2.0 - 1.0)
+		_add_eye(HeroRig.Bone.EYES_WIDE, at, wide + 0.3, 4.7, index * 2.0 - 1.0)
 		_mesh.add_plain(HeroRig.Bone.EYES_CLOSED, OrganicShape.tapered(at + Vector2(-wide - 0.6, 1.2), at + Vector2(0.0, 5.2), at + Vector2(wide + 0.2, 1.4), 1.0, 1.4, 8), LASH, LASH)
 		_mesh.add_plain(HeroRig.Bone.EYES_HAPPY, HeroMesh.smooth([at + Vector2(-wide - 0.6, 2.6), at + Vector2(-wide * 0.5, -2.0), at + Vector2(wide * 0.5, -2.2), at + Vector2(wide + 0.5, 2.4), at + Vector2(wide * 0.4, -0.2), at + Vector2(-wide * 0.4, 0.0)]), LASH, LASH)
 		if _hero.has_lashes:
 			for mood: int in [HeroRig.Bone.EYES_CLOSED, HeroRig.Bone.EYES_HAPPY]:
 				var outer: float = index * 2.0 - 1.0
 				_mesh.add_plain(mood, HeroMesh.lock(at + Vector2(outer * wide * 0.7, 2.0), at + Vector2(outer * (wide + 1.4), 2.2), at + Vector2(outer * (wide + 2.4), 0.6), 1.3, 0.2, 4), LASH, LASH)
-		var blush := Color(1.0, 0.36, 0.42, 0.2)
+		var blush := Color(1.0, 0.36, 0.42, 0.1)
 		var cheek: Vector2 = at + Vector2(index * 5.0 - 3.4, 6.6)
 		for size: float in [1.0, 0.62]:
 			_mesh.add_within(HEAD, OrganicShape.ellipse(cheek, Vector2(3.6 - index * 1.3, 2.2) * size, 0.0, 14), _face, blush)

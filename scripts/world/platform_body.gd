@@ -18,6 +18,7 @@ func _init(outline: PackedVector2Array, theme: WorldTheme, body_seed: int) -> vo
 	_theme = theme
 	show_behind_parent = true
 	if not SHEETS.has(theme.ground):
+		material = WorldLight.get_ground_paint()
 		return
 	_texture = load(SpriteBatch.FOLDER % SHEETS[theme.ground])
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS

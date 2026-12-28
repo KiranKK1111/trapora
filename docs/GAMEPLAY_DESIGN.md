@@ -216,12 +216,12 @@ it away. The six worlds take turns, beginning with the Old Wood. Each has a dang
 
 | World | Danger | Way out |
 |---|---|---|
-| The Hollow Below | A mouth as tall as the sky comes from behind and never falls back far | Run to the door, across pits and thorns |
+| The Hollow Below | The crushing wheel of a factory engine rolls from behind and never falls back far | Run to the door, across pits and thorns |
 | Furnace Heart | A sea of fire rises every 5 to 6 s. It boils for almost a second first. | From rock to rock |
-| The Grinding Works | A wheel as tall as the sky, and small ones from the front | Run to the door |
+| The Grinding Works | The same wheel, three to four times as tall as the hero, and small ones from the front | Run to the door |
 | The Grump's Throne | The Grand Grump leaps and charges. Spikes guard his crown. | Jump on him three times while he is dizzy. He gets faster and angrier. |
-| The Old Wood | A forest at night full of falling trees and swinging logs. Halfway the oaks wake up and walk after the player. | Run to the door |
-| The Sunken Deep | An angler fish as large as a house hunts by the light of its lamp | Swim to the door, past jellyfish, eels and rocks |
+| The Old Wood | A forest at night full of falling trees, swinging logs, plants that bite and ground that is not there. Nothing follows. | Run to the door |
+| The Sunken Deep | A flooded cave under rock, full of jellyfish, eels, sharks and currents. Nothing follows. | Swim to the door |
 
 A visit takes about 20 s. A defeat there starts only that world again. An escape is worth 1,000 points and one level of power, and leads
 back to the very place where the ground had opened, with 1.6 s of safety. Glimmers from there give points but do not count for the stars.

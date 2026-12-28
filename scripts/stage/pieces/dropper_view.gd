@@ -3,7 +3,6 @@ extends PieceView
 ## A spiky pod hanging on a vine from somewhere above.
 
 const VINE_LENGTH: float = 900.0
-const SPIKES: int = 9
 
 var _home: Vector2
 
@@ -22,19 +21,13 @@ func _draw() -> void:
 		sway = sin(dropper.time * 62.0) * 4.5
 	# The vine stays where it was when the pod lets go.
 	var anchor: Vector2 = _home - position + Vector2(radius, 0.0)
-	draw_line(anchor + Vector2(0.0, -VINE_LENGTH), anchor, _theme.roots.lightened(0.12), 5.0, true)
-	draw_colored_polygon(OrganicShape.ellipse(anchor + Vector2(11.0, -34.0), Vector2(13.0, 5.0), 0.5, 14), _theme.cover)
-	draw_colored_polygon(OrganicShape.ellipse(anchor + Vector2(-11.0, -62.0), Vector2(13.0, 5.0), -0.5, 14), _theme.cover)
+	var vine := PackedVector2Array()
+	for step: int in 16:
+		vine.append(anchor + Vector2(4.0 * sin(step * 1.7) * minf(step, 3.0) / 3.0, -VINE_LENGTH * step / 15.0))
+	draw_polyline(vine, _theme.roots.darkened(0.35), 6.5, true)
+	draw_polyline(Transform2D(0.0, Vector2(1.2, 0.0)) * vine, _theme.roots.lightened(0.12), 2.6, true)
 	if dropper.state == DropperModel.State.BURST:
 		return
 	if dropper.state != DropperModel.State.FALLING:
 		center.x += sway
-	for index: int in SPIKES:
-		var direction := Vector2.from_angle(TAU * index / SPIKES + 0.35)
-		var foot: Vector2 = center + direction * radius * 0.62
-		draw_colored_polygon(OrganicShape.tapered(foot, foot + direction * 6.0, center + direction * (radius + 9.0), 13.0, 1.0, 4), _theme.thorn_tip)
-	var pod: PackedVector2Array = OrganicShape.ellipse(center, Vector2(radius - 3.0, radius - 1.0), 0.0, 26)
-	draw_polygon(pod, OrganicShape.vertical_gradient(pod, _theme.thorn_tip.lerp(_theme.thorn_base, 0.35), _theme.thorn_base, 4.0, radius * 1.9))
-	draw_colored_polygon(OrganicShape.ellipse(center + Vector2(-7.0, -9.0), Vector2(6.0, 3.4), -0.5, 12), Color(1.0, 1.0, 1.0, 0.4))
-	for side: float in [-1.0, 1.0]:
-		draw_colored_polygon(OrganicShape.ellipse(center + Vector2(side * 9.0, -radius + 2.0), Vector2(11.0, 4.5), side * 0.35, 12), _theme.cover_highlight)
+	Sculpture.draw(self, &"burr", 0, Transform2D(sway * 0.02, center), (radius + 9.0) / 0.93, _get_light())

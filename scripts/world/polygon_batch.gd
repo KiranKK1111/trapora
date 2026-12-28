@@ -47,6 +47,15 @@ func add_shape(shape: PackedVector2Array, colors: PackedColorArray) -> void:
 		_indices.append(first + index)
 
 
+## Adds a convex shape with one colour per point.
+func add_shaded(shape: PackedVector2Array, colors: PackedColorArray) -> void:
+	var first: int = _points.size()
+	_points.append_array(shape if transform == Transform2D.IDENTITY else transform * shape)
+	_colors.append_array(colors)
+	for index: int in range(first + 1, first + shape.size() - 1):
+		_indices.append_array([first, index, index + 1])
+
+
 func add_blade(x: float, lean: float, height: float, width: float, color: Color, bend: float) -> void:
 	add(PackedVector2Array([Vector2(x - width * 0.5, 0.0), Vector2(x + lean, -height), Vector2(x + width * 0.5, 0.0)]), color)
 	_uvs.resize(_points.size())

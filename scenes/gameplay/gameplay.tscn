@@ -9,6 +9,10 @@
 [ext_resource type="Resource" path="res://resources/audio/jump.tres" id="s_jump"]
 [ext_resource type="Resource" path="res://resources/audio/land.tres" id="s_land"]
 [ext_resource type="Resource" path="res://resources/audio/step.tres" id="s_step"]
+[ext_resource type="Resource" path="res://resources/audio/step_stone.tres" id="s_step_stone"]
+[ext_resource type="Resource" path="res://resources/audio/step_wood.tres" id="s_step_wood"]
+[ext_resource type="Resource" path="res://resources/audio/step_sand.tres" id="s_step_sand"]
+[ext_resource type="Resource" path="res://resources/audio/thud.tres" id="s_thud"]
 [ext_resource type="Resource" path="res://resources/audio/death.tres" id="s_death"]
 [ext_resource type="Resource" path="res://resources/audio/respawn.tres" id="s_respawn"]
 [ext_resource type="Resource" path="res://resources/audio/victory.tres" id="s_victory"]
@@ -30,6 +34,10 @@
 [ext_resource type="Script" path="res://scripts/effects/effect_definition.gd" id="effect"]
 [ext_resource type="Resource" path="res://resources/effects/jump_dust.tres" id="e_jump"]
 [ext_resource type="Resource" path="res://resources/effects/land_dust.tres" id="e_land"]
+[ext_resource type="Resource" path="res://resources/effects/step_dust.tres" id="e_step"]
+[ext_resource type="Resource" path="res://resources/effects/skid_dust.tres" id="e_skid"]
+[ext_resource type="Resource" path="res://resources/effects/rise_motes.tres" id="e_rise"]
+[ext_resource type="Resource" path="res://resources/effects/ember_burst.tres" id="e_ember"]
 [ext_resource type="Resource" path="res://resources/effects/death_burst.tres" id="e_death"]
 [ext_resource type="Resource" path="res://resources/effects/death_leaves.tres" id="e_leaves"]
 [ext_resource type="Resource" path="res://resources/effects/respawn_glow.tres" id="e_respawn"]
@@ -56,7 +64,7 @@
 [ext_resource type="Script" path="res://scripts/gameplay/music_director.gd" id="director"]
 [ext_resource type="Script" path="res://scripts/effects/point_popups.gd" id="popups"]
 [ext_resource type="Script" path="res://scripts/gameplay/spark_field.gd" id="sparks"]
-[ext_resource type="FontFile" path="res://assets/fonts/Fredoka.ttf" id="font"]
+[ext_resource type="FontFile" path="res://assets/fonts/Inter.ttf" id="font"]
 
 [ext_resource type="Resource" path="res://resources/audio/boo.tres" id="s_boo"]
 [ext_resource type="Resource" path="res://resources/audio/splash.tres" id="s_splash"]
@@ -185,6 +193,12 @@ script = ExtResource("6")
 jump_sound = ExtResource("s_jump")
 land_sound = ExtResource("s_land")
 step_sound = ExtResource("s_step")
+surface_steps = Dictionary[StringName, ExtResource("cue")]({
+&"stone": ExtResource("s_step_stone"),
+&"wood": ExtResource("s_step_wood"),
+&"sand": ExtResource("s_step_sand")
+})
+thud_sound = ExtResource("s_thud")
 death_sound = ExtResource("s_death")
 respawn_sound = ExtResource("s_respawn")
 victory_sound = ExtResource("s_victory")
@@ -203,14 +217,16 @@ thunder_sound = ExtResource("s_thunder")
 rush_sound = ExtResource("s_rush")
 jump_effect = ExtResource("e_jump")
 land_effect = ExtResource("e_land")
+step_effect = ExtResource("e_step")
+skid_effect = ExtResource("e_skid")
 death_effects = Array[ExtResource("effect")]([ExtResource("e_death"), ExtResource("e_leaves")])
-respawn_effect = ExtResource("e_respawn")
+respawn_effect = ExtResource("e_rise")
 victory_effect = ExtResource("e_victory")
 collect_effect = ExtResource("e_collect")
 lantern_effect = ExtResource("e_lantern")
 power_effect = ExtResource("e_power")
 thunder_effect = ExtResource("e_thunder")
-piece_effects = Dictionary[StringName, ExtResource("effect")]({&"splash": ExtResource("e_splash"), &"leave_water": ExtResource("e_splash"), &"stroke": ExtResource("e_bubbles"), &"puffer": ExtResource("e_bubbles"), &"bite": ExtResource("e_bubbles"), &"snap": ExtResource("e_bubbles"), &"creak": ExtResource("e_dust"), &"bounty_small": ExtResource("e_lantern"), &"stomp": ExtResource("e_puff"), &"burst": ExtResource("e_puff"), &"crumble": ExtResource("e_dust"), &"ambush": ExtResource("e_dust"), &"bounce": ExtResource("e_dust"), &"spring": ExtResource("e_dust"), &"shift": ExtResource("e_dust"), &"slam": ExtResource("e_dust"), &"eat": ExtResource("e_collect"), &"gift": ExtResource("e_lantern"), &"reveal": ExtResource("e_puff"), &"vanish": ExtResource("e_lantern"), &"punch": ExtResource("e_puff"), &"slip": ExtResource("e_dust"), &"wake": ExtResource("e_dust"), &"zap": ExtResource("e_thunder"), &"rainbow": ExtResource("e_lantern"), &"boo": ExtResource("e_dust"), &"puff_up": ExtResource("e_puff"), &"launch": ExtResource("e_dust"), &"bounty_show": ExtResource("e_dust"), &"bounty": ExtResource("e_victory"), &"swap": ExtResource("e_lantern"), &"poof": ExtResource("e_puff"), &"rift": ExtResource("e_power"), &"boss_land": ExtResource("e_dust"), &"boss_crash": ExtResource("e_puff"), &"boss_hurt": ExtResource("e_collect"), &"boss_down": ExtResource("e_victory"), &"rewind": ExtResource("e_lantern"), &"surge": ExtResource("e_dust"), &"portal": ExtResource("e_lantern"), &"pop": ExtResource("e_puff"), &"boom": ExtResource("e_thunder"), &"party": ExtResource("e_victory"), &"piano": ExtResource("e_dust"), &"strike": ExtResource("e_thunder"), &"clank": ExtResource("e_dust"), &"caught": ExtResource("e_collect"), &"echo": ExtResource("e_puff")})
+piece_effects = Dictionary[StringName, ExtResource("effect")]({&"splash": ExtResource("e_splash"), &"leave_water": ExtResource("e_splash"), &"stroke": ExtResource("e_bubbles"), &"puffer": ExtResource("e_bubbles"), &"bite": ExtResource("e_bubbles"), &"snap": ExtResource("e_bubbles"), &"creak": ExtResource("e_dust"), &"bounty_small": ExtResource("e_lantern"), &"stomp": ExtResource("e_puff"), &"burst": ExtResource("e_puff"), &"crumble": ExtResource("e_dust"), &"ambush": ExtResource("e_ember"), &"bounce": ExtResource("e_dust"), &"spring": ExtResource("e_dust"), &"shift": ExtResource("e_dust"), &"slam": ExtResource("e_dust"), &"eat": ExtResource("e_collect"), &"gift": ExtResource("e_lantern"), &"reveal": ExtResource("e_puff"), &"vanish": ExtResource("e_lantern"), &"punch": ExtResource("e_puff"), &"slip": ExtResource("e_dust"), &"wake": ExtResource("e_dust"), &"zap": ExtResource("e_thunder"), &"rainbow": ExtResource("e_lantern"), &"boo": ExtResource("e_dust"), &"puff_up": ExtResource("e_puff"), &"launch": ExtResource("e_dust"), &"bounty_show": ExtResource("e_dust"), &"bounty": ExtResource("e_victory"), &"swap": ExtResource("e_lantern"), &"poof": ExtResource("e_puff"), &"rift": ExtResource("e_power"), &"boss_land": ExtResource("e_dust"), &"boss_crash": ExtResource("e_puff"), &"boss_hurt": ExtResource("e_collect"), &"boss_down": ExtResource("e_victory"), &"rewind": ExtResource("e_lantern"), &"surge": ExtResource("e_dust"), &"portal": ExtResource("e_lantern"), &"pop": ExtResource("e_puff"), &"boom": ExtResource("e_thunder"), &"party": ExtResource("e_victory"), &"piano": ExtResource("e_dust"), &"strike": ExtResource("e_thunder"), &"clank": ExtResource("e_dust"), &"caught": ExtResource("e_collect"), &"echo": ExtResource("e_puff")})
 
 [node name="MusicDirector" type="Node" parent="."]
 unique_name_in_owner = true

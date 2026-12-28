@@ -2,7 +2,7 @@ class_name MimicView
 extends FoeView
 ## A fruit that turns out to have teeth. Until it wakes up it looks exactly like [FoodView].
 
-const OUTLINE := FoodPainter.OUTLINE
+const LEG := Color("4a2416")
 
 var _glow: Sprite2D
 
@@ -22,23 +22,18 @@ func _draw() -> void:
 		return
 	var is_waking: bool = mimic.state == MimicModel.State.WAKING
 	var shake: float = sin(_time * 60.0) * 3.0 if is_waking else 0.0
-	_begin_body()
-	for side: float in [-1.0, 1.0]:
-		var swing: float = sin(_time * 20.0) * side * 9.0
-		draw_line(Vector2(side * 7.0, -4.0), Vector2(side * 8.0 + swing, 6.0), OUTLINE, 5.0, true)
-		draw_colored_polygon(OrganicShape.ellipse(Vector2(side * 8.0 + swing + mimic.facing * 3.0, 6.0), Vector2(7.0, 3.6), 0.0, 12), OUTLINE)
-	draw_set_transform(Vector2.ZERO)
-	if mimic.is_squashed:
-		_begin_body()
-	else:
-		FoodPainter.draw(self, mimic.spec.variant, middle + Vector2(shake, -4.0), 1.15)
-		draw_set_transform(middle + Vector2(shake + mimic.facing * 3.0, -4.0))
+	var foot := Vector2(middle.x, model.rect.size.y)
+	_draw_shadow(20.0)
+	# Thin legs, like those of a crab.
+	for index: int in 6:
+		var side: float = -1.0 if index % 2 == 0 else 1.0
+		@warning_ignore("integer_division")
+		var pair: int = index / 2
+		var step: float = sin(_time * 24.0 + pair * 2.1 + side) * 5.0
+		var knee: Vector2 = foot + Vector2(side * (15.0 + pair * 5.0) + step * 0.5, -17.0 - pair * 3.0)
+		draw_polyline(PackedVector2Array([foot + Vector2(side * 8.0, -13.0), knee, foot + Vector2(side * (17.0 + pair * 7.0) + step, 1.0)]), LEG.lightened(0.08 * pair), 3.6, true)
+	var flat := Vector2(1.3, 0.3) if mimic.is_squashed else Vector2.ONE
+	var place := Transform2D(0.05 * sin(_time * 20.0), flat, 0.0, middle + Vector2(shake, -4.0) if not mimic.is_squashed else foot)
+	FoodPainter.draw_at(self, mimic.spec.variant, place * Transform2D(0.0, Vector2.ONE * 1.15, 0.0, Vector2.ZERO))
 	# The mouth snaps open and shut.
-	var open: float = 5.0 + 5.0 * absf(sin(_time * 11.0))
-	draw_colored_polygon(OrganicShape.ellipse(Vector2(0.0, 7.0), Vector2(13.0, open), 0.0, 20), OUTLINE)
-	for index: int in 4:
-		var x: float = -9.0 + index * 6.0
-		draw_colored_polygon(PackedVector2Array([Vector2(x - 3.0, 7.0 - open * 0.8), Vector2(x + 3.0, 7.0 - open * 0.8), Vector2(x, 9.0 - open * 0.2)]), Color.WHITE)
-	for side: float in [-1.0, 1.0]:
-		_draw_eye(Vector2(side * 7.0, -6.0), 5.0, Vector2(mimic.facing, 0.2), true, side)
-	draw_set_transform(Vector2.ZERO)
+	Sculpture.draw(self, &"food", FoodPainter.MAW_OPEN if sin(_time * 22.0) > 0.0 else FoodPainter.MAW_SHUT, place * Transform2D(0.0, Vector2(mimic.facing * 3.0, 6.0)), 21.0)

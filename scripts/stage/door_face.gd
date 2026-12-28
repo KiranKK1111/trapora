@@ -1,13 +1,13 @@
 class_name DoorFace
 extends RefCounted
-## The face a door shows when it turns out to be alive.
+## What looks out of a door that turns out to be alive: the light goes out, and there are eyes and teeth in the dark.
+
+const DARK := Color("07030c")
+const TEETH_APART: float = 0.4
 
 
-## [param open] is how far the mouth is open, from 0 to 1.
-static func draw(canvas: CanvasItem, at: Vector2, look: Vector2, open: float) -> void:
-	for side: float in [-1.0, 1.0]:
-		var eye: Vector2 = at + Vector2(side * 11.0, -8.0)
-		canvas.draw_circle(eye, 8.5, Color.WHITE, true, -1.0, true)
-		canvas.draw_circle(eye + look * 3.0, 4.2, FoodPainter.OUTLINE, true, -1.0, true)
-	canvas.draw_colored_polygon(OrganicShape.ellipse(at + Vector2(0.0, 13.0), Vector2(12.0, 3.0 + 8.0 * open), 0.0, 18), FoodPainter.OUTLINE)
-	canvas.draw_colored_polygon(OrganicShape.ellipse(at + Vector2(0.0, 15.0 + 4.0 * open), Vector2(7.0, 1.0 + 3.0 * open), 0.0, 14), Color("ff7d7d"))
+## [param half] is half the size of the dark opening, [param open] how far the mouth is open, from 0 to 1.
+static func draw(canvas: CanvasItem, at: Vector2, half: Vector2, look: Vector2, open: float) -> void:
+	canvas.draw_texture_rect(Sculpture.SOFT, Rect2(at - half * 1.7, half * 3.4), false, Color(DARK, 0.9))
+	canvas.draw_colored_polygon(OrganicShape.ellipse(at, half, 0.0, 28), DARK)
+	Sculpture.draw(canvas, &"food", FoodPainter.LURKER_OPEN if open > TEETH_APART else FoodPainter.LURKER_SHUT, Transform2D(0.0, at + look * 2.0), half.x * 1.12)

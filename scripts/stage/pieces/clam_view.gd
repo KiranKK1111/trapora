@@ -23,6 +23,8 @@ func _draw() -> void:
 			gape = 1.0 + 0.12 * sin(_time * 60.0) if clam.time < ClamModel.SNAP_TIME * 0.6 else 1.0 - (clam.time / ClamModel.SNAP_TIME - 0.6) / 0.4
 		ClamModel.State.SHUT:
 			gape = maxf(clam.time / ClamModel.SHUT_TIME - 0.85, 0.0) / 0.15
+	if opening >= 0.0:
+		gape = opening
 	(get_child(0) as Node2D).visible = clam.has_pearl and gape > 0.3
 	var middle := Vector2(clam.rect.size.x * 0.5, clam.rect.size.y - wide * 0.2)
 	_draw_cell(PICTURE, middle + Vector2(wide * 0.5, 0.0), wide, Vector2.ONE, 0.0, Color.WHITE, Rect2(0.0, 0.0, 0.5, 1.0))

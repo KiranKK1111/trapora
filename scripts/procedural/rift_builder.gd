@@ -12,11 +12,8 @@ const TIDE_LENGTH: int = 84
 ## Wide enough to fill the widest phone screens.
 const ARENA_COLUMNS: int = 38
 const START: int = 8
-## The forest wakes up here, and in the sunken world the hunt begins.
 const FOREST_LENGTH: int = 112
-const FOREST_WAKES: int = 58
 const SUNKEN_LENGTH: int = 92
-const SUNKEN_WAKES: int = 24
 ## The rock above the sunken world reaches down to this row.
 const SUNKEN_CEILING: int = 4
 
@@ -40,7 +37,7 @@ static func build(kind: Kind, random: SeededRandom, difficulty: int) -> LevelDef
 	return level
 
 
-## Something enormous comes from behind. There is no time to look around.
+## The great wheel of an engine comes rolling from behind. There is no time to look around.
 static func _build_chase(kind: Kind, random: SeededRandom, difficulty: int) -> LevelDefinition:
 	var to := LapBuilder.new()
 	to.ground(START + 2)
@@ -61,8 +58,7 @@ static func _build_chase(kind: Kind, random: SeededRandom, difficulty: int) -> L
 	to.climb(-Playfield.ROWS)
 	var speed: int = 300 + difficulty * 3 / 10
 	var level: LevelDefinition = _close(to)
-	level.pieces.append(PieceSpec.create(PieceTypes.DOOM, Rect2i(0, 0, 1, Playfield.ROWS), Vector2i(level.columns - 1, 0), speed, 0,
-			DoomModel.WHEEL if kind == Kind.GRINDER else DoomModel.MAW, 330))
+	level.pieces.append(PieceSpec.create(PieceTypes.DOOM, Rect2i(0, 0, 1, Playfield.ROWS), Vector2i(level.columns - 1, 0), speed, 0, DoomModel.WHEEL, 330))
 	return level
 
 
@@ -102,17 +98,16 @@ static func _build_furnace(random: SeededRandom, difficulty: int) -> LevelDefini
 	return level
 
 
-## Trees that fall, swing and bite. Halfway through, the oldest of them has had enough and comes along.
+## A wood at night, where trees fall, logs swing and the ground is not always there. Nothing follows: the wood itself is the danger.
 static func _build_forest(random: SeededRandom, difficulty: int) -> LevelDefinition:
 	var to := LapBuilder.new()
 	to.ground(START + 2)
 	var ways: Array[Passage] = [TimberPassage.new(), SwingingLogsPassage.new(), AmbushPassage.new(), PodAlleyPassage.new()]
 	var last: int = -1
 	while to.column < FOREST_LENGTH:
-		# Nobody has time for a falling bridge with an oak behind them.
-		var next: int = random.between(0 if to.column < FOREST_WAKES - 12 else 1, ways.size() - 1)
+		var next: int = random.between(0, ways.size() - 1)
 		if next == last:
-			next = next % (ways.size() - 1) + 1
+			next = (next + 1) % ways.size()
 		last = next
 		ways[next].build(to, random, difficulty * 2 / 3)
 		to.ground(2)
@@ -122,13 +117,10 @@ static func _build_forest(random: SeededRandom, difficulty: int) -> LevelDefinit
 		to.ground(3)
 		to.climb(random.between(-2, 2))
 	to.climb(-Playfield.ROWS)
-	var level: LevelDefinition = _close(to)
-	level.pieces.append(PieceSpec.create(PieceTypes.DOOM, Rect2i(0, 0, 1, Playfield.ROWS), Vector2i(level.columns - 1, 0), 270 + difficulty * 3 / 10, 0,
-			DoomModel.OAK, FOREST_WAKES * Playfield.CELL))
-	return level
+	return _close(to)
 
 
-## A flooded cave. Something with a light on its head lives there.
+## A flooded cave, to be swum through past everything that lives there.
 static func _build_sunken(random: SeededRandom, difficulty: int) -> LevelDefinition:
 	var to := LapBuilder.new()
 	to.ground(START + 2)
@@ -138,8 +130,6 @@ static func _build_sunken(random: SeededRandom, difficulty: int) -> LevelDefinit
 	var level: LevelDefinition = _close(to)
 	level.platforms.append(_create_block(&"ceiling", Rect2i(0, 0, level.columns, SUNKEN_CEILING)))
 	level.waters.append(Rect2i(0, 0, level.columns, Playfield.ROWS))
-	level.pieces.append(PieceSpec.create(PieceTypes.DOOM, Rect2i(0, 0, 1, Playfield.ROWS), Vector2i(level.columns - 1, 0), 175 + difficulty * 3 / 10, 0,
-			DoomModel.ANGLER, SUNKEN_WAKES * Playfield.CELL))
 	return level
 
 

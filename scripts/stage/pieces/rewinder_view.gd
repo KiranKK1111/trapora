@@ -1,11 +1,9 @@
 class_name RewinderView
 extends PieceView
-## An alarm clock on two small feet. It sleeps like a stone, and wakes up in a very bad mood.
+## A brass alarm clock on two claws. It sleeps like a stone, and wakes up in a very bad mood.
 
-const BODY := Color("ef5d6c")
-const FACE := Color("fff8e6")
-const BELL := Color("ffcf5a")
-const EDGE := FoodPainter.OUTLINE
+const UNIT: float = 31.0
+const HAND := Color("1d1614")
 
 var _glow: Sprite2D
 
@@ -27,42 +25,18 @@ func _draw() -> void:
 	var ring: float = sin(_time * 60.0) * 0.16 if clock.state == RewinderModel.State.RINGING else 0.0
 	var hop: float = absf(sin(_time * 15.0)) * 9.0 if is_dashing else 0.0
 	var breath: float = 1.0 + (0.0 if is_awake else 0.025 * sin(_time * 2.2))
-	var batch := PolygonBatch.new()
 	var foot := Vector2(model.rect.size.x * 0.5, model.rect.size.y)
-	batch.transform = Transform2D(0.0, foot)
+	Sculpture.draw_shadow(self, foot, 28.0)
 	for index: int in 2:
 		var step: float = sin(_time * 30.0 + PI * index) * 12.0 if is_dashing else 0.0
-		var sole := Vector2((index * 2 - 1) * 13.0 + step, -3.0 - maxf(step, 0.0) * 0.4)
-		batch.add_line(Vector2((index * 2 - 1) * 11.0, -14.0 - hop), sole, EDGE, 7.0)
-		batch.add(OrganicShape.ellipse(sole + Vector2(side * 3.0, 0.0), Vector2(9.0, 5.0), 0.0, 12), EDGE)
-	batch.transform = Transform2D(ring + (side * 0.16 if is_dashing else 0.0), Vector2.ONE * breath, 0.0, foot - Vector2(0.0, 31.0 + hop))
-	for index: int in 2:
-		var way: float = index * 2 - 1
-		batch.add_line(Vector2.ZERO, Vector2(way * 18.0, -26.0), EDGE, 6.0)
-		batch.add(OrganicShape.ellipse(Vector2(way * 18.0, -26.0), Vector2(13.0, 9.5), way * 0.62, 16), EDGE)
-		batch.add(OrganicShape.ellipse(Vector2(way * 18.0, -26.5), Vector2(10.4, 7.2), way * 0.62, 16), BELL)
-	batch.add_line(Vector2(0.0, -24.0), Vector2(sin(_time * 60.0) * 9.0 if is_awake else 0.0, -36.0), EDGE, 5.0)
-	batch.add(OrganicShape.ellipse(Vector2.ZERO, Vector2(28.0, 28.0)), EDGE)
-	batch.add(OrganicShape.ellipse(Vector2.ZERO, Vector2(25.0, 25.0)), BODY)
-	batch.add(OrganicShape.ellipse(Vector2.ZERO, Vector2(20.0, 20.0)), EDGE)
-	batch.add(OrganicShape.ellipse(Vector2.ZERO, Vector2(18.0, 18.0)), FACE)
-	for index: int in 12:
-		var way := Vector2.from_angle(TAU * index / 12.0)
-		batch.add_line(way * 14.5, way * 17.0, Color("b0a08c"), 2.0)
-	if is_awake:
-		# The hands run backwards, which should be warning enough.
-		for hand: Vector2 in [Vector2(8.0, 11.0), Vector2(12.0, 23.0)]:
-			batch.add_line(Vector2.ZERO, Vector2.from_angle(-_time * hand.y) * hand.x, BODY.darkened(0.2), 2.8)
-	for index: int in 2:
-		var eye := Vector2(side * 3.0 + (index * 2 - 1) * 7.0, -4.0)
-		if is_awake:
-			batch.add(OrganicShape.ellipse(eye, Vector2(4.4, 5.2), 0.0, 12), EDGE)
-			batch.add(OrganicShape.ellipse(eye + Vector2(-1.0, -1.5), Vector2(1.5, 1.8), 0.0, 8), Color.WHITE)
-			var inner: float = 1.0 - index * 2.0
-			batch.add_line(eye + Vector2(-6.0 * inner, -10.0), eye + Vector2(5.0 * inner, -5.5), EDGE, 3.0)
-		else:
-			batch.add_line(eye + Vector2(-4.0, 0.0), eye + Vector2(0.0, 2.4), EDGE, 2.4)
-			batch.add_line(eye + Vector2(0.0, 2.4), eye + Vector2(4.0, 0.0), EDGE, 2.4)
-	batch.add(OrganicShape.ellipse(Vector2(side * 3.0, 8.0), Vector2(6.0, 5.0) if is_awake else Vector2(2.4, 1.4 + 1.0 * sin(_time * 2.2)), 0.0, 14), EDGE)
-	batch.transform = Transform2D.IDENTITY
+		var sole := Vector2((index * 2 - 1) * 12.0 + step, -4.0 - maxf(step, 0.0) * 0.5)
+		Sculpture.draw(self, &"clock", 2, Transform2D(0.0, Vector2(side, 1.0), 0.0, foot + sole), UNIT * 0.95)
+	var place := Transform2D(ring + (side * 0.16 if is_dashing else 0.0), Vector2.ONE * breath, 0.0, foot - Vector2(0.0, 32.0 + hop))
+	Sculpture.draw(self, &"clock", 1 if is_awake else 0, place, UNIT, Color.WHITE if is_awake else Color(0.78, 0.78, 0.84))
+	var batch := PolygonBatch.new()
+	batch.transform = place
+	# Awake, the hands run backwards, which should be warning enough.
+	for hand: Vector3 in [Vector3(11.0, 11.0, 3.2), Vector3(18.0, 23.0, 2.0)]:
+		var way := Vector2.from_angle(-_time * hand.y if is_awake else hand.y * 0.4)
+		batch.add(PackedVector2Array([way * -4.0 + way.orthogonal() * hand.z * 0.7, way * hand.x, way * -4.0 - way.orthogonal() * hand.z * 0.7]), HAND)
 	batch.draw_on(self)

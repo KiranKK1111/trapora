@@ -1,26 +1,20 @@
 class_name TurningWheel
-extends Node2D
+extends SpriteBatch
 ## A gear in the scenery. It is drawn once and only turned.
 
-var _radius: float
+## The picture is a little larger than the gear.
+const MARGIN: float = 1.04
+
 var _speed: float
-var _color: Color
-var _hole: Color
 
 
-func _init(at: Vector2, radius: float, speed: float, color: Color, hole: Color) -> void:
+func _init(at: Vector2, radius: float, speed: float, paint: ShaderMaterial) -> void:
+	super(&"gears")
 	position = at
-	_radius = radius
+	material = paint
 	_speed = speed
-	_color = color
-	_hole = hole
+	add_rect(0 if radius > 110.0 else 1, Rect2(-Vector2.ONE * radius * MARGIN, Vector2.ONE * radius * 2.0 * MARGIN))
 
 
 func _process(delta: float) -> void:
 	rotation += _speed * delta
-
-
-func _draw() -> void:
-	var batch := PolygonBatch.new()
-	DecorPainter.add_gear(batch, Vector2.ZERO, _radius, roundi(_radius / 9.0), 0.0, _color, _hole)
-	batch.draw_on(self)

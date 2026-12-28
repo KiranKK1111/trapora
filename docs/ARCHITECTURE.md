@@ -37,6 +37,7 @@ flowchart TD
   heroes --> world
   ui --> input & android & world & heroes
   world --> audio
+  effects --> world
 ```
 
 An arrow means "may refer to". The picture shows the main ones; the full table is in `tests/unit/test_architecture.gd`,
@@ -53,11 +54,11 @@ which fails the build when a script breaks it or when the layers form a cycle.
 | `simulation` | Play a level by the rules; sparks and thunder; notice laps, glimmers and the exit | Refer to nodes |
 | `validation` | Find a way through a level | Change the level |
 | `procedural` | Create levels | Accept a lap that was not played |
-| `stage` | Show a level: blocks, pieces, lanterns, glimmers, door | Decide anything |
+| `stage` | Show a level: blocks, pieces, lanterns, glimmers, door, and how the hero is caught (`catches/`) | Decide anything |
 | `persistence` | Read and write progress | Know what the values mean |
 | `world` | Theme data, loading and forgetting worlds, scenery, platform drawing, organic shapes | Affect collisions or rules |
 | `audio` | Play sound cues and layered music | Know when to play them |
-| `effects` | Play particle bursts from data, turn or darken the picture, show speech bubbles | Know when to play them |
+| `effects` | Play particle bursts from data in the light of the world, turn or darken the picture, show remarks | Know when to play them |
 | `gameplay` | Run an attempt: start, die, retry, win, advance; count points; answer events with sound, effects, jokes and music | Contain level-specific behaviour |
 | `ui` | Title, hero choice, settings, touch controls, HUD, overlays | Decide game rules |
 | `android` | Lifecycle, haptics, safe area | Refer to gameplay |

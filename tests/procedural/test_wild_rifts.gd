@@ -1,5 +1,5 @@
 extends GutTest
-## The wood with the walking trees and the flooded cave.
+## The wood at night and the flooded cave, and the wheel that hunts elsewhere.
 
 const KINDS: Array[RiftBuilder.Kind] = [RiftBuilder.Kind.FOREST, RiftBuilder.Kind.SUNKEN]
 
@@ -17,19 +17,26 @@ func test_both_can_be_escaped_even_the_second_time() -> void:
 			assert_true(finder.find(level, RouteFinder.DEFAULT_EXPANSIONS, true).is_found, label + " again")
 
 
-func test_something_hunts_whoever_waits() -> void:
+func test_nothing_follows_the_hero_there() -> void:
 	for kind: RiftBuilder.Kind in KINDS:
+		var level: LevelDefinition = RiftBuilder.build(kind, SeededRandom.new(4), 30)
+		assert_false(level.pieces.any(func(spec: PieceSpec) -> bool: return spec.type == PieceTypes.DOOM), "rift %d" % kind)
+		assert_gt(level.pieces.size(), 8, "rift %d is dangerous enough by itself" % kind)
+
+
+func test_only_the_wheel_of_an_engine_hunts() -> void:
+	for kind: RiftBuilder.Kind in [RiftBuilder.Kind.HOLLOW, RiftBuilder.Kind.GRINDER]:
 		var simulation := LevelSimulation.new(RiftBuilder.build(kind, SeededRandom.new(4), 30), _config)
 		var hunters: Array[PieceModel] = simulation.pieces.models.filter(func(model: PieceModel) -> bool: return model is DoomModel)
 		assert_eq(hunters.size(), 1)
 		var hunter: DoomModel = hunters[0]
-		var edge: float = hunter.edge
+		assert_eq(hunter.spec.variant, DoomModel.WHEEL)
 		simulation.probe.feet = Vector2(hunter.spec.reach + 30.0, 800.0)
 		hunter.step(simulation.probe, 1.0 / 60.0)
 		assert_eq(hunter.event, &"doom", "rift %d wakes" % kind)
 		for index: int in 60 * 12:
 			hunter.step(simulation.probe, 1.0 / 60.0)
-		assert_gt(hunter.edge, edge + 900.0)
+		assert_almost_eq(hunter.edge, simulation.probe.feet.x + DoomModel.HOLD, 2.0, "it comes, and stays on whoever waits")
 		assert_true(hunter.overlaps(simulation.probe.get_rect()), "rift %d" % kind)
 
 

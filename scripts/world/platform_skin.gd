@@ -33,6 +33,7 @@ var _bare_sides: Array[bool]
 func _init(size: Vector2, theme: WorldTheme, skin_seed: int, open_sides: Array[bool], resting: bool,
 		bare_sides: Array[bool] = [false, false], thorny: Array[Vector2] = []) -> void:
 	_bare_sides = bare_sides
+	material = WorldLight.get_ground_paint()
 	_size = size
 	_theme = theme
 	_seed = skin_seed
@@ -56,6 +57,7 @@ static func get_paint(theme: WorldTheme, use: StringName, create: Callable) -> S
 	var key: String = "%s/%s" % [theme.id, use]
 	if not _paints.has(key):
 		_paints[key] = create.call(theme)
+		_paints[key].set_shader_parameter(&"play", 1.0)
 	return _paints[key]
 
 

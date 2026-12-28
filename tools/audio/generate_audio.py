@@ -1,4 +1,5 @@
-"""Synthesises every sound effect in the game, so all audio is original. The music comes from compose_music.py.
+"""Synthesises the sounds of single traps and creatures, so all audio is original. The sounds of the body, the lantern and
+the rewards, and the air of the worlds, come from design_sounds.py. The music comes from compose_music.py.
 
 Usage: python tools/audio/generate_audio.py [name ...]     Needs ffmpeg with libvorbis on the PATH.
 The output is the same on every run. Listen before committing a change.
@@ -85,66 +86,20 @@ WOOD = ((1, 1.0), (4, 0.22), (9.2, 0.05))  # Kalimba-like
 SOFT = ((1, 1.0), (2, 0.25), (3, 0.08))
 
 
-def jump():
-    track = silence(0.22)
-    add(track, 0, tone(330, 0.2, 16, SOFT, slide=1.9))
-    add(track, 0, noise(0.08, 50, 0.6, 1), 0.3)
-    save("sfx/jump", track, 0.5)
 
 
-def land():
-    for index in range(1, 4):
-        track = silence(0.18)
-        add(track, 0, tone(120 + index * 9, 0.16, 32, SOFT, slide=0.6))
-        add(track, 0, noise(0.12, 45, 0.8, 10 + index), 1.2)
-        save(f"sfx/land_{index}", track, 0.4)
 
 
-def step():
-    for index in range(1, 5):
-        track = silence(0.07)
-        add(track, 0, noise(0.06, 80, 0.72, 20 + index))
-        add(track, 0, tone(190 + 14 * index, 0.05, 90), 0.25)
-        save(f"sfx/step_{index}", track, 0.22)
 
 
-def death():
-    track = silence(0.6)
-    for index, freq in enumerate((587, 466, 349)):  # A small falling shrug, not a punishment.
-        add(track, index * 0.075, tone(freq, 0.3, 13, WOOD, slide=0.85))
-    add(track, 0, noise(0.2, 24, 0.5, 30), 0.8)
-    save("sfx/death", echo(track, 0.09, 0.3, 0.3), 0.6)
 
 
-def respawn():
-    track = silence(0.3)
-    add(track, 0, tone(440, 0.25, 14, WOOD, slide=1.5))
-    save("sfx/respawn", track, 0.3)
 
 
-def victory():
-    track = silence(1.7)
-    for index, freq in enumerate((587.33, 698.46, 880.0, 1174.66)):
-        add(track, index * 0.09, tone(freq, 1.1, 4.5, WOOD))
-    for freq in (293.66, 440.0):
-        add(track, 0.36, tone(freq, 1.2, 3.5, SOFT), 0.5)
-    save("sfx/victory", echo(track, 0.17, 0.35, 0.35), 0.6)
 
 
-def collect():
-    for index, base in enumerate((1174.66, 1318.51, 1567.98), 1):
-        track = silence(0.32)
-        add(track, 0, tone(base, 0.14, 24, WOOD))
-        add(track, 0.05, tone(base * 1.5, 0.26, 15, WOOD), 0.9)
-        save(f"sfx/collect_{index}", track, 0.28)
 
 
-def lantern():
-    track = silence(1.3)
-    for index, freq in enumerate((440.0, 554.37, 659.26, 880.0)):
-        add(track, index * 0.06, tone(freq, 1.0, 4, WOOD))
-    add(track, 0, noise(0.35, 9, 0.85, 40, attack=0.08), 0.8)
-    save("sfx/lantern", echo(track, 0.15, 0.35, 0.35), 0.5)
 
 
 def bounce():
@@ -190,10 +145,6 @@ def burst():
     save("sfx/burst", track, 0.5)
 
 
-def click():
-    track = silence(0.09)
-    add(track, 0, tone(720, 0.08, 55, WOOD))
-    save("sfx/click", track, 0.35)
 
 
 def trick():
@@ -288,23 +239,8 @@ def run_away():
     save("sfx/run_away", track, 0.45)
 
 
-def shield():
-    """The shield breaks."""
-    track = silence(0.6)
-    for index, freq in enumerate((1567.98, 1174.66, 932.33)):
-        add(track, index * 0.03, tone(freq, 0.4, 11, ((1, 1.0), (2.76, 0.4), (5.4, 0.2))))
-    add(track, 0, noise(0.15, 30, 0.2, 160), 0.7)
-    save("sfx/shield", track, 0.5)
 
 
-def power_up():
-    """Rising steps that land on a bright chord."""
-    track = silence(1.1)
-    for index, freq in enumerate((392.0, 523.25, 659.26, 783.99, 1046.5)):
-        add(track, index * 0.065, tone(freq, 0.22, 12, WOOD), 0.8)
-    for freq in (1046.5, 1318.51, 1567.98):
-        add(track, 0.36, tone(freq, 0.6, 6, WOOD), 0.5)
-    save("sfx/power_up", echo(track, 0.13, 0.3, 0.3), 0.55)
 
 
 def spark():
@@ -322,15 +258,6 @@ def thunder():
     save("sfx/thunder", track, 0.6)
 
 
-def rush():
-    """The star rush begins."""
-    track = silence(1.4)
-    for index in range(14):
-        add(track, index * 0.045, tone(523.25 * 2 ** (index * 2 / 12), 0.25, 13, WOOD), 0.6)
-    add(track, 0.62, noise(0.5, 7, 0.4, 190, attack=0.05), 0.8)
-    for freq in (1046.5, 1318.51, 1567.98, 2093.0):
-        add(track, 0.62, tone(freq, 0.7, 5, WOOD), 0.45)
-    save("sfx/rush", echo(track, 0.1, 0.35, 0.35), 0.6)
 
 
 def swirl():
@@ -604,13 +531,6 @@ def rewind():
     save("sfx/rewind", track, 0.48)
 
 
-def rift():
-    """The ground opens. The rest is falling."""
-    track = silence(1.7)
-    add(track, 0, noise(1.4, 2.4, 0.9, 460, attack=0.12), 4.0)
-    add(track, 0, tone(62, 1.5, 2.2, ((1, 1.0), (2, 0.4), (3, 0.2)), slide=0.55), 1.0)
-    add(track, 0.08, glide(((0, 1250, 0), (0.08, 1200, 0.7), (1.3, 120, 0.5), (1.5, 100, 0)), SOFT, 0.05, 11), 0.6)
-    save("sfx/rift", echo(track, 0.17, 0.35, 0.35), 0.6)
 
 
 def escape():
@@ -942,11 +862,11 @@ def risen():
     save("sfx/risen", echo(track, 0.12, 0.35, 0.35), 0.55)
 
 
-SOUNDS = {f.__name__: f for f in (jump, land, step, death, respawn, victory, collect, lantern, bounce, stomp, crumble, stir,
-                                 ambush, burst, click, trick, eat, gift, reveal, spring, shift, rustle, slam, spit, tease,
-                                 vanish, run_away, shield, power_up, spark, thunder, rush, swirl, punch, inhale, sneeze, slip, yawn, snore, giant_step, grumble, crackle, zap, boo,
+SOUNDS = {f.__name__: f for f in (bounce, stomp, crumble, stir,
+                                 ambush, burst, trick, eat, gift, reveal, spring, shift, rustle, slam, spit, tease,
+                                 vanish, run_away, spark, thunder, swirl, punch, inhale, sneeze, slip, yawn, snore, giant_step, grumble, crackle, zap, boo,
                                  fake_win, whirl, lights_out, shrink, grow, clatter,
-                                 roll_in, puff_up, load, launch, bounty_show, bounty, chant, swap, poof, alarm, rewind, rift, escape, doom, boil,
+                                 roll_in, puff_up, load, launch, bounty_show, bounty, chant, swap, poof, alarm, rewind, escape, doom, boil,
                                  surge, boss_snort, boss_crash, boss_hurt, boss_down,
                                  splash, leave_water, stroke, bubble, hunt, bite, snap, creak, timber, swoosh,
                                  portal, belt_turn, echo_wake, inflate, pop, gulp, fuse, explosion, party, whistle, piano_crash, gaze, caught, ghost, twinkle, hoot, clank, quake, risen)}

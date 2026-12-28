@@ -12,6 +12,12 @@ func _init(cells: Rect2i, theme: WorldTheme) -> void:
 	var area: Rect2 = Playfield.to_pixels(cells)
 	_width = area.size.x
 	_theme = theme
+	material = WorldLight.get_paint()
+	# The glow of the tips lies on the air above them.
+	var glow: Sprite2D = SoftGlow.create(Vector2(_width * 0.5 - SpikeShape.HIT_INSET.x, 6.0), 1.0, WorldLight.EMBER, 0.2)
+	glow.scale = Vector2(_width + 110.0, 120.0) / SoftGlow.DOT.get_width()
+	glow.show_behind_parent = false
+	add_child(glow)
 	position = SpikeShape.get_deadly_area(cells).position
 
 
@@ -30,5 +36,7 @@ func _draw() -> void:
 	for step: int in roundi(_width / 10.0) + 1:
 		var x: float = step * 10.0
 		vine.append(Vector2(minf(x, _width) - SpikeShape.HIT_INSET.x, base - 5.0 - 4.0 * sin(x * 0.11)))
-	batch.add_polyline(vine, _theme.thorn_base, 9.0)
+	batch.add_polyline(vine, _theme.thorn_base.darkened(0.45), 10.0)
+	batch.add_polyline(Transform2D(0.0, Vector2(0.0, -1.5)) * vine, _theme.thorn_base, 5.5)
+	batch.add_polyline(Transform2D(0.0, Vector2(0.0, -3.2)) * vine, _theme.thorn_base.lightened(0.28), 1.8)
 	batch.draw_on(self)

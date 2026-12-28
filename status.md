@@ -11,9 +11,33 @@ The owner played version 0.1.0 on a phone and approved length and movement. Afte
 elegant music, 20 more beautiful heroes, and funnier, less expected tricks. Then the owner asked for levels that follow by themselves, growing
 wheels, springs, hidden treasures, place swaps, a way back in time, and sudden other worlds. Last, the owner asked for realistic water, fish and plants, real swimming,
 more realism everywhere, more sudden changes of world, and a world full of trees with unexpected traps. Then the owner asked whether level 100
-would feel regular. It would have, so six changes and ever more kinds of tricks were agreed, to be built before 0.2.0 is published. All of that is built; the owner has not judged it yet.
+would feel regular. It would have, so six changes and ever more kinds of tricks were agreed, to be built before 0.2.0. All of that is published as 0.2.0.
+The owner played it and reported a still picture before the title, trees that look like cartoons, other unconvincing graphics, and an icon that could be prettier. Then the owner
+asked that whatever kills the hero does it believably: the tree squeezes, the fish eats. All of that is built, but not published yet.
 
 **Direction:** the owner replaced the single-screen levels of the specification. See `docs/GAMEPLAY_DESIGN.md`.
+
+## The redesign of 2026-12-27
+
+The owner saw the build above and rejected its look, animation, effects, sound and art direction, and asked for a complete professional redesign
+in ten phases, with everything realistic. The audit, the direction and the plan are in `docs/REDESIGN.md`. **None of it is published. None of it has
+run on a phone, and nobody has heard any of the sound.** Everything below was done on the development PC on 2026-12-27.
+
+| Phase | What exists now | Checked by | Not done or not checked |
+|---|---|---|---|
+| 1 Audit | Findings in `docs/REDESIGN.md`, pictures of the build before in `docs/images/before` | - | - |
+| 2 Direction | "The lantern": dim worlds with a mood each, one warm light that the hero carries, ember red for danger, gold for reward | Pictures of all 30 worlds and of 3 behind the rifts | The owner has not seen it yet |
+| 3 Characters and environments | Light and grade in every shader of the game; heroes with the proportions of people and natural eyes; glowing thorns | Tests (`test_redesign`), pictures of 13 poses of 4 heroes, of every world, of 8 catches | The models of creatures and scenery are those of the build before, shown in the new light. Wings of two heroes are large for the new bodies |
+| 4 Animation | A new animator in layers: weight shift, glance, lean, braking, push-off, top of a jump, landing, flinch, getting up, limp body. No scaling to show movement | Tests for landing, braking, flinching, getting up, limp; all 24 heroes drawn in every movement; feet do not slide | Seen as single pictures only, never as a film. No slopes or ledges exist, so no sliding or climbing |
+| 5 Effects and light | The wisp with small lights for powers; particles lit by the lantern; dust for steps and braking; embers where thorns shoot up; half the particles on slow devices; no bursts at a defeat | Tests of the effect player, pictures | Many traps still announce themselves by sound and movement only |
+| 6 Sound | Six channels, a limiter, ducking, muffling, placed sounds, ten loops of air, steps for four grounds, 17 sounds from recorded instruments, all 104 cues levelled by measurement | Tests (`test_sound_channels`): buses, channels, placing, air for every world, fading, muffling. Loudness measured | **Nobody has listened.** The 87 sounds of single traps are still synthesised. The songs are those of 0.2.0, mixed differently |
+| 7 Camera, interface, transitions | Camera as a damped spring with swing, dip and a slow move closer; soft closing dark; light that returns after a new try; new theme, logo, title, display, pause, result, settings, hero screen | Tests for the camera; pictures of seven screens | Seen as single pictures only |
+| 8 Levels | Every lap follows one of four hand-written arcs of tension, with rest and a reward after a peak. Generator version 8 | Tests for the arcs; 48 fresh levels surveyed: none invalid, one lap laid out again, routes of 84 to 215 s | Whether it feels better has to be judged by people |
+| 9 Performance | Slow devices skip the edge light and half of the particles, besides glow, rays and front shapes | Frame times on the PC, see Performance | Not measured on a phone. The new light costs about a third more time per frame on the PC |
+| 10 QA | 22 new tests; all tests pass; both Android builds | See Test results and Android below | A real phone; ears |
+| Hunters, changed on 2026-12-28 | The owner had the oak, the fish and the serpent removed; only the wheel hunts, redesigned as the crushing wheel of a factory engine with steel teeth, three to four times the hero, on the ground it crosses; the camera shows wheel and hero | Tests for size, ground and camera; pictures of its catch in play on the PC | Android |
+| Creatures, 2026-12-28 | The owner found water creatures and some land creatures ugly. Shark, pike, moray, puffer fish and clam remodelled in parts (teeth, jaws, fins, skin); small fish with fine fin rays and natural eyes; softer plumage for the owl | All creature sheets looked at before and after; the flooded cave in play on the PC | Android. Not changed: jellyfish, toad, frog, ladybird, moth, biting plant, and the furry snow creature with the scarf, which is an invented animal |
+| Sharp scenery, 2026-12-28 | 32 sheets of backdrop pictures were drawn 1.15 to 2 times larger than their pixels; rendered again at full size; finer glow and mist textures | Every backdrop of the 30 worlds measured by script before and after; four worlds looked at 1:1 on the PC | The backdrops of the other worlds behind rifts; a phone with more than 1080 lines still enlarges everything |
 
 ## Phases
 
@@ -61,6 +85,9 @@ would feel regular. It would have, so six changes and ever more kinds of tricks 
 | Kicks, sneezes, peels, giants, clouds, signs | Rule tests, and pictures from the real game |
 | Screen jokes, remarks, tumbling; buttons stay as they are | Integration tests, and pictures with both renderers |
 | Every piece can be drawn in every moment | Integration test |
+| Whatever catches the hero does it in its own way, from beginning to end, on land and in water; afterwards everything is as before | A test over all kinds of pieces, a session test, and pictures from the real game of 22 catches |
+| The app opens on the title, out of the dark, without a still picture | Integration test, and a recording of the first three seconds on the PC |
+| New sculpted creatures, traps, buildings and things on the ground | Pictures of all thirty worlds, the six behind the rifts, and the changed pieces |
 | Five powers, star rush; points, series of stomps, stars | Unit and integration tests, and pictures |
 | Twenty-four heroes: drawn in every movement, feet do not slide, choice is saved | Integration tests and pictures; choosing also on Android |
 | Laps, return to the last lap, restart, result | Integration tests |
@@ -74,26 +101,48 @@ would feel regular. It would have, so six changes and ever more kinds of tricks 
 
 ### On Android 16 (emulator, x86-64 build, with a camera cutout)
 
-Checked with screenshots on 2026-12-27 with this version: installing over the build before, continuing a saved game, running and jumping at the same time (touch
-and key), a storm in Lanternwood with a shadow at the heels, the last lap of mission 25, losing powers and tries, and a button that stays held while the game switches to plain
-graphics. The build an hour before showed the dark mission and The Great Escape with its giant wheel. The saved games were prepared. The logs show no script errors. Checked with builds before, not repeated: a fresh install, choosing a hero,
-pausing, settings, stopping the app, finishing a level, seas and swimming, the ground opening, The Old Wood, Furnace Heart.
+**After the redesign,** checked with a film and screenshots on 2026-12-27: installing over the build before, the start (Android's icon screen, about 5 s
+of dark at the first start, then the new title with the hero and the wisp), continuing a saved game in mission 3, the new display and buttons, the light
+of the lantern on the ground, a crusher, a hidden treasure, falls into pits with the count of tries, and the pause. The logs show no script or shader errors.
+Memory: 362 MB. Not checked there since the redesign: everything else, above all the catches, water, the rifts, the rulers, sound, and the frame rate.
 
-Not checked there: **the rulers**, night, the other special missions, rewards, lakes with their new plants and fish, escaping from a rift, the other four rift worlds, the star rush, the
+2026-12-28, emulator build with only the wheel and the sharper scenery: installed over the build before; The Great Escape in mission 10 filmed: the
+new wheel with steel teeth comes and follows, the hero falls into the sea twice and starts again, the palms and the ship are sharp. Memory: 348 MB.
+The very first start right after the emulator had booted failed once (`_start_success`); three more starts were clean, with no errors in the log.
+Not checked there: the wheel rolling over the hero, The Hollow Below, The Old Wood and The Sunken Deep without their hunters, the other 29 worlds.
+
+Later on 2026-12-28, emulator build with the remodelled creatures (phone APK 171 MB, 326 tests passing): installed over the build before, a sea
+level in mission 4 filmed: the hero reaches the water, and small fish, jellyfish and clams are shown in it. No errors in the log. Memory: 378 MB.
+Not checked there: swimming among them, a shark, pike, moray or puffer fish up close, any catch in the water, the owl.
+
+Before the redesign:
+
+Checked with screenshots and a film on 2026-12-27 with this version: installing over the build before, continuing a saved game, and The Great Escape in
+mission 10: the giant wheel stays on the hero, takes the powers one by one, rolls over the hero, and the next try starts. A build an hour before, without
+the last change to the hunters, showed the start of the app (Android's own icon screen, dark for 2.5 to 3 s, then the title, no still picture), a forest
+level, a sea with swimming, and 386 MB of memory. The saved games were prepared. The logs show no script errors. Checked with builds before, not repeated:
+a fresh install, choosing a hero, pausing, settings, stopping the app, finishing a level, a storm, the dark mission, the ground opening, The Old Wood, Furnace Heart.
+
+Later the same day: mission 1 up to its hole, the fall into The Old Wood, and the oak waking up, walking after the hero and squeezing.
+
+Not checked there: **every catch except the wheel and the oak** (the fish and the others were only seen on the PC), the rulers, night, the other special missions, rewards, lakes with their new plants and fish, escaping from a rift, the other four rift worlds, the star rush, the
 screen jokes, vibration, sound, frame rate.
 
 ### Phone APK
 
-`build/trapora-debug.apk` (arm64 and armv7, 157 MB, minimum Android 7) was built from this version on 2026-12-27. It has not
+`build/trapora-debug.apk` (arm64 and armv7, 172 MB, minimum Android 7) was built on 2026-12-28, after the hunters were removed and the scenery sharpened. It has not
 been installed on a phone. The recorded music makes it larger: about 90 MB of it are songs.
 
 ## Test results
 
-2026-12-27, `tools/run_tests.ps1`: project check passed, 298 tests in 41 files, all passing, and on 2026-12-26 also with only four pool threads. In an earlier run one
+2026-12-28, after the hunters were removed, `tools/run_tests.ps1`: project check passed, 326 tests in 44 files, all passing. Before the redesign there were 304, the version before had 298, and on 2026-12-26 also with only four pool threads. In an earlier run one
 test process ended before it started, because Windows could not load a system library (0xc06d007f) while other programs were
 starting. Forty repetitions of that file passed.
 
-The new tests and pictures found two bugs before anybody could meet them: the shader for night and storm did not compile, which the project check now notices, and the rising
+A test of the redesign found a bug before anybody could meet it: the arcs of the laps were read as empty lists, so every passage would have been built
+at difficulty 0 and no trick would ever have been dealt. Pictures found two grounds, honeycomb and coloured blocks, that glowed in the dusk like lights.
+
+Earlier, the new tests and pictures found two bugs before anybody could meet them: the shader for night and storm did not compile, which the project check now notices, and the rising
 fire looked like water in some worlds.
 
 A third bug showed in the emulator: when the game had judged the speed of the device, once in the first minutes, it let go of the held buttons. A test covers it now.
@@ -105,6 +154,7 @@ Two serious bugs of the build before were found in the emulator, not by the test
 
 ## Known issues
 
+- Android shows its own white screen with the app icon for a moment before the game starts. Making it dark needs a custom Gradle build.
 - When the app was started within a second after the emulator's own start-up, Android closed its window at once and the app ended.
   Four starts after that worked. Nothing of the game was running yet.
 - A normal player should need 3 to 5 minutes per level. The owner found the length of 0.1.0 right. Perfect
@@ -131,9 +181,13 @@ On the development PC. Not measured on a phone.
 
 Three runs of 30 s through levels 7 and 11, about 45,000 frames: 1.8 to 2.3 ms on average, 99% under 9.6 ms, longest 14.2 ms, so no
 frame misses the 16.7 ms of 60 frames per second. After the new tricks, levels 3, 6 and 8: 1.3 ms on average, 99% under 3.3 ms, longest 16.6 ms. Behind the rifts: 1.1 to 1.4 ms on average, 99% under 2.7 ms, longest 17.9 ms once.
-With water and the new scenery, at 2400×1080: level 4 (a sea) 1.4 ms on average, 99% under 2.8 ms, longest 38.6 ms once at the start; level 14 1.9 ms on average, 99% under 3.1 ms, longest 7.4 ms. Part of that is the desktop pacing the window. With this version, at 2400×1080 without vertical sync, levels 4, 5, 31 and 35: 1.6 to 3.2 ms on average. The graphics chip needs 2 ms for most
+With water and the new scenery, at 2400×1080: level 4 (a sea) 1.4 ms on average, 99% under 2.8 ms, longest 38.6 ms once at the start; level 14 1.9 ms on average, 99% under 3.1 ms, longest 7.4 ms. Part of that is the desktop pacing the window. Version 0.2.0, at 2400×1080 without vertical sync, levels 4, 5, 31 and 35: 1.6 to 3.2 ms on average. The graphics chip needs 2 ms for most
 frames and, in runs of any level, sometimes 8 to 12 ms, because the laptop changes its clock speed. 99% stayed under 12 ms, the longest frame took 18.6 ms. Printing during a measurement
 causes hiccups of 17 to 20 ms of its own, so collect values and print at the end. At most 227 draw calls per frame.
+With the new pictures and catches: level 4 1.5 ms on average, 99% under 2.8 ms, longest 5.8 ms; level 14 about 2 ms, 99% under 3 ms, longest 7.5 ms, and 36 ms in one of three runs.
+
+After the redesign, at 2400×1080 without vertical sync: level 4 1.9 ms on average, 99% under 3.0 ms, longest 18.1 ms; level 14 2.7 ms on average, 99% under 4.4 ms, longest 40.9 ms once.
+That is about a third more than before, for the light of the lantern, the grade and the edge light, and still a sixth of what 60 frames per second allow on this PC.
 
 ## Technical debt
 
@@ -147,6 +201,7 @@ causes hiccups of 17 to 20 ms of its own, so collect values and print at the end
 | Long scrolling levels with laps instead of single screens | Owner, 2026-12-23 |
 | 3 to 5 minutes per level, surprises, worlds, creatures, food, points, changing music, full screen | Owner, 2026-12-23 |
 | All characters, worlds, songs and tricks are original | Other games inspire, but nothing is copied |
+| A complete redesign: one identity, real bodies and deaths, light, mist, weight, a quiet interface, sound in channels | Owner, 2026-12-27; "the lantern" and all details are mine |
 | Levels follow by themselves, no level selection; wheels, springs, treasures, swaps, back a lap, sudden other worlds; hard, with unlimited tries | Owner, 2026-12-26; the details are mine |
 | Swimming, natural scenery, rifts from level 1 on and two in later levels, The Old Wood and The Sunken Deep | Owner, 2026-12-26; the details are mine |
 | No air to run out of | Swimming should be free and beautiful; there is enough danger in the water |
@@ -172,6 +227,9 @@ causes hiccups of 17 to 20 ms of its own, so collect values and print at the end
 The repository is <https://github.com/KiranKK1111/trapora>. `docs/RELEASE_GUIDE.md` describes the pipeline. Its version rules and a
 signed release build were tested on the PC. On 2026-12-26 the pipeline published version 0.1.0. The published file was downloaded
 and checked: version, signing key, Android 7 or newer, phone processors, vibration as its only permission. It was not installed.
+
+On 2026-12-27 the pipeline tested, built and published version 0.2.0. The published file was downloaded and checked: version, checksum and
+the same signing key as 0.1.0, so it should install over it. That has not been tried.
 
 ## Next
 

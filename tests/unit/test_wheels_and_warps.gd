@@ -168,3 +168,19 @@ func test_level_can_be_played_over_and_over_without_leaving_traces() -> void:
 	_simulation.place(Vector2(9.0 * Playfield.CELL, FLOOR_Y))
 	assert_eq(wheel.state, WheelModel.State.WAITING)
 	assert_eq(wheel.rect.size.x, WheelModel.SMALL)
+
+
+func test_what_hunts_does_not_run_past_its_prey() -> void:
+	var doom: DoomModel = PieceTypes.create_model(PieceSpec.create(PieceTypes.DOOM, Rect2i(0, 0, 1, 18), Vector2i(200, 0), 320, 0, DoomModel.WHEEL, 60))
+	doom.reset()
+	var player := PlayerProbe.new()
+	player.feet = Vector2(1500.0, 840.0)
+	for index: int in 60 * 12:
+		doom.step(player, LevelSimulation.DELTA)
+	assert_true(doom.overlaps(player.get_rect()))
+	assert_lte(doom.edge, player.feet.x + DoomModel.HOLD)
+	# Whoever runs on leaves it behind.
+	for index: int in 60:
+		player.feet.x += 420.0 * LevelSimulation.DELTA
+		doom.step(player, LevelSimulation.DELTA)
+	assert_false(doom.overlaps(player.get_rect()))

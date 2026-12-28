@@ -2,11 +2,9 @@ class_name CakeView
 extends PieceView
 ## A cake with three layers and one candle that burns suspiciously fast.
 
-const EDGE := FoodPainter.OUTLINE
-const CREAM := Color("fff4e2")
-const PINK := Color("ff8fb4")
-const DOUGH := Color("d9935a")
-const SPRINKLES: Array[Color] = [Color("fff27a"), Color("8fe0ff"), Color("b8ff9a"), Color.WHITE]
+const UNIT: float = 34.0
+const CREAM := Color("f6ecdc")
+const DOUGH := Color("7a4a2a")
 const FIRE: Array[Color] = [Color("ff5a2a"), Color("ffae3a"), Color("fff6c0")]
 
 var _glow: Sprite2D
@@ -33,45 +31,45 @@ func _draw() -> void:
 	if fuse > 0.0 and not cake.is_party():
 		# A ring on the ground shows how far to stay away.
 		batch.add(OrganicShape.ellipse(Vector2.ZERO, Vector2(CakeModel.RADIUS, 13.0), 0.0, 32), Color(1.0, 0.35, 0.2, 0.12 + 0.24 * absf(sin(_time * (6.0 + 16.0 * fuse)))))
-	batch.add(OrganicShape.ellipse(Vector2(0.0, -2.0), Vector2(39.0, 6.0), 0.0, 24), EDGE)
-	batch.add(OrganicShape.ellipse(Vector2(0.0, -4.0), Vector2(35.0, 4.5), 0.0, 24), Color("e8ecff"))
-	_add_layer(batch, 30.0, -5.0, 23.0, DOUGH)
-	_add_layer(batch, 22.0, -27.0, 18.0, PINK)
-	batch.add_line(Vector2(0.0, -46.0), Vector2(0.0, -66.0 + 12.0 * fuse), EDGE, 11.0)
-	batch.add_line(Vector2(0.0, -46.0), Vector2(0.0, -64.0 + 12.0 * fuse), Color("8fe0ff"), 6.5)
-	if cake.state == CakeModel.State.BURNING:
-		var tip := Vector2(0.0, -70.0 + 12.0 * fuse)
-		var size: float = 1.0 + 0.25 * sin(_time * 31.0) + fuse * 0.6
-		batch.add(OrganicShape.ellipse(tip + Vector2(0.0, -5.0 * size), Vector2(7.0, 12.0) * size, 0.0, 16), Color("ff8a2a"))
-		batch.add(OrganicShape.ellipse(tip + Vector2(0.0, -3.0 * size), Vector2(3.8, 7.0) * size, 0.0, 14), Color("fff3a0"))
+	var place: Transform2D = batch.transform
 	batch.draw_on(self)
-
-
-func _add_layer(batch: PolygonBatch, half: float, bottom: float, height: float, color: Color) -> void:
-	batch.add(PackedVector2Array([Vector2(-half - 3.0, bottom + 3.0), Vector2(-half - 3.0, bottom - height - 3.0), Vector2(half + 3.0, bottom - height - 3.0), Vector2(half + 3.0, bottom + 3.0)]), EDGE)
-	batch.add(PackedVector2Array([Vector2(-half, bottom), Vector2(-half, bottom - height), Vector2(half, bottom - height), Vector2(half, bottom)]), color)
-	batch.add(PackedVector2Array([Vector2(half * 0.5, bottom), Vector2(half * 0.5, bottom - height), Vector2(half, bottom - height), Vector2(half, bottom)]), color.darkened(0.14))
-	var drops: int = 6
-	for index: int in drops:
-		var x: float = lerpf(-half + half / drops, half - half / drops, index / (drops - 1.0))
-		batch.add(OrganicShape.ellipse(Vector2(x, bottom - height + 4.0), Vector2(half / drops + 1.6, 6.0 + 3.0 * (index % 2)), 0.0, 12), CREAM)
-	batch.add_line(Vector2(-half, bottom - height + 1.0), Vector2(half, bottom - height + 1.0), CREAM, 5.0)
-	for index: int in 4:
-		batch.add(OrganicShape.ellipse(Vector2((index - 1.5) * half * 0.5, bottom - height * 0.34), Vector2(2.5, 2.5), 0.0, 8), SPRINKLES[index])
+	Sculpture.draw_shadow(self, foot, 42.0)
+	Sculpture.draw(self, &"candle", 0, place * Transform2D(0.0, Vector2(24.0, 11.0), 0.0, Vector2(0.0, -56.0 + 12.0 * fuse)), 1.0)
+	Sculpture.draw(self, &"cake", 0, place * Transform2D(0.0, Vector2(0.0, -4.0)), UNIT)
+	if cake.state != CakeModel.State.BURNING:
+		return
+	# A flame: soft light around a slim hot middle.
+	var tip: Vector2 = place * Vector2(0.0, -70.0 + 12.0 * fuse)
+	var size: float = 1.0 + 0.18 * sin(_time * 31.0) + fuse * 0.6
+	for step: int in 9:
+		var up: float = step / 8.0
+		var at: Vector2 = tip + Vector2(3.0 * sin(_time * 23.0 - up * 2.0) * up * up, 1.0 - up * 24.0 * size)
+		var wide: float = 9.0 * size * sin(PI * (0.3 + 0.66 * up))
+		_draw_soft(at, Vector2(wide, wide * 1.5), Color(FIRE[1].lerp(FIRE[0], up), 0.75))
+	for step: int in 5:
+		var up: float = step / 4.0
+		_draw_soft(tip + Vector2(sin(_time * 23.0) * up * up, -1.0 - up * 11.0 * size), Vector2(5.0, 8.0) * size * (1.0 - 0.6 * up), FIRE[2])
 
 
 func _add_burst(batch: PolygonBatch, center: Vector2, time: float, is_party: bool) -> void:
 	if time > 1.3:
 		return
-	if not is_party and time < 0.42:
-		var share: float = minf(time / 0.14, 1.0)
-		var fade: float = 1.0 - clampf((time - 0.14) / 0.28, 0.0, 1.0)
-		for ring: Vector3 in [Vector3(1.0, 0.0, 0.85), Vector3(0.78, 1.0, 0.95), Vector3(0.5, 2.0, 1.0)]:
-			for index: int in 11:
-				var at: Vector2 = center + Vector2.from_angle(TAU * index / 11.0 + ring.y) * CakeModel.RADIUS * 0.66 * share * ring.x
-				batch.add(OrganicShape.ellipse(at, Vector2.ONE * CakeModel.RADIUS * 0.34 * share * ring.x, 0.0, 18), Color(FIRE[int(ring.y)], fade * ring.z))
+	if not is_party and time < 0.9:
+		_draw_fire(center, time)
 	for index: int in 26:
 		var way := Vector2.from_angle(index * 2.399 - PI * 0.5) * (120.0 + index * 23 % 190)
 		var at: Vector2 = center + way * minf(time * 2.2, 1.0 + time * 0.4) + Vector2(sin(_time * 5.0 + index) * 9.0, 430.0 * time * time - 90.0 * time)
-		var color := Color.from_hsv(fposmod(index * 0.137, 1.0), 0.6, 1.0, 1.0 - time / 1.3) if is_party else Color(CREAM if index % 2 == 0 else PINK, 1.0 - time / 1.3)
+		var color := Color.from_hsv(fposmod(index * 0.137, 1.0), 0.6, 1.0, 1.0 - time / 1.3) if is_party else Color(CREAM if index % 2 == 0 else DOUGH, 1.0 - time / 1.3)
 		batch.add(OrganicShape.ellipse(at, Vector2(7.0, 4.0), time * 9.0 + index, 8), color)
+
+
+## Hot in the middle and at the beginning, smoke at the end.
+func _draw_fire(center: Vector2, time: float) -> void:
+	var grown: float = 1.0 - pow(1.0 - minf(time / 0.2, 1.0), 3.0)
+	_draw_soft(center, Vector2.ONE * CakeModel.RADIUS * 2.0 * grown, Color(1.0, 0.75, 0.35, 0.9 * (1.0 - smoothstep(0.05, 0.4, time))))
+	for index: int in 34:
+		var far: float = sqrt((index + 0.5) / 34.0)
+		var at: Vector2 = center + Vector2.from_angle(index * 2.4) * CakeModel.RADIUS * 0.85 * far * grown - Vector2(0.0, 90.0 * time * time)
+		var age: float = clampf(time * 2.0 + far * 0.35 - 0.12 * sin(index * 4.0), 0.0, 1.0)
+		var tint: Color = Color("fff3c0").lerp(Color("ff9a2a"), smoothstep(0.1, 0.4, age)).lerp(Color("5a2a1c"), smoothstep(0.4, 0.75, age))
+		_draw_soft(at, Vector2.ONE * CakeModel.RADIUS * (0.34 + 0.2 * sin(index * 7.0)) * (0.7 + time), Color(tint, 0.9 * (1.0 - smoothstep(0.45, 0.9, time))))

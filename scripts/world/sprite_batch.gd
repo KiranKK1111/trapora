@@ -1,6 +1,6 @@
 class_name SpriteBatch
 extends Node2D
-## Draws many pictures from one baked sheet in a single call, in the colours of a world. See tools/art/bake.gd.
+## Draws many pictures from one baked sheet in a single call, in the colours of a world. See tools/art/bake.gd and tools/art/sculpt.gd.
 
 const TINT: Shader = preload("res://shaders/sprite_tint.gdshader")
 const FOLDER: String = "res://assets/art/%s.png"
@@ -11,9 +11,13 @@ const SHEETS: Dictionary[StringName, Vector2i] = {
 	&"deadwood": Vector2i(2, 1), &"trunks": Vector2i(2, 1), &"toadstools": Vector2i(3, 1), &"spires": Vector2i(3, 1),
 	&"crystals": Vector2i(3, 1), &"mountains": Vector2i(1, 1), &"hills": Vector2i(1, 1), &"clouds": Vector2i(3, 1),
 	&"islands": Vector2i(2, 1), &"planets": Vector2i(3, 1), &"asteroids": Vector2i(2, 1), &"plants": Vector2i(8, 3),
-	&"corals": Vector2i(4, 2), &"fish": Vector2i(2, 4), &"beasts": Vector2i(2, 4), &"angler": Vector2i(2, 1),
-	&"ogre": Vector2i(2, 1), &"dunes": Vector2i(1, 1), &"turf": Vector2i(1, 2), &"springcap": Vector2i(1, 1),
+	&"corals": Vector2i(4, 2), &"fish": Vector2i(2, 4), &"beasts": Vector2i(2, 5),
+	&"dunes": Vector2i(1, 1), &"turf": Vector2i(1, 2), &"springcap": Vector2i(1, 1),
 	&"timber": Vector2i(1, 1), &"log": Vector2i(1, 1), &"earth": Vector2i(1, 1), &"bricks": Vector2i(1, 1), &"planks": Vector2i(1, 1),
+	&"pyramid": Vector2i(1, 1), &"pagoda": Vector2i(1, 1), &"houses": Vector2i(2, 1), &"towers": Vector2i(3, 1), &"ruins": Vector2i(2, 1), &"castle": Vector2i(1, 1),
+	&"windmill": Vector2i(1, 1), &"blocks": Vector2i(3, 1), &"books": Vector2i(1, 2), &"ship": Vector2i(1, 1), &"waterfall": Vector2i(1, 1), &"hive": Vector2i(1, 1),
+	&"tent": Vector2i(1, 1), &"gears": Vector2i(2, 1), &"factories": Vector2i(3, 1), &"sweets": Vector2i(2, 1), &"candy_hill": Vector2i(1, 1), &"floats": Vector2i(6, 1),
+	&"props": Vector2i(7, 5),
 }
 
 var picture: StringName

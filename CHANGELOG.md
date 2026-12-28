@@ -2,6 +2,52 @@
 
 ## Unreleased
 
+A complete redesign of how the game looks, moves and sounds. See `docs/REDESIGN.md`.
+
+### Added
+- The hero carries a light. Near it everything shows its colours; beyond it lies the dusk of the world, with a pale light on every edge.
+- Each world has a mood of its own: its scenery is graded to two tones and fades into mist with the distance.
+- Whatever catches the hero does it in its own way: the great wheel rolls over it and leaves it lying, a shark shakes its catch, an eel drags it into its hole, a clam closes, toads and frogs use their tongues, an owl carries it off,
+  a stare turns it to stone, fire burns, and wheels roll on over it. A tap ends the scene at once.
+- Dust under running feet and in front of braking heels. The lantern lights dust and splinters too.
+- The air of every world can be heard: wind, leaves, crickets, waves, a dripping cave, fire, machines, rain, deep water.
+- Steps sound like the ground: earth, stone, wood, sand and snow.
+- Laps with a plan: calm, building, a peak and letting go, with open ground and something to collect after the hardest part.
+
+### Changed
+- Heroes have the proportions of people, and move with weight: they lean into a run, dig in their heels to stop, push off, draw in their legs at the
+  top of a jump, sink into a landing, flinch when hit, and get up from one knee after a new start. Nothing swells or blinks any more.
+- A hero who is hit is thrown back, falls and stays lying. Nothing bursts.
+- Thorns have glowing tips in every world. Ember red means danger everywhere, warm gold means safety and reward.
+- Powers are small lights that circle the hero's light, a star rush is a streak of gold, and remarks stand on small dark plates.
+- The camera moves with weight: it gathers speed, swings after a blow, dips on a hard landing and moves closer when the hero is caught.
+- After a new try the dark draws back from the hero. Changes of level close softly instead of with a hard circle.
+- A new interface: thin lines, the typefaces Cinzel and Inter, a new title, display, pause, result and settings.
+- Sounds for jumping, landing, falling, the new start, lanterns, collecting, powers, victory and rifts are made from recorded instruments.
+- All sounds are levelled by measurement and spread over six channels. The music steps back for great moments and is muffled after a defeat.
+- Every creature, trap, building and thing on the ground is newly sculpted, with bark, fur, scales, wet skin and carved stone.
+- Sharks, pikes, eels, puffer fish, clams and jellyfish are newly modelled. Hunters open their jaws when they attack.
+- Water creatures look like the animals they are: teeth are small and hide behind the lips of a closed mouth, the shark has a short lower jaw under
+  its snout, the moray is dark brown with pale spots and a smooth fin, the pike has brown fins with dark blotches, the puffer fish many fine
+  spines, and the giant clam a blue-green mantle. Small fish have fine fin rays and natural eyes. The owl has soft plumage.
+- The giant wheel is the crushing wheel of a factory engine: a flywheel of cast iron with warning stripes and teeth of hardened steel. It is three
+  to four times as tall as the hero, no longer taller than the screen, rolls on the ground it crosses, and throws sparks.
+- Scenery is sharp: 32 sheets of background pictures that were drawn up to twice as large as their pixels allowed are rendered again at full size.
+- During a chase the camera shows the wheel and the hero together.
+- A new app icon: a golden star in a ring of thorny roots.
+- Levels are different from those of 0.2.0. A saved level starts at its beginning; level number, points and stars stay.
+
+### Removed
+- The walking trees, the giant fish and the monster that came from behind. Only the wheel hunts now, also in The Hollow Below. The Old Wood and
+  The Sunken Deep are dangerous enough by themselves.
+
+### Fixed
+- The app no longer shows a still picture before the title. The title opens out of the dark.
+- Tapping Play in the very first moment no longer leaves the screen dark.
+- The giant wheel no longer runs past a hero who still has powers. It stays close behind.
+
+## 0.2.0 (2026-12-27)
+
 ### Added
 - Tricks that never stop coming: a level starts with 14 kinds, and every five levels bring more, 210 by level 100. Known tricks grow up and
   behave differently, and pairs of tricks work together. The game remembers what was played and lets it rest.

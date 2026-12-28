@@ -1,6 +1,6 @@
 shader_type canvas_item;
 render_mode unshaded;
-// Sky with a moon or sun, twinkling stars and northern lights. Works in playfield coordinates, so it fills any screen shape.
+// Sky with a moon, or a sun if it has no craters, twinkling stars and northern lights. Works in playfield coordinates, so it fills any screen shape.
 
 uniform vec4 top_color : source_color;
 uniform vec4 middle_color : source_color;
@@ -15,6 +15,8 @@ uniform float halo = 0.3;
 // How strong a rainbow is.
 uniform float rainbow = 0.0;
 uniform vec4 aurora_color : source_color = vec4(0.0);
+
+#include "res://shaders/include/grade.gdshaderinc"
 
 varying vec2 place;
 
@@ -57,13 +59,29 @@ vec3 bow() {
 	return hue * smoothstep(0.0, 0.16, ring) * (1.0 - smoothstep(0.84, 1.0, ring)) * smoothstep(900.0, 560.0, place.y);
 }
 
-vec3 moon() {
-	vec2 on_moon = (place - moon_position) / moon_radius;
-	float craters = 1.0 - smoothstep(0.16, 0.24, distance(on_moon, vec2(-0.34, -0.2)));
-	craters += 1.0 - smoothstep(0.1, 0.16, distance(on_moon, vec2(0.3, 0.32)));
-	craters += 1.0 - smoothstep(0.07, 0.12, distance(on_moon, vec2(0.14, -0.46)));
-	float shade = 1.0 - craters * 0.06 * crater_depth - 0.12 * mix(0.2, 1.0, crater_depth) * smoothstep(0.3, 1.3, distance(on_moon, vec2(-0.4, -0.4)));
-	return moon_color.rgb * shade;
+float cloudy(vec2 at) {
+	vec2 cell = floor(at);
+	vec2 share = fract(at);
+	share = share * share * (3.0 - 2.0 * share);
+	return mix(mix(hash(cell), hash(cell + vec2(1.0, 0.0)), share.x), mix(hash(cell + vec2(0.0, 1.0)), hash(cell + 1.0), share.x), share.y);
+}
+
+// A ball of rock with dark seas and craters. Only the disc itself pays for this.
+vec3 moon(vec2 at) {
+	float bow = sqrt(max(1.0 - dot(at, at), 0.0));
+	vec2 ground = at / (0.55 + 0.45 * bow);
+	float sea = 0.6 * cloudy(ground * 2.1 + 3.7) + 0.28 * cloudy(ground * 5.3 + 1.0) + 0.12 * cloudy(ground * 13.0);
+	float shade = mix(1.0, 0.68, smoothstep(0.42, 0.68, sea)) * (0.93 + 0.14 * cloudy(ground * 26.0));
+	for (int index = 0; index < 7; index++) {
+		vec2 middle = vec2(hash(vec2(float(index), 3.0)), hash(vec2(float(index), 8.0))) * 1.7 - 0.85;
+		float size = mix(0.05, 0.17, hash(vec2(float(index), 5.0)));
+		vec2 off = (ground - middle) / size;
+		float ring = length(off);
+		shade += smoothstep(1.35, 1.0, ring) * smoothstep(0.7, 1.0, ring) * 0.13 * (0.5 + dot(off, vec2(0.5, 0.5)));
+		shade -= smoothstep(1.0, 0.5, ring) * 0.07 * (1.0 + dot(off, vec2(-0.6, -0.6)));
+	}
+	float light = clamp(dot(vec3(at, bow), normalize(vec3(0.35, -0.4, 0.85))), 0.0, 1.0);
+	return moon_color.rgb * mix(1.0, shade, crater_depth) * mix(0.45, 1.08, smoothstep(0.05, 0.75, light));
 }
 
 void fragment() {
@@ -82,8 +100,15 @@ void fragment() {
 	}
 	float away = distance(place, moon_position);
 	color += moon_color.rgb * halo * exp(-away / 170.0);
-	if (away < moon_radius + 2.0) {
-		color = mix(color, moon(), 1.0 - smoothstep(moon_radius - 1.5, moon_radius + 1.5, away));
+	if (crater_depth > 0.0) {
+		if (away < moon_radius + 2.0) {
+			color = mix(color, moon((place - moon_position) / moon_radius), 1.0 - smoothstep(moon_radius - 1.5, moon_radius + 1.5, away));
+		}
+	} else {
+		// A sun has no edge: it is too bright to look at, and the air around it glows.
+		float share = away / moon_radius;
+		color = mix(color, mix(moon_color.rgb, vec3(1.0), 0.35), 0.5 * exp(-share * share * 0.32));
+		color = mix(color, mix(vec3(1.0), moon_color.rgb, 0.25), smoothstep(1.02, 0.62, share));
 	}
-	COLOR = vec4(color, 1.0);
+	COLOR = vec4(grade_scene(color, 0.0), 1.0);
 }

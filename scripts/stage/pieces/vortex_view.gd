@@ -3,6 +3,7 @@ extends PieceView
 ## A turning hole in the picture that opens under the player and swallows the light.
 
 const ARMS: int = 7
+const RINGS: int = 14
 const OPEN_TIME: float = 0.35
 const SIZE: float = 150.0
 
@@ -27,8 +28,8 @@ func _draw() -> void:
 	var center := Vector2(model.rect.size.x * 0.5, model.rect.size.y - 26.0)
 	var batch := PolygonBatch.new()
 	batch.transform = Transform2D(0.0, Vector2(1.0, 0.62), 0.0, center)
-	for ring: int in 5:
-		batch.add(OrganicShape.ellipse(Vector2.ZERO, Vector2.ONE * size * (1.0 - ring * 0.13), 0.0, 40), Color("7a3cf0").lerp(Color("0a0418"), ring / 4.0) * Color(1.0, 1.0, 1.0, 0.45 + ring * 0.14))
+	for ring: int in RINGS:
+		batch.add(OrganicShape.ellipse(Vector2.ZERO, Vector2.ONE * size * (1.0 - ring * 0.62 / RINGS), 0.0, 40), Color("7a3cf0").lerp(Color("0a0418"), ring / (RINGS - 1.0)) * Color(1.0, 1.0, 1.0, 0.16 + ring * 0.05))
 	for arm: int in ARMS:
 		for index: int in 9:
 			var from: float = index / 9.0

@@ -1,36 +1,33 @@
 class_name DraftView
 extends PieceView
-## Wind as light streaks in its direction, or dizzy mist with turning spirals.
+## Wind as light streaks in its direction, or mist that turns left and right around.
 
 
 func _draw() -> void:
 	var draft: DraftModel = model
 	var batch := PolygonBatch.new()
 	if draft.is_mirror():
-		_add_mist(batch, draft.strength)
+		_draw_mist(draft.strength)
 	else:
 		_add_streaks(batch, draft.strength)
 	batch.draw_on(self)
 
 
-func _add_mist(batch: PolygonBatch, strength: float) -> void:
+## Thick mist that glitters like broken glass. The splinters drift towards each other.
+func _draw_mist(strength: float) -> void:
 	var size: Vector2 = model.rect.size
-	var count: int = ceili(size.x / 70.0)
+	var count: int = ceili(size.x / 42.0)
 	for index: int in count:
-		var at := Vector2((index + 0.5) * size.x / count, size.y * (0.55 + 0.25 * sin(index * 2.3)) + 8.0 * sin(_time * 1.3 + index))
-		var color := Color("c49aff") if index % 2 == 0 else Color("ff9ae0")
-		batch.add(OrganicShape.ellipse(at, Vector2(74.0, 58.0), 0.0, 18), Color(color, 0.1 + 0.06 * strength))
-		batch.add(OrganicShape.ellipse(at, Vector2(50.0, 40.0), 0.0, 18), Color(color, 0.1 + 0.06 * strength))
-		if index % 2 == 0:
-			_add_spiral(batch, at, 22.0 + 5.0 * strength, Color(1.0, 0.95, 1.0, 0.45 + 0.4 * strength), index)
-
-
-func _add_spiral(batch: PolygonBatch, at: Vector2, radius: float, color: Color, index: int) -> void:
-	var line := PackedVector2Array()
-	for point: int in 15:
-		var share: float = point / 14.0
-		line.append(at + Vector2.from_angle(share * TAU * 1.6 - _time * 3.0 + index) * radius * share)
-	batch.add_polyline(line, color, 3.6)
+		var way: float = 1.0 if index % 2 == 0 else -1.0
+		var at := Vector2((index + 0.5) * size.x / count + way * 26.0 * sin(_time * 0.7 + index), size.y * (0.62 + 0.26 * sin(index * 2.3)) + 9.0 * sin(_time * 1.1 + index * 1.3))
+		var color := Color("9a78d8") if index % 2 == 0 else Color("d88ad0")
+		_draw_soft(at, Vector2(120.0, 82.0 + 24.0 * sin(index * 1.9)), Color(color, 0.3 + 0.2 * strength))
+	for index: int in count * 2:
+		var way: float = 1.0 if index % 2 == 0 else -1.0
+		var at := Vector2(fposmod(index * 97.0 + way * _time * (46.0 + index % 5 * 9.0), size.x), size.y * (0.15 + 0.8 * fposmod(index * 0.618, 1.0)))
+		var blink: float = pow(absf(sin(_time * 2.3 + index * 1.7)), 6.0) * sin(PI * at.x / size.x)
+		_draw_soft(at, Vector2.ONE * 9.0, Color(1.0, 0.95, 1.0, blink * (0.5 + 0.5 * strength)))
+		draw_line(at - Vector2(7.0, 0.0) * blink, at + Vector2(7.0, 0.0) * blink, Color(1.0, 1.0, 1.0, blink), 1.4, true)
 
 
 func _add_streaks(batch: PolygonBatch, strength: float) -> void:

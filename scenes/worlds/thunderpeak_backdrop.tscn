@@ -133,10 +133,10 @@ autoscroll = Vector2(-22, 0)
 [node name="Layer4" type="Node2D" parent="Layer4Frame"]
 light_mask = 0
 script = ExtResource("cloud")
-color = Color(0.145, 0.188, 0.298, 0.9)
-haze = Color(0.31, 0.373, 0.502, 0.7)
-highest = 620.0
-lowest = 760.0
+color = Color(0.36, 0.43, 0.56, 0.5)
+haze = Color(0.56, 0.63, 0.75, 0.6)
+highest = 480.0
+lowest = 600.0
 size = 170.0
 spacing = 430.0
 layer_seed = 24

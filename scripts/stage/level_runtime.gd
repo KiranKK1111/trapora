@@ -12,6 +12,8 @@ var _views: Array[PieceView] = []
 var _unpainted: Array[PlatformSkin] = []
 var _lanterns: Array[LapLantern] = []
 var _glimmers: GlimmerField
+var _catch: CatchScene
+var _catcher: PieceView
 
 
 func add_piece(view: PieceView) -> void:
@@ -48,8 +50,41 @@ func sync(camera_x: float, delta: float) -> void:
 				view.reset_physics_interpolation()
 
 
+## Something got hold of the hero. [param killer] may be null, see [method CatchScenes.create].
+func start_catch(killer: PieceModel, prey: Prey, theme: WorldTheme) -> void:
+	end_catch()
+	for view: PieceView in _views:
+		if view.model == killer:
+			_catcher = view
+	_catch = CatchScenes.create(killer)
+	add_child(_catch)
+	_catch.setup(prey, _catcher, theme)
+
+
+## Returns whether the hero is gone.
+func advance_catch(delta: float) -> bool:
+	if _catch == null:
+		return true
+	_catch.advance(delta)
+	return _catch.is_over()
+
+
+func get_catch_focus() -> Vector2:
+	return _catch.get_focus() if _catch != null else Vector2.INF
+
+
+func end_catch() -> void:
+	if _catch != null:
+		_catch.queue_free()
+		_catch = null
+	if _catcher != null:
+		_catcher.release()
+		_catcher = null
+
+
 ## Call when the simulation jumped to another state, for example after a respawn.
 func reset(camera_x: float) -> void:
+	end_catch()
 	for block: PlatformSkin in _unpainted:
 		if block.get_distance(camera_x) < PAINT_DISTANCE:
 			block.show()

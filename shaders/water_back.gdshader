@@ -7,6 +7,8 @@ uniform vec4 deep : source_color;
 uniform vec2 area;
 uniform float depth_scale = 700.0;
 
+#include "res://shaders/include/grade.gdshaderinc"
+
 varying vec2 at;
 varying float world_x;
 varying float eye_x;
@@ -57,5 +59,5 @@ void fragment() {
 	float shafts = pow(0.5 + 0.5 * sin(ray * 1.7 + TIME * 0.32), 3.0) * 0.6 + pow(0.5 + 0.5 * sin(ray * 4.3 - TIME * 0.47 + 1.7), 4.0) * 0.45;
 	color += shallow.rgb * shafts * 0.34 * exp(-down / 420.0);
 	color += vec3(0.75, 0.95, 1.0) * 0.32 * exp(-down / 26.0);
-	COLOR = vec4(color, smoothstep(-1.0, 1.5, down));
+	COLOR = vec4(grade_scene(color, 0.0), smoothstep(-1.0, 1.5, down));
 }

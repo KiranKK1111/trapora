@@ -7,7 +7,7 @@ extends LevelSource
 
 @warning_ignore_start("integer_division")
 ## Raise this whenever the same seed would give a different level than before.
-const VERSION: int = 7
+const VERSION: int = 8
 ## More threads than this get in the way of each other. While somebody plays, most of the processor belongs to the picture.
 const URGENT_THREADS: int = 4
 const QUIET_THREADS: int = 2
@@ -309,23 +309,33 @@ func _lay_out(plan: LapPlan, random: SeededRandom, difficulty: int, recent: Arra
 	if plan.weather_laps.has(plan.lap):
 		extras[WEATHER_EXTRA] = random.between(14, 66)
 	var until_trick: int = _get_pause(random, difficulty)
+	var arc: LapArc.Shape = LapArc.choose(plan.number, plan.lap, plan.last_lap)
+	var was_tense: bool = false
 	while to.column < length:
 		_place_extras(plan, to, extras, to.column, random, difficulty)
+		# The lap follows an arc: calm, building, a peak, and letting go.
+		var tension: float = LapArc.get_tension(arc, float(to.column) / length)
 		var passage: Passage
-		if until_trick == 0:
+		if until_trick == 0 and tension >= LapArc.TRICK_FROM:
 			passage = deck.draw()
 			# The pause between two tricks varies, so that there is no rhythm to learn.
 			until_trick = _get_pause(random, difficulty)
 		else:
-			until_trick -= 1
+			until_trick = maxi(until_trick - 1, 0)
 			passage = _choose(plan.number, random, recent)
 			recent.append(passage.kind)
 			if recent.size() > 2:
 				recent.pop_front()
-		passage.build(to, random, difficulty)
+		passage.build(to, random, clampi(roundi(difficulty * tension), 0, 100))
 		to.ground(random.between(1, 2))
 		to.climb(random.between(-2, 2))
 		to.ground(random.between(2, 3))
+		if was_tense and tension < LapArc.CALM:
+			# After a peak: open ground, to breathe and to look ahead, and something to pick up for having come through.
+			var rest: int = random.between(4, 6)
+			to.glimmer_line(to.column + 1, to.row - 2, rest - 2)
+			to.ground(rest)
+		was_tense = tension >= LapArc.PEAK if tension >= LapArc.CALM else false
 	# A long passage may have passed the place of some.
 	_place_extras(plan, to, extras, maxi(length, 100), random, difficulty)
 	if plan.lap == plan.last_lap and plan.special != SpecialMission.Kind.RULER:
@@ -382,7 +392,7 @@ func _lay_out_special(plan: LapPlan, to: LapBuilder, random: SeededRandom, diffi
 	if plan.lap != plan.star_lap:
 		to.piece(PieceTypes.BOUNTY, Rect2i(to.column + 1, to.row - 1, 1, 1))
 		to.ground(3)
-	SpecialMission.lay_out(plan.special, to, plan.lap, random, difficulty)
+	SpecialMission.lay_out(plan.special, to, random, difficulty)
 	var lap: LevelDefinition = _close(to, SpecialMission.get_ground_row(plan.special))
 	if plan.special == SpecialMission.Kind.FLOOD:
 		lap.pieces.append(SpecialMission.create_tide(lap.columns, difficulty))

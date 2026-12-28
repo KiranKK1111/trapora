@@ -24,6 +24,10 @@ var push: Vector2 = Vector2.ZERO
 var is_mirrored: bool = false
 ## Where a piece put the player in this step, or [constant Vector2.INF].
 var warp: Vector2 = Vector2.INF
+## Who killed the player in this step, or null.
+var killer: PieceModel
+## Who hunts the player through the whole level, or null.
+var hunter: DoomModel
 ## What the player got in this step.
 var rewards: Array[StringName] = []
 ## Set these before each step.
@@ -38,6 +42,8 @@ var _near_x: float = -INF
 func _init(specs: Array[PieceSpec]) -> void:
 	for spec: PieceSpec in specs:
 		models.append(PieceTypes.create_model(spec))
+		if models[-1] is DoomModel:
+			hunter = models[-1]
 
 
 ## Pieces between the two x positions of [param known] show their other side, because the player has met them before.
@@ -59,6 +65,7 @@ func reset(known: Vector2 = Vector2.ZERO) -> void:
 
 func step(player: PlayerProbe, delta: float) -> void:
 	contact = PieceModel.Contact.NONE
+	killer = null
 	close.clear()
 	rewards.clear()
 	warp = Vector2.INF
@@ -132,4 +139,5 @@ func _touch(model: PieceModel, player: PlayerProbe) -> void:
 			if is_player_shining and model.defeat():
 				return
 			if not is_player_safe:
+				killer = model
 				contact = PieceModel.Contact.KILL
